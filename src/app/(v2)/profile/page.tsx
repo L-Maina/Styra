@@ -28,7 +28,7 @@ export default async function Profile() {
           <p className="truncate text-[15px] text-muted-foreground">{user.email}</p>
         </div>
       </header>
-      <nav aria-label={t('settings.profileLink')} className="overflow-hidden rounded-[28px] bg-[var(--surface-1)] shadow-[0_0_0_1px_var(--hairline)]">
+      <nav aria-label={t('settings.profileLink')} className="glass glass-bar overflow-hidden rounded-[28px]">
         <ul className="divide-y divide-[var(--hairline)]">
           {rows.map((r) => (
             <li key={r.href}>
