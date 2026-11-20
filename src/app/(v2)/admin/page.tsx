@@ -41,17 +41,17 @@ export default async function Admin() {
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-muted-foreground">{t('admin.noPending')}</p>
+          <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noPending')}</p>
         )}
       </Section>
       <Section title={t('admin.disputesTitle')}>
-        {openDisputes.length ? <ul className="space-y-3">{openDisputes.map((d) => <DisputeRow key={d.id} d={d} />)}</ul> : <p className="text-[15px] text-muted-foreground">{t('admin.noDisputes')}</p>}
+        {openDisputes.length ? <ul className="space-y-3">{openDisputes.map((d) => <DisputeRow key={d.id} d={d} />)}</ul> : <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noDisputes')}</p>}
       </Section>
       <Section title={t('admin.refundsTitle')}>
-        {openRefunds.length ? <ul className="space-y-3">{openRefunds.map((r) => <RefundRow key={r.id} r={r} />)}</ul> : <p className="text-[15px] text-muted-foreground">{t('admin.noRefunds')}</p>}
+        {openRefunds.length ? <ul className="space-y-3">{openRefunds.map((r) => <RefundRow key={r.id} r={r} />)}</ul> : <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noRefunds')}</p>}
       </Section>
       <Section title={t('admin.payoutsTitle')}>
-        {openPayouts.length ? <ul className="space-y-3">{openPayouts.map((p) => <PayoutRow key={p.id} p={p} />)}</ul> : <p className="text-[15px] text-muted-foreground">{t('admin.noPayoutsQueue')}</p>}
+        {openPayouts.length ? <ul className="space-y-3">{openPayouts.map((p) => <PayoutRow key={p.id} p={p} />)}</ul> : <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noPayoutsQueue')}</p>}
       </Section>
       <Section title={t('admin.ledgerTitle')} action={<StatusPill tone={ledger.balanced ? 'good' : 'warning'}>{ledger.balanced ? t('admin.balanced') : t('admin.unbalanced')}</StatusPill>}>
         <table className="w-full overflow-hidden rounded-3xl glass glass-bar text-[15px]">
@@ -64,7 +64,7 @@ export default async function Admin() {
                     {t(`admin.accounts.${String(a.kind)}` as never)}
                     {a.businessName ? <span className="block font-normal text-muted-foreground">{String(a.businessName)}</span> : null}
                   </th>
-                  <td className="p-4 text-right tabular-nums">{formatMoney(BigInt(a.balanceMinor), { style: 'code' })}</td>
+                  <td className="p-4 text-right tabular-nums">{formatMoney(BigInt(a.balanceMinor))}</td>
                 </tr>
               ))}
           </tbody>

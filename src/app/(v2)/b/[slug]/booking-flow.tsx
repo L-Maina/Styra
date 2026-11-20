@@ -87,7 +87,8 @@ export function BookingFlow({
   signedIn: boolean;
   methods: ('MPESA' | 'PAYSTACK' | 'FAKE')[];
 }) {
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? null);
+  // Nothing is preselected: the "Choose a time" bar appears once a service is picked.
+  const [serviceId, setServiceId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>('time');
   const days = useMemo(() => nextDays(14), []);
