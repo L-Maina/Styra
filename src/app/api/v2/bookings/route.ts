@@ -6,12 +6,12 @@ import { createBooking, listMyBookings } from '@/server/services/bookings';
 
 export const POST = route(async (req) => {
   const db = getDb();
-  const user = await requireUser(db, req);
+  const user = await requireUser(db, req, ['CUSTOMER']);
   return ok({ booking: await createBooking(db, user, await readJson(req, createBookingInput), new Date()) }, 201);
 });
 
 export const GET = route(async (req) => {
   const db = getDb();
-  const user = await requireUser(db, req);
+  const user = await requireUser(db, req, ['CUSTOMER']);
   return ok({ items: await listMyBookings(db, user) });
 });

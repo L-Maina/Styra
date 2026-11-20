@@ -117,7 +117,11 @@ export async function sessionFromRequest(db: Db, req: Request): Promise<SessionU
 export async function requireUser(db: Db, req: Request, roles?: UserDto['role'][]): Promise<SessionUser> {
   const u = await sessionFromRequest(db, req);
   if (!u) throw new AppError('UNAUTHENTICATED', 'sign in to continue', 401);
-  if (roles && !roles.includes(u.role)) throw new AppError('FORBIDDEN', 'this account cannot do that', 403);
+  if (roles && !roles.includes(u.role)) {
+    // Customer, business and admin accounts are kept apart: each does only its own work.
+    const code = roles.length === 1 ? ({ CUSTOMER: 'CUSTOMER_ONLY', PROVIDER: 'BUSINESS_ONLY', ADMIN: 'ADMIN_ONLY' } as const)[roles[0]] : 'FORBIDDEN';
+    throw new AppError(code, 'this account cannot do that', 403);
+  }
   return u;
 }
 

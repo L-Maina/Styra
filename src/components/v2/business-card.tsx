@@ -11,7 +11,7 @@ export interface BusinessCardData {
   category: string;
   city: string | null;
   address: string | null;
-  rating: { avg: number; count: number };
+  rating: { avg: number; count: number; since?: string | null };
   fromPriceMinor: number | null;
   coverUrl?: string | null;
   logoUrl?: string | null;
@@ -33,7 +33,7 @@ export function BusinessCard({ b }: { b: BusinessCardData }) {
           <h3 className="text-[17px] font-semibold leading-snug">{b.name}</h3>
           <span className="flex shrink-0 items-center gap-1 text-[15px] tabular-nums">
             <Star aria-hidden className="size-4 fill-current" />
-            {formatRating(b.rating.avg, b.rating.count)}
+            {formatRating(b.rating.avg, b.rating.count, b.rating.since)}
           </span>
         </div>
         <p className="text-[15px] text-muted-foreground">

@@ -1,3 +1,4 @@
+import { t } from './copy';
 /**
  * Display formats from design-language.md section 11. All times are shown in Nairobi time (EAT).
  * Money formatting lives in ./money (formatMoney).
@@ -63,6 +64,14 @@ export function formatPhone(input: string): string {
 }
 
 /** "4.8 (120)", or "New" with no reviews. */
-export function formatRating(avg: number, count: number): string {
-  return count ? `${avg.toFixed(1)} (${count})` : 'New';
+const NEW_FOR_DAYS = 30;
+
+/**
+ * "4.8 (120)" once there are reviews. Without reviews: "New" during a business's first 30 days on
+ * Styra (`since`), then "No reviews yet". Never a permanent "New".
+ */
+export function formatRating(avg: number, count: number, since?: string | Date | null, now: Date = new Date()): string {
+  if (count) return `${avg.toFixed(1)} (${count})`;
+  const joined = since ? new Date(since).getTime() : NaN;
+  return Number.isFinite(joined) && now.getTime() - joined < NEW_FOR_DAYS * 86_400_000 ? t('browse.new') : t('browse.noRatings');
 }

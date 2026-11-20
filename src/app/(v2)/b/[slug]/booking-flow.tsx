@@ -81,10 +81,13 @@ export function BookingFlow({
   services,
   signedIn,
   methods,
+  readOnly = false,
 }: {
   business: { slug: string; name: string; category: string };
   services: Service[];
   signedIn: boolean;
+  /** Business and admin accounts see the menu but can't book (roles are kept apart). */
+  readOnly?: boolean;
   methods: ('MPESA' | 'PAYSTACK' | 'FAKE')[];
 }) {
   // Nothing is preselected: the "Choose a time" bar appears once a service is picked.
@@ -272,7 +275,8 @@ export function BookingFlow({
                   <button
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => setServiceId(s.id)}
+                    onClick={() => !readOnly && setServiceId(s.id)}
+                    aria-disabled={readOnly || undefined}
                     className={cn('flex min-h-16 w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors', selected ? 'bg-primary/10' : 'hover:bg-foreground/[0.04]')}
                   >
                     <span>

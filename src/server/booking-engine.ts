@@ -15,6 +15,7 @@ import {
   type Journal,
 } from '../core/ledger';
 import { settlementShares, type SettlementShape } from '../core/money';
+import { notifyBookingChange } from './notify';
 import { customerRefundBps, DEFAULT_SETTINGS, holdExpiresAt, type Settings } from '../core/policy';
 import { escrowStateFor, type BookingStatus } from '../core/statuses';
 import { param, sqlState, toBig, type Db, type Tx } from './db';
@@ -192,6 +193,7 @@ export function createEngine(db: Db) {
       `booking.${to.toLowerCase()}`,
       JSON.stringify({ bookingId: b.id, code: b.code, from: b.status, event: event.type }),
     ]);
+    await notifyBookingChange(tx, b.id, to, event.type);
     await tx.query(`insert into styra.audit_log (actor_id, action, entity, entity_id, data) values ($1, $2, 'booking', $3, $4)`, [
       extra.actorId ?? null,
       event.type,

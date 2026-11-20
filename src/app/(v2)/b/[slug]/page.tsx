@@ -59,7 +59,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
           <span className="flex items-center gap-1 tabular-nums">
             <Star aria-hidden className="size-4 fill-current" />
-            {formatRating(b.rating.avg, b.rating.count)}
+            {formatRating(b.rating.avg, b.rating.count, b.rating.since)}
           </span>
           <span className="text-muted-foreground">{t(`browse.category.${b.category}` as never)}</span>
           {b.address && (
@@ -75,10 +75,16 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div className="space-y-10">
+          {user && user.role !== 'CUSTOMER' && (
+            <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px] font-semibold">
+              {t('business.customersOnly', { role: user.role === 'ADMIN' ? t('business.roleAdmin') : t('business.roleProvider') })}
+            </p>
+          )}
           <BookingFlow
             business={{ slug: b.slug, name: b.name, category: b.category }}
             services={b.services}
             signedIn={Boolean(user)}
+            readOnly={Boolean(user && user.role !== 'CUSTOMER')}
             methods={availableMethods()}
           />
           <Section title={t('business.gallery')}>
@@ -117,7 +123,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
               ))}
             </dl>
           </Section>
-          <MessageBusinessButton slug={b.slug} signedIn={Boolean(user)} className="w-full" />
+          {(!user || user.role === 'CUSTOMER') && <MessageBusinessButton slug={b.slug} signedIn={Boolean(user)} className="w-full" />}
           {b.phone && (
             <a href={`tel:${b.phone}`} className="press flex min-h-11 items-center gap-2 rounded-full border border-input px-5 text-[15px] font-semibold">
               <Phone aria-hidden className="size-4" />

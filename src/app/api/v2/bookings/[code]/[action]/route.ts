@@ -19,7 +19,7 @@ export const POST = route<Ctx>(async (req, { params }) => {
   const schema = schemas[action];
   if (!schema) throw new AppError('NOT_FOUND', 'unknown action', 404);
   const db = getDb();
-  const user = await requireUser(db, req);
+  const user = await requireUser(db, req, ['CUSTOMER']);
   const body = await readJson(req, schema);
   return ok({ booking: await customerAction(db, user, code, action, body, new Date()) });
 });

@@ -162,7 +162,7 @@ describe.skipIf(!reachable)('scripted API run: browse, book, pay, complete, conf
     const dup = await call(r.bookingAction.POST, { token: t.customer, body: { rating: 4 }, params: { code: booking.code, action: 'review' } });
     expect(dup.status).toBe(409);
     const page = await call(r.business.GET, { params: { slug: 'kinyozi-pro' } });
-    expect(page.data.business.rating).toEqual({ avg: 5, count: 1 });
+    expect(page.data.business.rating).toMatchObject({ avg: 5, count: 1 });
   });
 
   test('my bookings lists it for the customer', async () => {

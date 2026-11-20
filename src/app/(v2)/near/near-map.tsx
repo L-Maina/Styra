@@ -11,7 +11,7 @@ export interface NearBusiness {
   slug: string;
   name: string;
   category: string;
-  rating: { avg: number; count: number };
+  rating: { avg: number; count: number; since?: string | null };
   fromPriceMinor: number | null;
   location: { lat: number; lng: number } | null;
   distanceKm: number | null;

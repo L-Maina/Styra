@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export const GET = route<Ctx>(async (req, { params }) => {
   const { id } = await params;
   const db = getDb();
-  const user = await requireUser(db, req);
+  const user = await requireUser(db, req, ['CUSTOMER', 'PROVIDER']);
   const after = new URL(req.url).searchParams.get('after') ?? undefined;
   return ok({ messages: await readMessages(db, user, id, after) });
 });
@@ -17,7 +17,7 @@ export const GET = route<Ctx>(async (req, { params }) => {
 export const POST = route<Ctx>(async (req, { params }) => {
   const { id } = await params;
   const db = getDb();
-  const user = await requireUser(db, req);
+  const user = await requireUser(db, req, ['CUSTOMER', 'PROVIDER']);
   const { body } = await readJson(req, sendMessageInput);
   return ok({ message: await sendMessage(db, user, id, body) }, 201);
 });

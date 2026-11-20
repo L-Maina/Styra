@@ -88,7 +88,9 @@
     "from": "From {price}",
     "resultsCount": "{count, plural, one {# business} other {# businesses}}",
     "emptyTitle": "Nothing matches.",
-    "emptyBody": "Try fewer filters or a wider area."
+    "emptyBody": "Try fewer filters or a wider area.",
+    "new": "New",
+    "noRatings": "No reviews yet"
   },
   "business": {
     "services": "Services",
@@ -112,7 +114,10 @@
     "photoOf": "Photo {index} of {count}",
     "logoAlt": "{name} logo",
     "coverAlt": "Inside {name}",
-    "noPhotos": "{name} hasn't added photos of their work yet."
+    "noPhotos": "{name} hasn't added photos of their work yet.",
+    "customersOnly": "Bookings are made from a customer account. You're signed in as a {role}.",
+    "roleProvider": "business",
+    "roleAdmin": "Styra admin"
   },
   "booking": {
     "sheet": {
@@ -374,12 +379,31 @@
     "WRONG_PASSWORD": "That's not your current password. Try again.",
     "RESET_INVALID": "This reset link isn't valid any more. Ask for a new one.",
     "RESET_EXPIRED": "This reset link has expired. Ask for a new one.",
-    "ACCOUNT_HAS_HELD_MONEY": "A booking still has a payment held. You can delete your account once it's finished."
+    "ACCOUNT_HAS_HELD_MONEY": "A booking still has a payment held. You can delete your account once it's finished.",
+    "CUSTOMER_ONLY": "That's done from a customer account. Sign in with one to book.",
+    "BUSINESS_ONLY": "That's for business accounts.",
+    "ADMIN_ONLY": "That's for Styra admins."
   },
   "notify": {
     "smsConfirmed": "Booking confirmed: {business}, {time}. See you there.",
     "smsConfirmReminder": "Did {business} do the job? Confirm by {time} or we pay them automatically.",
-    "emailFooter": "Styra · Your Style, On Demand."
+    "emailFooter": "Styra · Your Style, On Demand.",
+    "newBookingTitle": "New booking",
+    "newBookingBody": "{customer} booked {service} for {time}.",
+    "confirmedTitle": "Booking confirmed",
+    "confirmedBody": "{business}, {service}, {time}.",
+    "customerCancelledTitle": "Booking cancelled",
+    "customerCancelledBody": "{customer} cancelled {service} on {time}.",
+    "providerCancelledTitle": "{business} cancelled your booking",
+    "providerCancelledBody": "{service} on {time}. Your refund is on its way.",
+    "completedTitle": "How was {service}?",
+    "completedBody": "{business} marked it done. Confirm the service, or report a problem.",
+    "verifiedTitle": "Payment released",
+    "verifiedBody": "{customer} confirmed {service}. The money is in your balance.",
+    "disputedTitle": "A customer reported a problem",
+    "disputedBody": "{customer} reported a problem with {service}. Styra support will look at it.",
+    "resolvedTitle": "Problem resolved",
+    "resolvedBody": "Styra support has decided on {service}. See the booking for details."
   },
   "system": {
     "notFoundTitle": "This page isn't here.",

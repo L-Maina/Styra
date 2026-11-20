@@ -6,13 +6,14 @@ import { createBusiness, getOwnBusiness, updateBusiness } from '@/server/service
 
 export const POST = route(async (req) => {
   const db = getDb();
-  const user = await requireUser(db, req);
+  // A customer account turns into a business account; admins never run a business.
+  const user = await requireUser(db, req, ['CUSTOMER']);
   return ok({ business: await createBusiness(db, user, await readJson(req, createBusinessInput)) }, 201);
 });
 
 export const GET = route(async (req) => {
   const db = getDb();
-  const user = await requireUser(db, req, ['PROVIDER', 'ADMIN']);
+  const user = await requireUser(db, req, ['PROVIDER']);
   return ok({ business: await getOwnBusiness(db, user) });
 });
 

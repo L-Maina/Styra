@@ -43,6 +43,9 @@ describe('durations, phones, ratings', () => {
   test('rating', () => {
     expect(formatRating(4.8, 120)).toBe('4.8 (120)');
     expect(formatRating(5, 1)).toBe('5.0 (1)');
-    expect(formatRating(0, 0)).toBe('New');
+    const now = new Date('2026-11-21T10:00:00Z');
+    expect(formatRating(0, 0, '2026-11-10T10:00:00Z', now)).toBe('New');
+    expect(formatRating(0, 0, '2026-09-01T10:00:00Z', now)).toBe('No reviews yet');
+    expect(formatRating(0, 0, null, now)).toBe('No reviews yet');
   });
 });

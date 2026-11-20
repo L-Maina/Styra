@@ -5,7 +5,8 @@ import type { businessListQuery } from '../../contracts/booking';
 import type { Db } from '../db';
 import { iso, n } from './common';
 
-const rating = (r: { rating_avg: unknown; rating_count: unknown }) => ({ avg: n(r.rating_avg), count: n(r.rating_count) });
+/** Rating plus when the business joined, so "New" shows only in its first 30 days. */
+const rating = (r: { rating_avg: unknown; rating_count: unknown; created_at?: unknown }) => ({ avg: n(r.rating_avg), count: n(r.rating_count), since: iso(r.created_at) });
 
 export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery>) {
   const near = q.lat !== undefined && q.lng !== undefined;
@@ -15,7 +16,7 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
     end`;
   const rows = await db.query<Record<string, unknown>>(
     `select * from (
-       select b.id, b.slug, b.name, b.category, b.city, b.address, b.rating_avg, b.rating_count, b.lat, b.lng,
+       select b.id, b.slug, b.name, b.category, b.city, b.address, b.rating_avg, b.rating_count, b.created_at, b.lat, b.lng,
               (select min(s.price_minor) from styra.services s where s.business_id = b.id and s.active) as from_price,
               (select p.url from styra.business_photos p where p.business_id = b.id and p.kind = 'COVER') as cover_url,
               (select p.url from styra.business_photos p where p.business_id = b.id and p.kind = 'LOGO') as logo_url,
@@ -51,7 +52,7 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
 
 export async function getBusinessPage(db: Db, slug: string) {
   const [b] = await db.query<Record<string, unknown>>(
-    `select id, slug, name, category, city, address, phone, description, timezone, lat, lng, rating_avg, rating_count
+    `select id, slug, name, category, city, address, phone, description, timezone, lat, lng, rating_avg, rating_count, created_at
        from styra.businesses where slug = $1 and status = 'ACTIVE'`,
     [slug],
   );

@@ -42,7 +42,8 @@ describe.skipIf(!reachable)('messaging (real Postgres)', () => {
   });
 
   test('a business cannot start a conversation with itself', async () => {
-    expect((await call(r.convos.POST, { token: tk.owner, body: { businessSlug: 'line-up-lab' } })).status).toBe(409);
+    // Only customers start conversations (roles are kept apart).
+    expect((await call(r.convos.POST, { token: tk.owner, body: { businessSlug: 'line-up-lab' } })).status).toBe(403);
   });
 
   test('messages flow both ways and unread counts follow', async () => {

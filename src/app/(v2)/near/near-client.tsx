@@ -168,7 +168,7 @@ export function NearClient() {
                               <span className="block truncate text-[17px] font-semibold">{b.name}</span>
                               <span className="flex items-center gap-1 text-[13px] tabular-nums">
                                 <Star aria-hidden className="size-3.5 fill-current" />
-                                {formatRating(b.rating.avg, b.rating.count)}
+                                {formatRating(b.rating.avg, b.rating.count, b.rating.since)}
                                 {b.distanceKm != null && ` · ${t('near.away', { km: b.distanceKm })}`}
                               </span>
                               {b.fromPriceMinor != null && <span className="block text-[13px] font-semibold tabular-nums">{t('browse.from', { price: formatMoney(BigInt(b.fromPriceMinor)) })}</span>}
