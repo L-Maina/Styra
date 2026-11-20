@@ -1,4 +1,3 @@
-import { Cover } from '@/components/v2/cover';
 import { BackLink } from '@/components/v2/back-link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -86,17 +85,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             {b.gallery.length > 0 ? (
               <Gallery photos={b.gallery} name={b.name} />
             ) : (
-              <div className="relative">
-                {/* No photos yet: the business's own tonal art, softly, with an honest note. */}
-                <div aria-hidden className="grid grid-cols-3 gap-2 opacity-60">
-                  {[0, 1, 2].map((i) => (
-                    <Cover key={i} name={`${b.name}${'  '.repeat(i)}`} category={b.category} className="aspect-square rounded-2xl" />
-                  ))}
-                </div>
-                <p className="glass glass-bar absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-2xl px-4 py-3 text-center text-[15px] font-semibold">
-                  {t('business.noPhotos', { name: b.name })}
-                </p>
-              </div>
+              <p className="glass glass-bar mx-auto max-w-md rounded-2xl px-5 py-4 text-center text-[15px] font-semibold">{t('business.noPhotos', { name: b.name })}</p>
             )}
           </Section>
           <Section title={t('business.reviews')}>
