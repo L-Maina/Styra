@@ -1485,3 +1485,18 @@ html[data-v2] button { transition: transform var(--duration-fast) var(--ease-sta
     backdrop-filter: url(#styra-lens) blur(20px) saturate(190%);
   }
 }
+
+/* Chat bubbles: clear glass in the theme colours. Yours lean terracotta, theirs champagne gold.
+   Text stays the foreground ink for contrast. */
+.bubble-mine::before {
+  background: color-mix(in oklab, var(--primary) 36%, var(--glass-bar-fill));
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+}
+.bubble-theirs::before {
+  background: color-mix(in oklab, var(--secondary) 26%, var(--glass-bar-fill));
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+}
+.light .bubble-mine::before { background: color-mix(in oklab, var(--primary) 22%, var(--glass-bar-fill)); }
+.light .bubble-theirs::before { background: color-mix(in oklab, var(--secondary) 24%, var(--glass-bar-fill)); }

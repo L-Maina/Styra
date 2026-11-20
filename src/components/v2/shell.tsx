@@ -6,6 +6,7 @@ import { BrandLogo } from '@/components/ui/brand-logo';
 import { t } from '@/core/copy';
 import { cn } from '@/lib/utils';
 import { Glass } from './glass';
+import { UnreadBadge, useUnread } from './unread-badge';
 
 interface ShellUser {
   name: string;
@@ -25,6 +26,7 @@ const isActive = (path: string, href: string) => (href === '/' ? path === '/' : 
 /** Floating glass top bar (all widths) and a floating glass tab bar on phones: the functional layer. */
 export function Shell({ user, children }: { user: ShellUser | null; children: React.ReactNode }) {
   const path = usePathname();
+  const unread = useUnread(user?.unread ?? 0);
   const account = user
     ? { href: user.role === 'PROVIDER' ? '/pro' : user.role === 'ADMIN' ? '/admin' : '/profile', label: user.role === 'PROVIDER' ? t('nav.dashboard') : user.role === 'ADMIN' ? t('nav.admin') : t('nav.profile') }
     : { href: '/signin', label: t('actions.signIn') };
@@ -52,13 +54,9 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
           </div>
           <div className="flex items-center gap-1">
           {user && (
-            <Link href="/messages" aria-label={user.unread ? `${t('nav.messages')}, ${t('messages.unread', { count: user.unread })}` : t('nav.messages')} className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
+            <Link href="/messages" aria-label={unread ? `${t('nav.messages')}, ${t('messages.unread', { count: unread })}` : t('nav.messages')} className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
               <MessageCircle aria-hidden className="size-5" />
-              {Boolean(user.unread) && (
-                <span aria-hidden className="absolute right-1.5 top-1.5 grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-[18px] text-primary-foreground tabular-nums">
-                  {user.unread! > 9 ? '9+' : user.unread}
-                </span>
-              )}
+              <UnreadBadge count={unread} />
             </Link>
           )}
           <Link href={account.href} className="flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold hover:bg-foreground/[0.06]">

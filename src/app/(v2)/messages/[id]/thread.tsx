@@ -76,7 +76,7 @@ export function Thread({ id, initial, counterpart }: { id: string; initial: Msg[
                     onClick={() => m.state === 'failed' && send(m.body, m.id)}
                     className={cn(
                       'max-w-[80%] rounded-3xl px-4 py-2.5 text-left text-[17px] leading-snug',
-                      m.mine ? 'rounded-br-lg bg-primary text-primary-foreground' : 'glass glass-bar rounded-bl-lg',
+                      m.mine ? 'glass bubble-mine rounded-br-lg' : 'glass bubble-theirs rounded-bl-lg',
                       m.state === 'failed' && 'opacity-60',
                     )}
                   >
