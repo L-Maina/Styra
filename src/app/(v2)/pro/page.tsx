@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 
 function Row({ b, timeOnly }: { b: BookingDto; timeOnly?: boolean }) {
   return (
-    <li className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+    <li className="rounded-3xl glass glass-bar p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[17px] font-semibold tabular-nums">{timeOnly ? formatTime(new Date(b.startAt)) : formatDateTime(new Date(b.startAt))}</p>
@@ -68,7 +68,7 @@ export default async function ProHome() {
         <h1 className="font-[family-name:var(--font-syne)] text-[30px] font-bold uppercase leading-none">{String(business.name)}</h1>
         <ProNav active="today" />
       </div>
-      {business.status !== 'ACTIVE' && <p className="rounded-3xl bg-[var(--surface-1)] p-4 text-[17px]">{t('pro.pendingReview')}</p>}
+      {business.status !== 'ACTIVE' && <p className="rounded-3xl glass glass-bar p-4 text-[17px]">{t('pro.pendingReview')}</p>}
       <Section title={t('pro.today')}>
         {today.length ? (
           <ul className="space-y-3">{today.map((b) => <Row key={b.id} b={b} timeOnly />)}</ul>

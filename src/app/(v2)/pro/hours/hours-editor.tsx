@@ -8,7 +8,7 @@ import { api, ApiFailure } from '@/lib/v2/api';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
 type Day = { open: boolean; start: string; end: string };
-const select = 'h-11 rounded-xl border border-input bg-[var(--surface-1)] px-3 text-[15px] tabular-nums';
+const select = 'h-11 rounded-xl border border-input glass glass-bar px-3 text-[15px] tabular-nums';
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 const label = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
@@ -26,7 +26,7 @@ export function HoursEditor({ initial }: { initial: { weekday: number; start: st
   const set = (d: number, patch: Partial<Day>) => setDays((s) => ({ ...s, [d]: { ...s[d], ...patch } }));
   return (
     <div className="space-y-4">
-      <ul className="divide-y divide-[var(--hairline)] rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)]">
+      <ul className="divide-y divide-[var(--hairline)] rounded-3xl glass glass-bar">
         {DAYS.map((d) => (
           <li key={d} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <label className="flex min-h-11 items-center gap-3 text-[17px] font-semibold">

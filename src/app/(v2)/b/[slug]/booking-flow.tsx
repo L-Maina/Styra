@@ -263,7 +263,7 @@ export function BookingFlow({
     <>
       <Section title={t('business.services')}>
         {services.length ? (
-          <ul className="divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)]">
+          <ul className="glass glass-bar divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl">
             {services.map((s) => {
               const selected = s.id === serviceId;
               return (

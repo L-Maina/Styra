@@ -22,7 +22,7 @@ export function BusinessCard({ b }: { b: BusinessCardData }) {
   return (
     <Link
       href={`/b/${b.slug}`}
-      className="lift press group block overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="lift press group block overflow-hidden rounded-3xl glass glass-bar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative overflow-hidden">
         <BusinessCover name={b.name} category={b.category} coverUrl={b.coverUrl} className="lift-art aspect-[16/10] w-full" />

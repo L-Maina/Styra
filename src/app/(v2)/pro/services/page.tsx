@@ -24,7 +24,7 @@ export default async function ProServices() {
         <ProNav active="services" />
       </div>
       {services.length > 0 && (
-        <ul className="divide-y divide-[var(--hairline)] rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)]">
+        <ul className="divide-y divide-[var(--hairline)] rounded-3xl glass glass-bar">
           {services.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-4 p-4">
               <span>

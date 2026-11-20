@@ -16,7 +16,7 @@ export function CategoryRail({ active }: { active?: string }) {
               aria-current={active === c ? 'true' : undefined}
               className={cn(
                 'press flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-[15px] font-semibold',
-                active === c ? 'border-foreground bg-foreground text-background' : 'border-[var(--hairline)] bg-[var(--surface-1)]',
+                active === c ? 'border-foreground bg-foreground text-background' : 'border-[var(--hairline)] glass glass-bar',
               )}
             >
               {t(`browse.category.${c}` as never)}

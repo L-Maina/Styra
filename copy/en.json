@@ -111,7 +111,8 @@
     "gallery": "Gallery",
     "photoOf": "Photo {index} of {count}",
     "logoAlt": "{name} logo",
-    "coverAlt": "Inside {name}"
+    "coverAlt": "Inside {name}",
+    "noPhotos": "{name} hasn't added photos of their work yet."
   },
   "booking": {
     "sheet": {

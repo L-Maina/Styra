@@ -25,11 +25,11 @@ export default async function ProEarnings() {
       </div>
       <p className="max-w-2xl text-[15px] text-muted-foreground">{t('pro.earningsLead')}</p>
       <dl className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-5">
+        <div className="rounded-3xl glass glass-bar p-5">
           <dt className="text-[15px]">{t('money.available')}</dt>
           <dd><Money minor={e.availableMinor} className="text-[34px] font-bold" /></dd>
         </div>
-        <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-5">
+        <div className="rounded-3xl glass glass-bar p-5">
           <dt className="text-[15px]">{t('money.held')}</dt>
           <dd><Money minor={e.heldMinor} className="text-[34px] font-bold" /></dd>
         </div>
@@ -39,7 +39,7 @@ export default async function ProEarnings() {
       </Section>
       <Section title={t('pro.payoutHistory')}>
         {e.payouts.length ? (
-          <ul className="divide-y divide-[var(--hairline)] rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)]">
+          <ul className="divide-y divide-[var(--hairline)] rounded-3xl glass glass-bar">
             {e.payouts.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span>

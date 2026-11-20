@@ -42,7 +42,7 @@ export function Section({ title, action, children, className }: { title: string;
 
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] px-6 py-12 text-center">
+    <div className="rounded-3xl glass glass-bar px-6 py-12 text-center">
       <p className="text-[19px] font-semibold">{title}</p>
       <p className="mx-auto mt-1 max-w-sm text-[15px] text-muted-foreground">{body}</p>
       {action && <div className="mt-6 flex justify-center">{action}</div>}

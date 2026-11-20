@@ -1,3 +1,4 @@
+import { Cover } from '@/components/v2/cover';
 import { BackLink } from '@/components/v2/back-link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -81,14 +82,26 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             signedIn={Boolean(user)}
             methods={availableMethods()}
           />
-          {b.gallery.length > 0 && (
-            <Section title={t('business.gallery')}>
+          <Section title={t('business.gallery')}>
+            {b.gallery.length > 0 ? (
               <Gallery photos={b.gallery} name={b.name} />
-            </Section>
-          )}
+            ) : (
+              <div className="relative">
+                {/* No photos yet: the business's own tonal art, softly, with an honest note. */}
+                <div aria-hidden className="grid grid-cols-3 gap-2 opacity-60">
+                  {[0, 1, 2].map((i) => (
+                    <Cover key={i} name={`${b.name}${'  '.repeat(i)}`} category={b.category} className="aspect-square rounded-2xl" />
+                  ))}
+                </div>
+                <p className="glass glass-bar absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-2xl px-4 py-3 text-center text-[15px] font-semibold">
+                  {t('business.noPhotos', { name: b.name })}
+                </p>
+              </div>
+            )}
+          </Section>
           <Section title={t('business.reviews')}>
             {b.reviews.length ? (
-              <ul className="divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)]">
+              <ul className="divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl glass glass-bar">
                 {b.reviews.map((r, i) => (
                   <li key={i} className="space-y-1 p-4">
                     <p className="flex items-center gap-2 text-[15px] font-semibold">
@@ -106,7 +119,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </div>
         <aside className="space-y-6">
           <Section title={t('business.hours')}>
-            <dl className="divide-y divide-[var(--hairline)] rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] px-4">
+            <dl className="divide-y divide-[var(--hairline)] rounded-3xl glass glass-bar px-4">
               {hoursByDay.map(({ day, ranges }) => (
                 <div key={day} className="flex justify-between py-3 text-[15px]">
                   <dt>{t(`business.weekday.${day}` as never)}</dt>
@@ -125,7 +138,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <Section title={t('business.staff')}>
             <ul className="flex flex-wrap gap-2">
               {b.staff.map((s) => (
-                <li key={s.id} className="rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-2 text-[15px]">
+                <li key={s.id} className="rounded-full glass glass-bar px-4 py-2 text-[15px]">
                   {s.name}
                 </li>
               ))}

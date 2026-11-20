@@ -35,7 +35,7 @@ export function RefundRow({ r }: { r: { id: string; bookingCode: string; amountM
   const { busy, run } = useAction();
   const [ref, setRef] = useState('');
   return (
-    <li className="space-y-3 rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+    <li className="space-y-3 rounded-3xl glass glass-bar p-4">
       <div className="flex flex-wrap justify-between gap-2">
         <span>
           <span className="block text-[17px] font-semibold">{r.customerName} · {r.bookingCode}</span>
@@ -62,7 +62,7 @@ export function PayoutRow({ p }: { p: { id: string; amountMinor: number; status:
   const [ref, setRef] = useState('');
   const open = p.status === 'REQUESTED' || p.status === 'PROCESSING';
   return (
-    <li className="space-y-3 rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+    <li className="space-y-3 rounded-3xl glass glass-bar p-4">
       <div className="flex flex-wrap justify-between gap-2">
         <span>
           <span className="block text-[17px] font-semibold">{p.businessName}</span>
@@ -89,7 +89,7 @@ export function DisputeRow({ d }: { d: { id: string; status: string; reason: str
   const [share, setShare] = useState('50');
   const [note, setNote] = useState('');
   return (
-    <li className="space-y-3 rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+    <li className="space-y-3 rounded-3xl glass glass-bar p-4">
       <div className="flex flex-wrap justify-between gap-2">
         <span className="block text-[17px] font-semibold">{d.customerName} → {d.businessName} · {d.bookingCode}</span>
         <Money minor={d.priceMinor} className="text-[17px] font-semibold" />

@@ -17,7 +17,7 @@ export function ProNav({ active }: { active: 'today' | 'services' | 'hours' | 'e
           key={i.key}
           href={i.href}
           aria-current={active === i.key ? 'page' : undefined}
-          className={cn('flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold', active === i.key ? 'bg-foreground text-background' : 'border border-[var(--hairline)] bg-[var(--surface-1)]')}
+          className={cn('flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold', active === i.key ? 'bg-foreground text-background' : 'glass glass-bar')}
         >
           {i.label}
         </Link>

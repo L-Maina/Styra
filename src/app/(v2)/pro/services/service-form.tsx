@@ -34,7 +34,7 @@ export function ServiceForm() {
         }
       }}
     >
-      {error && <p role="alert" className="sm:col-span-3 rounded-2xl bg-[var(--surface-1)] px-4 py-3 text-[15px] font-semibold">{error}</p>}
+      {error && <p role="alert" className="sm:col-span-3 rounded-2xl glass glass-bar px-4 py-3 text-[15px] font-semibold">{error}</p>}
       <label className="block text-[15px] font-semibold">
         {t('pro.serviceName')}
         <input name="name" required minLength={2} className={field} />

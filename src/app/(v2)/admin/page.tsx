@@ -29,7 +29,7 @@ export default async function Admin() {
         {pending.length ? (
           <ul className="space-y-3">
             {pending.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+              <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl glass glass-bar p-4">
                 <span>
                   <span className="block text-[17px] font-semibold">{b.name}</span>
                   <span className="block text-[15px] text-muted-foreground">
@@ -54,7 +54,7 @@ export default async function Admin() {
         {openPayouts.length ? <ul className="space-y-3">{openPayouts.map((p) => <PayoutRow key={p.id} p={p} />)}</ul> : <p className="text-[15px] text-muted-foreground">{t('admin.noPayoutsQueue')}</p>}
       </Section>
       <Section title={t('admin.ledgerTitle')} action={<StatusPill tone={ledger.balanced ? 'good' : 'warning'}>{ledger.balanced ? t('admin.balanced') : t('admin.unbalanced')}</StatusPill>}>
-        <table className="w-full overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] text-[15px]">
+        <table className="w-full overflow-hidden rounded-3xl glass glass-bar text-[15px]">
           <tbody className="divide-y divide-[var(--hairline)]">
             {ledger.accounts
               .filter((a) => a.kind !== 'ESCROW' || a.balanceMinor !== 0)

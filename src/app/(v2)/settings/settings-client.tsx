@@ -20,7 +20,7 @@ interface Device { id: string; device: string; since: string; current: boolean }
 
 function Group({ icon: Icon, title, children }: { icon: typeof UserRound; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-[28px] bg-[var(--surface-1)] p-5 shadow-[0_0_0_1px_var(--hairline)] sm:p-6">
+    <section className="rounded-[28px] glass glass-bar p-5 sm:p-6">
       <h2 className="mb-4 flex items-center gap-2.5 font-sans text-[19px] font-semibold normal-case">
         <span className="grid size-8 place-items-center rounded-xl bg-primary/12 text-link">
           <Icon aria-hidden className="size-[18px]" strokeWidth={2} />
