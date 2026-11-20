@@ -8,5 +8,5 @@ export const POST = route(async (req) => {
   const db = getDb();
   const user = await verifyLogin(db, input.email, input.password);
   const token = await createSession(db, user.id, req.headers.get('user-agent'));
-  return ok({ user, token }, 200, { 'set-cookie': sessionCookie(token) });
+  return ok({ user, token }, 200, { 'set-cookie': sessionCookie(token, input.remember) });
 });

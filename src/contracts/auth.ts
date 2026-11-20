@@ -11,6 +11,8 @@ export type RegisterInput = z.infer<typeof registerInput>;
 export const loginInput = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1).max(200),
+  /** false: the session cookie ends when the browser closes. */
+  remember: z.boolean().default(true),
 });
 export type LoginInput = z.infer<typeof loginInput>;
 

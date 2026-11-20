@@ -216,12 +216,42 @@
     "signUpTitle": "Create your account",
     "email": "Email",
     "password": "Password",
-    "passwordHint": "At least 10 characters.",
+    "passwordHint": "At least 10 characters. Three words with a number work well.",
     "name": "Full name",
     "phone": "Phone (optional)",
     "haveAccount": "Already have an account? Sign in",
     "noAccount": "New to Styra? Create an account",
-    "signInToBook": "Sign in to book. Browsing is open to everyone."
+    "signInToBook": "Sign in to book. Browsing is open to everyone.",
+    "signInLead": "Sign in to book and track your appointments.",
+    "signUpLead": "Book trusted professionals near you. You pay only when you confirm the service.",
+    "emailPlaceholder": "you@example.com",
+    "namePlaceholder": "Wanjiku Kamau",
+    "phonePlaceholder": "0712 345 678",
+    "passwordPlaceholder": "At least 10 characters",
+    "passwordSignInPlaceholder": "Your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "suggest": "Suggest a strong password",
+    "suggested": "Strong password added. Your browser can save it for you.",
+    "strength": {
+      "0": "",
+      "1": "Too easy to guess",
+      "2": "Okay",
+      "3": "Good",
+      "4": "Strong"
+    },
+    "issue": {
+      "TOO_SHORT": "Use at least 10 characters.",
+      "COMMON": "That's one of the most used passwords.",
+      "PERSONAL": "Don't build it from your name or email.",
+      "REPEATED": "Use more than one or two different characters."
+    },
+    "remember": "Keep me signed in on this device",
+    "terms": "I agree to the Styra terms and privacy policy",
+    "welcomeIn": "You're in. Welcome back, {name}.",
+    "welcomeNew": "Welcome to Styra, {name}.",
+    "or": "or",
+    "secure": "Payments are held safely until you confirm the service."
   },
   "pro": {
     "setupTitle": "List your business",
@@ -333,7 +363,9 @@
     "FILE_TOO_LARGE": "That photo is over 5 MB. Choose a smaller one.",
     "GALLERY_FULL": "Your gallery is full. Delete a photo to add another.",
     "STORAGE_UNAVAILABLE": "Photo uploads aren't available right now. Try again later.",
-    "STORAGE_FAILED": "The photo didn't upload. Try again."
+    "STORAGE_FAILED": "The photo didn't upload. Try again.",
+    "PASSWORD_WEAK": "Pick a stronger password. Common ones, and ones built from your name or email, are easy to guess.",
+    "RATE_LIMITED": "Too many tries. Wait a few minutes, then try again."
   },
   "notify": {
     "smsConfirmed": "Booking confirmed: {business}, {time}. Payment is held until you confirm.",

@@ -1,3 +1,4 @@
+import { passwordIssues } from '../core/password';
 import bcrypt from 'bcryptjs';
 import { AppError } from '../core/errors';
 import type { UserDto } from '../contracts/auth';
@@ -33,9 +34,9 @@ function newToken(): string {
   return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
 }
 
-export function sessionCookie(token: string): string {
+export function sessionCookie(token: string, persistent = true): string {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure}`;
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${persistent ? `; Max-Age=${SESSION_DAYS * 86400}` : ''}${secure}`;
 }
 export function clearedSessionCookie(): string {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
@@ -43,6 +44,7 @@ export function clearedSessionCookie(): string {
 }
 
 export async function registerUser(db: Db, input: { email: string; password: string; name: string; phone?: string }): Promise<UserDto> {
+  if (passwordIssues(input.password, input).length) throw new AppError('PASSWORD_WEAK', 'password is too easy to guess', 422);
   const hash = await bcrypt.hash(input.password, BCRYPT_COST);
   try {
     const [u] = await db.query<Parameters<typeof toDto>[0]>(
