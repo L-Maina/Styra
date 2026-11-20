@@ -37,13 +37,13 @@ export default async function BookingDetail({ params }: { params: Promise<{ code
       </div>
 
       {status === 'COMPLETED' && b.autoConfirmAt && (
-        <p className="rounded-3xl bg-[var(--surface-1)] p-4 text-[17px]">{t('detail.afterService', { business: b.business.name, time: formatDateTime(new Date(b.autoConfirmAt)) })}</p>
+        <p className="glass glass-bar rounded-3xl p-4 text-[17px]">{t('detail.afterService', { business: b.business.name, time: formatDateTime(new Date(b.autoConfirmAt)) })}</p>
       )}
-      {status === 'DISPUTED' && <p className="rounded-3xl bg-[var(--surface-1)] p-4 text-[17px]">{t('detail.problemReported')}</p>}
-      {status === 'VERIFIED' && <p className="rounded-3xl bg-[var(--surface-1)] p-4 text-[17px]">{t('detail.serviceConfirmed', { business: b.business.name })}</p>}
-      {status === 'CONFIRMED' && <p className="rounded-3xl bg-[var(--surface-1)] p-4 text-[17px]">{t('booking.confirmed.body')}</p>}
+      {status === 'DISPUTED' && <p className="glass glass-bar rounded-3xl p-4 text-[17px]">{t('detail.problemReported')}</p>}
+      {status === 'VERIFIED' && <p className="glass glass-bar rounded-3xl p-4 text-[17px]">{t('detail.serviceConfirmed', { business: b.business.name })}</p>}
+      {status === 'CONFIRMED' && <p className="glass glass-bar rounded-3xl p-4 text-[17px]">{t('booking.confirmed.body')}</p>}
 
-      <dl className="divide-y divide-[var(--hairline)] rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] px-4">
+      <dl className="glass divide-y divide-[var(--hairline)] rounded-3xl px-4">
         <div className="flex justify-between gap-4 py-3">
           <dt className="text-muted-foreground">{t('detail.service')}</dt>
           <dd className="text-right font-semibold">

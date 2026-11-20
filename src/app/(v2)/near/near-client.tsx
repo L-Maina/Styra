@@ -90,14 +90,14 @@ export function NearClient() {
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-[5.25rem] z-10 flex justify-center px-3">
-        <Glass className="pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none]">
+        <Glass className="glass-bar pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none]">
           {CATS.map((c) => (
             <button
               key={c || 'all'}
               type="button"
               aria-pressed={category === c}
               onClick={() => pickCategory(c)}
-              className={cn('min-h-11 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors', category === c ? 'bg-foreground text-background' : 'hover:bg-foreground/10')}
+              className={cn('min-h-11 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors', category === c ? 'bg-primary text-primary-foreground' : 'hover:bg-foreground/10')}
             >
               {c ? t(`browse.category.${c}` as never) : t('near.all')}
             </button>
@@ -107,7 +107,7 @@ export function NearClient() {
 
       {phase === 'ready' && me && (
         <div className="absolute right-4 top-[9.5rem] z-10">
-          <Glass as="span" className="block rounded-full">
+          <Glass as="span" className="glass-bar block rounded-full">
             <button type="button" aria-label={t('near.recenter')} onClick={locate} className="grid size-12 place-items-center rounded-full">
               <LocateFixed className="size-5" />
             </button>
@@ -120,7 +120,7 @@ export function NearClient() {
         <AnimatePresence mode="wait">
           {phase !== 'ready' ? (
             <motion.div key="ask" className="pointer-events-auto w-full max-w-md" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: duration.slow, ease: ease.spring }}>
-              <Glass className="space-y-3 rounded-[28px] p-5 text-center">
+              <Glass className="glass-bar space-y-3 rounded-[28px] p-5 text-center">
                 <span className="mx-auto grid size-12 place-items-center rounded-full bg-[image:var(--styra-gradient)] text-primary-foreground">
                   <Navigation className="size-5" />
                 </span>
@@ -141,7 +141,7 @@ export function NearClient() {
             </motion.div>
           ) : (
             <motion.div key="list" className="pointer-events-auto w-full max-w-3xl" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: duration.slow, ease: ease.spring }}>
-              <Glass className="rounded-[28px] pb-3 pt-2">
+              <Glass className="glass-bar rounded-[28px] pb-3 pt-2">
                 <div className="flex justify-center pb-1">
                   <span aria-hidden className="h-1.5 w-10 rounded-full bg-foreground/35" />
                 </div>

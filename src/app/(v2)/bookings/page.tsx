@@ -19,7 +19,7 @@ function BookingList({ list }: { list: BookingDto[] }) {
     <ul className="space-y-3">
       {list.map((b, i) => (
         <Reveal as="li" key={b.code} index={i} step={ROW_STEP}>
-          <Link href={`/bookings/${b.code}`} className="press block rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href={`/bookings/${b.code}`} className="glass press block rounded-3xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-[17px] font-semibold">{b.business.name}</p>
