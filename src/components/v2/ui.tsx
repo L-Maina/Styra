@@ -8,7 +8,7 @@ export const tones: Record<Tone, string> = {
   // The gradient is the brand's one loud colour: primary actions only.
   primary: 'sheen bg-[image:var(--styra-gradient)] text-primary-foreground',
   // Liquid Glass control (iOS 26): transparent, refracting edge, specular rim. Text stays the foreground colour.
-  secondary: 'glass text-foreground hover:brightness-[1.06]',
+  secondary: 'glass text-foreground shadow-[inset_0_0_0_1px_var(--input)] hover:brightness-[1.06]',
   quiet: 'bg-transparent text-foreground hover:bg-foreground/[0.06]',
   danger: 'bg-transparent text-destructive shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--destructive)_55%,transparent)] hover:bg-destructive/10',
 };

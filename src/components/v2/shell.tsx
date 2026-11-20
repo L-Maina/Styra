@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, Compass, Home, MapPin, MessageCircle, Settings, UserRound } from 'lucide-react';
+import { CalendarDays, Compass, Home, MapPin, MessageCircle, UserRound } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { t } from '@/core/copy';
 import { cn } from '@/lib/utils';
@@ -59,11 +59,6 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
                   {user.unread! > 9 ? '9+' : user.unread}
                 </span>
               )}
-            </Link>
-          )}
-          {user && (
-            <Link href="/settings" aria-label={t('actions.settings')} aria-current={path.startsWith('/settings') ? 'page' : undefined} className="grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
-              <Settings aria-hidden className="size-5" />
             </Link>
           )}
           <Link href={account.href} className="flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold hover:bg-foreground/[0.06]">
