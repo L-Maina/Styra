@@ -19,7 +19,8 @@
     "tabs": "Tabs",
     "near": "Near me",
     "photos": "Photos",
-    "messages": "Messages"
+    "messages": "Messages",
+    "notifications": "Notifications"
   },
   "actions": {
     "browse": "Browse businesses",
@@ -409,7 +410,8 @@
     "notFoundTitle": "This page isn't here.",
     "notFoundBody": "Your Style, On Demand. Let's find you something that is.",
     "loading": "Loading",
-    "offline": "You're offline"
+    "offline": "You're offline",
+    "justNow": "Just now"
   },
   "progress": {
     "checkingTime": "Checking your time",
@@ -495,5 +497,12 @@
     "deleteTitle": "Delete your account?",
     "keep": "Keep my account",
     "profileLink": "Profile and settings"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "emptyTitle": "You're all caught up",
+    "emptyBody": "Booking updates, payments and replies show up here.",
+    "unread": "{count, plural, one {# unread notification} other {# unread notifications}}"
   }
 }

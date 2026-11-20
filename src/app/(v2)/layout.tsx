@@ -10,13 +10,16 @@ import { unreadTotal } from '@/server/services/messages';
 export default async function V2Layout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const unread = user ? await unreadTotal(getDb(), user).catch(() => 0) : 0;
+  const notifications = user
+    ? await getDb().query<{ n: unknown }>('select count(*) as n from styra.notifications where user_id = $1 and read_at is null', [user.id]).then((r) => Number(r[0].n)).catch(() => 0)
+    : 0;
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: launchGuard + lensGuard }} />
       <GlassDefs />
       <LaunchSplash />
       <Aurora />
-      <Shell user={user ? { name: user.name, role: user.role, unread } : null}>{children}</Shell>
+      <Shell user={user ? { name: user.name, role: user.role, unread, notifications } : null}>{children}</Shell>
     </>
   );
 }

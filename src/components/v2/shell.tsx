@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, Compass, Home, MapPin, MessageCircle, UserRound } from 'lucide-react';
+import { CalendarDays, Compass, Home, MapPin, MessageCircle, UserRound, Bell } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { t } from '@/core/copy';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,7 @@ interface ShellUser {
   name: string;
   role: 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
   unread?: number;
+  notifications?: number;
 }
 
 const TABS = [
@@ -26,7 +27,8 @@ const isActive = (path: string, href: string) => (href === '/' ? path === '/' : 
 /** Floating glass top bar (all widths) and a floating glass tab bar on phones: the functional layer. */
 export function Shell({ user, children }: { user: ShellUser | null; children: React.ReactNode }) {
   const path = usePathname();
-  const unread = useUnread(user?.unread ?? 0);
+  const counts = useUnread({ messages: user?.unread ?? 0, notifications: user?.notifications ?? 0 });
+  const unread = counts.messages;
   const account = user
     ? { href: user.role === 'PROVIDER' ? '/pro' : user.role === 'ADMIN' ? '/admin' : '/profile', label: user.role === 'PROVIDER' ? t('nav.dashboard') : user.role === 'ADMIN' ? t('nav.admin') : t('nav.profile') }
     : { href: '/signin', label: t('actions.signIn') };
@@ -54,10 +56,16 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
           </div>
           <div className="flex items-center gap-1">
           {user && (
+            <>
+            <Link href="/notifications" aria-label={counts.notifications ? `${t('nav.notifications')}, ${t('notifications.unread', { count: counts.notifications })}` : t('nav.notifications')} className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
+              <Bell aria-hidden className="size-5" />
+              <UnreadBadge count={counts.notifications} />
+            </Link>
             <Link href="/messages" aria-label={unread ? `${t('nav.messages')}, ${t('messages.unread', { count: unread })}` : t('nav.messages')} className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
               <MessageCircle aria-hidden className="size-5" />
               <UnreadBadge count={unread} />
             </Link>
+            </>
           )}
           <Link href={account.href} className="flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold hover:bg-foreground/[0.06]">
             <UserRound aria-hidden className="size-5" />

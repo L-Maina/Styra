@@ -35,6 +35,7 @@ export function formatRelative(d: Date, now = new Date(), tz = DISPLAY_TIME_ZONE
   const abs = Math.abs(diff);
   if (abs >= 24 * 3600_000) return formatDateTime(d, now, tz);
   const minutes = Math.round(abs / 60_000);
+  if (minutes < 1) return t('system.justNow');
   const [n, unit] = minutes < 60 ? [minutes, 'minute'] : [Math.round(minutes / 60), 'hour'];
   const phrase = `${n} ${unit}${n === 1 ? '' : 's'}`;
   return diff >= 0 ? `in ${phrase}` : `${phrase} ago`;

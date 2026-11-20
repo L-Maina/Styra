@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
  * Live unread count. Starts from the server's number, then refreshes every 20 seconds, when the tab
  * comes back into view, and on every navigation (reading a thread clears it). Pauses while hidden.
  */
-export function useUnread(initial: number) {
+export function useUnread(initial: { messages: number; notifications: number }) {
   const [count, setCount] = useState(initial);
   const path = usePathname();
   useEffect(() => {
@@ -17,11 +17,12 @@ export function useUnread(initial: number) {
       try {
         const res = await fetch('/api/v2/me/unread', { cache: 'no-store' });
         const json = await res.json();
-        if (alive && json.ok) setCount(json.data.messages);
+        if (alive && json.ok) setCount({ messages: json.data.messages, notifications: json.data.notifications });
       } catch {}
     };
     void load();
-    const id = setInterval(load, 20_000);
+    const id = setInterval(load, 15_000);
+    window.addEventListener('styra:unread', load);
     document.addEventListener('visibilitychange', load);
     window.addEventListener('focus', load);
     return () => {
@@ -29,6 +30,7 @@ export function useUnread(initial: number) {
       clearInterval(id);
       document.removeEventListener('visibilitychange', load);
       window.removeEventListener('focus', load);
+      window.removeEventListener('styra:unread', load);
     };
   }, [path]);
   return count;
