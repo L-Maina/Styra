@@ -29,6 +29,7 @@
   --glass-blur-heavy: blur(24px);
   /* v2 Liquid Glass (design-language.md section 5). The --glass-* tokens above are v1, kept for /legacy. */
   --glass-regular-fill: rgba(30, 28, 26, 0.64);
+  --glass-bar-fill: rgba(30, 28, 26, 0.36);
   --glass-regular-blur: 16px;
   --glass-regular-saturate: 165%;
   --glass-clear-fill: rgba(255, 255, 255, 0.05);
@@ -131,6 +132,7 @@
   --glass-shadow: 0 8px 24px rgba(26, 25, 24, 0.10);
   --glass-shadow-hover: 0 10px 28px rgba(26, 25, 24, 0.14);
   --glass-regular-fill: rgba(255, 255, 255, 0.52);
+  --glass-bar-fill: rgba(255, 255, 255, 0.40);
   --glass-regular-blur: 16px;
   --glass-regular-saturate: 170%;
   --glass-clear-fill: rgba(255, 255, 255, 0.16);
@@ -523,30 +525,31 @@
    PREMIUM BUTTON SYSTEM
    ============================================ */
 
-button {
+/* v1 button rules (kept for /legacy only; v2 pages set html[data-v2]). */
+html:not([data-v2]) button {
   transition: all 0.2s ease-in-out;
   -webkit-tap-highlight-color: transparent;
 }
 
-button:not(:disabled):active {
+html:not([data-v2]) button:not(:disabled):active {
   transform: scale(0.97);
 }
 
 /* Primary gradient button hover glow */
-.gradient-bg:not(:disabled):hover {
+html:not([data-v2]) .gradient-bg:not(:disabled):hover {
   filter: brightness(1.15);
   box-shadow:
     0 0 20px rgba(108, 78, 255, 0.35),
     0 0 40px rgba(58, 190, 255, 0.15);
 }
 
-.gradient-bg:not(:disabled):active {
+html:not([data-v2]) .gradient-bg:not(:disabled):active {
   filter: brightness(0.95);
   transform: scale(0.97);
 }
 
 /* Icon buttons */
-button[class*="rounded-full"]:not(:disabled):hover {
+html:not([data-v2]) button[class*="rounded-full"]:not(:disabled):hover {
   transform: scale(1.08);
   box-shadow: 0 4px 16px rgba(108, 78, 255, 0.3);
 }
@@ -1464,3 +1467,21 @@ html[data-launch-at] .v2-splash .or-word { animation-delay: calc(450ms - var(--a
 .morph-fill.is-contracted { clip-path: inset(0 max(0px, calc(50% - var(--bh, 48px) / 2)) 0 max(0px, calc(50% - var(--bh, 48px) / 2)) round 9999px); }
 .morph:hover:not(:disabled) .morph-fill { filter: brightness(0.96); }
 .morph .morph-fill.sheen { transition: clip-path 320ms cubic-bezier(0.32, 0.72, 0, 1), filter var(--duration-fast); }
+
+/* v2 press feedback for every button: 0.97 on press, nothing on hover except colour. */
+html[data-v2] button:not(:disabled):active { transform: scale(var(--press-scale)); }
+html[data-v2] button { transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast), color var(--duration-fast), filter var(--duration-fast); }
+
+/* Bars (top bar, tab bar, action bars): clearer glass, as on iOS 26. Less tint, more blur and saturation,
+   so the page shows through and the rim refracts it; text stays bold and full-contrast. */
+.glass-bar::before {
+  background: var(--glass-bar-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(190%);
+}
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  html[data-lens] .glass-bar::before {
+    -webkit-backdrop-filter: url(#styra-lens) blur(20px) saturate(190%);
+    backdrop-filter: url(#styra-lens) blur(20px) saturate(190%);
+  }
+}

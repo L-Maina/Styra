@@ -33,10 +33,8 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-background focus:px-4 focus:py-2">
         {t('nav.skipToContent')}
       </a>
-      {/* Scroll-edge effect: content fades under the bar instead of meeting a hard edge. */}
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-background via-background/70 to-transparent" />
       <header className="fixed inset-x-0 top-3 z-40 flex justify-center px-3">
-        <Glass as="nav" aria-label={t('nav.main')} className="flex h-14 w-full max-w-5xl items-center justify-between gap-2 rounded-full pl-5 pr-2">
+        <Glass as="nav" aria-label={t('nav.main')} className="glass-bar flex h-14 w-full max-w-5xl items-center justify-between gap-2 rounded-full pl-5 pr-2">
           <Link href="/" aria-label={t('brand.name')} data-brand-anchor className="flex min-h-11 items-center">
             <BrandLogo variant="full" size={26} />
           </Link>
@@ -79,7 +77,7 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
         {children}
       </main>
       <div className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-4 md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <Glass as="nav" aria-label={t('nav.tabs')} className="grid h-16 w-full max-w-md grid-cols-5 rounded-full px-2">
+        <Glass as="nav" aria-label={t('nav.tabs')} className="glass-bar grid h-16 w-full max-w-md grid-cols-5 rounded-full px-2">
           {[...TABS, { href: account.href, label: account.label, icon: UserRound }].map((tab) => {
             const active = isActive(path, tab.href);
             return (

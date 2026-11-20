@@ -98,3 +98,11 @@ export const resolveDisputeInput = z.object({
 
 export const startConversationInput = z.object({ businessSlug: z.string().trim().min(1).max(80), bookingCode: z.string().trim().max(20).optional() });
 export const sendMessageInput = z.object({ body: z.string().trim().min(1).max(2000) });
+
+export const updateBusinessInput = createBusinessInput.partial();
+export const updateServiceInput = serviceInput.partial().extend({ active: z.boolean().optional(), position: z.number().int().min(0).max(1000).optional() });
+export const staffInput = z.object({ name: z.string().trim().min(1).max(60) });
+export const updateStaffInput = z.object({ name: z.string().trim().min(1).max(60).optional(), active: z.boolean().optional() });
+export const timeOffInput = z
+  .object({ staffId: z.string().uuid().optional(), startAt: z.string().datetime({ offset: true }), endAt: z.string().datetime({ offset: true }), reason: z.string().trim().max(200).optional() })
+  .refine((v) => new Date(v.endAt) > new Date(v.startAt), { message: 'end must be after start', path: ['endAt'] });

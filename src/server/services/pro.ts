@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import { AppError } from '../../core/errors';
-import type { availabilityInput, createBusinessInput, serviceInput } from '../../contracts/booking';
+import type { availabilityInput, createBusinessInput, serviceInput, updateBusinessInput, updateServiceInput } from '../../contracts/booking';
 import type { SessionUser } from '../auth';
 import type { Db } from '../db';
 import { n, ownedBusiness } from './common';
@@ -32,7 +32,7 @@ export async function createBusiness(db: Db, user: SessionUser, input: z.infer<t
 export async function getOwnBusiness(db: Db, user: SessionUser) {
   const own = await ownedBusiness(db, user);
   const [b] = await db.query<Record<string, unknown>>(
-    'select id, slug, name, category, city, address, phone, description, status from styra.businesses where id = $1',
+    'select id, slug, name, category, city, address, phone, description, lat, lng, status from styra.businesses where id = $1',
     [own.id],
   );
   return b;
@@ -81,4 +81,124 @@ export async function getOwnAvailability(db: Db, user: SessionUser) {
     [staff.id],
   );
   return { staffId: staff.id, rules: rules.map((r) => ({ weekday: n(r.weekday), start: r.start, end: r.end })) };
+}
+
+const BUSINESS_COLS = 'id, slug, name, category, city, address, phone, description, lat, lng, status';
+function businessDto(b: Record<string, unknown>) {
+  return { ...b, lat: b.lat == null ? null : n(b.lat), lng: b.lng == null ? null : n(b.lng) };
+}
+
+/** Edit the business profile, including its map pin (lat/lng), which puts it on Near me. */
+export async function updateBusiness(db: Db, user: SessionUser, input: z.infer<typeof updateBusinessInput>) {
+  const biz = await ownedBusiness(db, user);
+  const fields: [string, unknown][] = Object.entries({
+    name: input.name,
+    category: input.category,
+    city: input.city,
+    address: input.address,
+    phone: input.phone,
+    description: input.description,
+    lat: input.lat,
+    lng: input.lng,
+  }).filter(([, v]) => v !== undefined);
+  if (fields.length) {
+    const sets = fields.map(([k], i) => `${k} = $${i + 2}`).join(', ');
+    await db.query(`update styra.businesses set ${sets}, updated_at = now() where id = $1`, [biz.id, ...fields.map(([, v]) => v)]);
+  }
+  const [b] = await db.query<Record<string, unknown>>(`select ${BUSINESS_COLS} from styra.businesses where id = $1`, [biz.id]);
+  return businessDto(b);
+}
+
+async function ownService(db: Db, user: SessionUser, id: string) {
+  const [s] = await db.query<{ id: string }>(
+    'select s.id from styra.services s join styra.businesses b on b.id = s.business_id where s.id = $1 and b.owner_id = $2',
+    [id, user.id],
+  );
+  if (!s) throw new AppError('NOT_FOUND', 'service not found', 404);
+}
+
+/** Edit, pause (active=false), bring back, or reorder (position) a service. */
+export async function updateService(db: Db, user: SessionUser, id: string, input: z.infer<typeof updateServiceInput>) {
+  await ownService(db, user, id);
+  const map: Record<string, unknown> = { name: input.name, category: input.category, description: input.description, duration_min: input.durationMin, price_minor: input.priceMinor, active: input.active, position: input.position };
+  const fields = Object.entries(map).filter(([, v]) => v !== undefined);
+  if (fields.length) {
+    const sets = fields.map(([k], i) => `${k} = $${i + 2}`).join(', ');
+    await db.query(`update styra.services set ${sets}, updated_at = now() where id = $1`, [id, ...fields.map(([, v]) => v)]);
+  }
+  const [s] = await db.query<Record<string, unknown>>('select id, name, category, description, duration_min, price_minor, currency, active from styra.services where id = $1', [id]);
+  return { id: String(s.id), name: String(s.name), category: String(s.category), description: s.description == null ? null : String(s.description), durationMin: n(s.duration_min), priceMinor: n(s.price_minor), currency: String(s.currency).trim(), active: Boolean(s.active) };
+}
+
+/** Remove a service. One with bookings is paused instead, so its history stays intact. */
+export async function removeService(db: Db, user: SessionUser, id: string) {
+  await ownService(db, user, id);
+  const used = await db.query('select 1 from styra.bookings where service_id = $1 limit 1', [id]);
+  if (used.length) {
+    await db.query('update styra.services set active = false, updated_at = now() where id = $1', [id]);
+    return { removed: false, paused: true };
+  }
+  await db.query('delete from styra.services where id = $1', [id]);
+  return { removed: true, paused: false };
+}
+
+export async function listStaff(db: Db, user: SessionUser) {
+  const biz = await ownedBusiness(db, user);
+  const staff = await db.query<{ id: string; name: string; active: boolean }>('select id, name, active from styra.staff where business_id = $1 order by created_at', [biz.id]);
+  const rules = await db.query<{ staff_id: string; weekday: number; start: string; end: string }>(
+    `select staff_id, weekday, to_char(start_time, 'HH24:MI') as start, to_char(end_time, 'HH24:MI') as end
+       from styra.availability_rules where staff_id = any($1::uuid[]) order by weekday, start_time`,
+    [staff.map((s) => s.id)],
+  );
+  return staff.map((s) => ({ id: s.id, name: s.name, active: s.active, rules: rules.filter((r) => r.staff_id === s.id).map((r) => ({ weekday: n(r.weekday), start: r.start, end: r.end })) }));
+}
+
+export async function addStaff(db: Db, user: SessionUser, name: string) {
+  const biz = await ownedBusiness(db, user);
+  const [s] = await db.query<{ id: string; name: string; active: boolean }>('insert into styra.staff (business_id, name) values ($1, $2) returning id, name, active', [biz.id, name]);
+  return { ...s, rules: [] };
+}
+
+export async function updateStaff(db: Db, user: SessionUser, id: string, input: { name?: string; active?: boolean }) {
+  const biz = await ownedBusiness(db, user);
+  const [s] = await db.query<{ id: string; name: string; active: boolean }>(
+    `update styra.staff set name = coalesce($3, name), active = coalesce($4, active), updated_at = now()
+      where id = $1 and business_id = $2 returning id, name, active`,
+    [id, biz.id, input.name ?? null, input.active ?? null],
+  );
+  if (!s) throw new AppError('NOT_FOUND', 'staff member not found', 404);
+  return s;
+}
+
+/** Time off for one team member, or the whole business when no staffId is given (a closed day). */
+export async function addTimeOff(db: Db, user: SessionUser, input: { staffId?: string; startAt: string; endAt: string; reason?: string }) {
+  const biz = await ownedBusiness(db, user);
+  const staff = await db.query<{ id: string }>(
+    'select id from styra.staff where business_id = $1 and active and ($2::uuid is null or id = $2::uuid)',
+    [biz.id, input.staffId ?? null],
+  );
+  if (!staff.length) throw new AppError('NOT_FOUND', 'staff member not found', 404);
+  const rows: string[] = [];
+  for (const s of staff) {
+    const [r] = await db.query<{ id: string }>(`insert into styra.time_off (staff_id, during, reason) values ($1, tstzrange($2, $3), $4) returning id`, [s.id, input.startAt, input.endAt, input.reason ?? null]);
+    rows.push(r.id);
+  }
+  return { id: rows[0], count: rows.length, startAt: input.startAt, endAt: input.endAt, reason: input.reason ?? null };
+}
+
+export async function listTimeOff(db: Db, user: SessionUser) {
+  const biz = await ownedBusiness(db, user);
+  const rows = await db.query<{ id: string; staff_id: string; staff_name: string; lo: Date; hi: Date; reason: string | null }>(
+    `select t.id, t.staff_id, s.name as staff_name, lower(t.during) as lo, upper(t.during) as hi, t.reason
+       from styra.time_off t join styra.staff s on s.id = t.staff_id
+      where s.business_id = $1 and upper(t.during) > now() order by lower(t.during)`,
+    [biz.id],
+  );
+  return rows.map((r) => ({ id: r.id, staffId: r.staff_id, staffName: r.staff_name, startAt: new Date(r.lo).toISOString(), endAt: new Date(r.hi).toISOString(), reason: r.reason }));
+}
+
+export async function removeTimeOff(db: Db, user: SessionUser, id: string) {
+  const biz = await ownedBusiness(db, user);
+  const r = await db.query('delete from styra.time_off t using styra.staff s where t.id = $1 and s.id = t.staff_id and s.business_id = $2 returning t.id', [id, biz.id]);
+  if (!r.length) throw new AppError('NOT_FOUND', 'time off not found', 404);
 }
