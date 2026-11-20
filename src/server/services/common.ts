@@ -10,3 +10,8 @@ export async function ownedBusiness(db: Db, user: SessionUser): Promise<{ id: st
 
 export const n = (v: unknown) => Number(v);
 export const iso = (d: unknown) => (d ? new Date(d as string).toISOString() : null);
+
+/** The caller's IP for rate limits (Vercel sets x-forwarded-for; the first entry is the client). */
+export function clientIp(req: Request): string {
+  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
+}

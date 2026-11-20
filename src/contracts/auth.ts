@@ -28,3 +28,15 @@ export type UserDto = z.infer<typeof userDto>;
 
 export const sessionDto = z.object({ user: userDto, token: z.string() });
 export type SessionDto = z.infer<typeof sessionDto>;
+
+export const updateProfileInput = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  phone: z.string().trim().max(20).nullable().optional(),
+});
+export const changePasswordInput = z.object({ current: z.string().min(1).max(200), next: z.string().min(10).max(200) });
+export const notificationPrefsInput = z
+  .object({ bookings: z.boolean(), reminders: z.boolean(), messages: z.boolean(), payments: z.boolean(), promotions: z.boolean() })
+  .partial();
+export const deleteAccountInput = z.object({ confirm: z.literal('DELETE') });
+export const forgotInput = z.object({ email: z.string().trim().toLowerCase().email() });
+export const resetInput = z.object({ token: z.string().min(20).max(200), password: z.string().min(10).max(200) });

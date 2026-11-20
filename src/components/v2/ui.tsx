@@ -6,7 +6,7 @@ import type { ComponentProps, ComponentPropsWithoutRef, ReactNode } from 'react'
 type Tone = 'primary' | 'secondary' | 'quiet' | 'danger';
 const tones: Record<Tone, string> = {
   // The gradient is the brand's one loud colour: primary actions only.
-  primary: 'sheen bg-[image:var(--styra-gradient)] text-primary-foreground shadow-[0_8px_20px_-12px_rgb(0_0_0/0.6)]',
+  primary: 'sheen bg-[image:var(--styra-gradient)] text-primary-foreground',
   secondary: 'bg-foreground/[0.07] text-foreground border border-input hover:bg-foreground/[0.1]',
   quiet: 'bg-transparent text-foreground hover:bg-foreground/[0.06]',
   danger: 'bg-transparent text-destructive border border-destructive/50 hover:bg-destructive/10',

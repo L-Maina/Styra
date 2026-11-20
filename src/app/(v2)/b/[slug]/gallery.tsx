@@ -44,7 +44,7 @@ export function Gallery({ photos, name }: { photos: Photo[]; name: string }) {
           <li key={p.id} className={i === 0 ? 'col-span-2 row-span-2' : ''}>
             <button type="button" onClick={() => setOpen(i)} className="press block w-full overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={p.caption ?? t('business.photoOf', { index: i + 1, count: photos.length })}>
               <motion.div layoutId={`photo-${p.id}`} className="relative aspect-square w-full bg-[var(--surface-2)]">
-                <Image src={p.url} alt={p.caption ?? `${name} ${i + 1}`} fill sizes={i === 0 ? '(max-width: 640px) 100vw, 66vw' : '(max-width: 640px) 50vw, 33vw'} className="object-cover transition-transform duration-[var(--duration-slow)] hover:scale-[1.04]" />
+                <Image src={p.url} alt={p.caption ?? `${name} ${i + 1}`} fill sizes={i === 0 ? '(max-width: 640px) 100vw, 66vw' : '(max-width: 640px) 50vw, 33vw'} className="object-cover transition-transform duration-[var(--duration-slow)] hover:scale-[1.015]" />
               </motion.div>
             </button>
           </li>

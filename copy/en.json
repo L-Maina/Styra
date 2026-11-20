@@ -363,7 +363,11 @@
     "STORAGE_UNAVAILABLE": "Photo uploads aren't available right now. Try again later.",
     "STORAGE_FAILED": "The photo didn't upload. Try again.",
     "PASSWORD_WEAK": "Pick a stronger password. Common ones, and ones built from your name or email, are easy to guess.",
-    "RATE_LIMITED": "Too many tries. Wait a few minutes, then try again."
+    "RATE_LIMITED": "Too many tries. Wait a few minutes, then try again.",
+    "WRONG_PASSWORD": "That's not your current password. Try again.",
+    "RESET_INVALID": "This reset link isn't valid any more. Ask for a new one.",
+    "RESET_EXPIRED": "This reset link has expired. Ask for a new one.",
+    "ACCOUNT_HAS_HELD_MONEY": "A booking still has a payment held. You can delete your account once it's settled."
   },
   "notify": {
     "smsConfirmed": "Booking confirmed: {business}, {time}. See you there.",
