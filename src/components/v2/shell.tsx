@@ -6,6 +6,7 @@ import { BrandLogo } from '@/components/ui/brand-logo';
 import { t } from '@/core/copy';
 import { cn } from '@/lib/utils';
 import { Glass } from './glass';
+import { ThemeSwitch } from './theme-switch';
 
 interface ShellUser {
   name: string;
@@ -37,7 +38,7 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-background via-background/70 to-transparent" />
       <header className="fixed inset-x-0 top-3 z-40 flex justify-center px-3">
         <Glass as="nav" aria-label={t('nav.main')} className="flex h-14 w-full max-w-5xl items-center justify-between gap-2 rounded-full pl-5 pr-2">
-          <Link href="/" aria-label={t('brand.name')} className="flex min-h-11 items-center">
+          <Link href="/" aria-label={t('brand.name')} data-brand-anchor className="flex min-h-11 items-center">
             <BrandLogo variant="full" size={26} />
           </Link>
           <div className="hidden items-center gap-1 md:flex">
@@ -52,7 +53,8 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
               </Link>
             ))}
           </div>
-          <div className="flex items-center">
+          <div className="flex items-center gap-1">
+          <ThemeSwitch className="mr-1 hidden sm:block" />
           {user && (
             <Link href="/messages" aria-label={user.unread ? `${t('nav.messages')}, ${t('messages.unread', { count: user.unread })}` : t('nav.messages')} className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
               <MessageCircle aria-hidden className="size-5" />

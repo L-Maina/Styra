@@ -30,17 +30,18 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// Values from the identity kit: brand/tokens/tokens.css at 1a9353f on brand/identity-kit.
+// The v2 palette, chosen by the user on 2026-11-20: mauve, taupe, pale lavender and lavender chrome.
+// The identity kit on brand/identity-kit predates it and gets the same values next.
 const kit: Record<'dark' | 'light', Record<string, string>> = {
   dark: {
-    background: '#121318', foreground: '#F2F3F5', surface: '#171C26', 'muted-foreground': '#9DA2AA',
-    primary: '#8780FD', 'primary-foreground': '#0B0F18', ring: '#8780FD', link: '#8780FD',
-    destructive: '#FE8477', success: '#3FC6A0', warning: '#E59B37', info: '#66B2FD',
+    background: '#191517', foreground: '#F2EDF5', surface: '#221D20', 'muted-foreground': '#A99FA8',
+    primary: '#D4A7C7', 'primary-foreground': '#1F141B', ring: '#D4A7C7', link: '#CDBDEB',
+    destructive: '#FF8F8A', success: '#6FD09A', warning: '#F2A65A', info: '#B9C3E0',
   },
   light: {
-    background: '#F5F0E8', foreground: '#171C26', surface: '#FFFFFF', 'muted-foreground': '#505561',
-    primary: '#6C4EFF', 'primary-foreground': '#FFFFFF', ring: '#6C4EFF', link: '#5C1DF5',
-    destructive: '#B4312B', success: '#08795E', warning: '#8F5A06', info: '#196AAF',
+    background: '#F3EFF7', foreground: '#2A2228', surface: '#FFFFFF', 'muted-foreground': '#675C64',
+    primary: '#9A5C87', 'primary-foreground': '#FFFFFF', ring: '#9A5C87', link: '#74466A',
+    destructive: '#B4312B', success: '#18704A', warning: '#A3480B', info: '#47557A',
   },
 };
 
@@ -54,10 +55,10 @@ describe('theme tokens follow the identity kit', () => {
     });
   }
 
-  test('the gradient runs from the theme violet to electric blue', () => {
-    expect(tokens(':root')['secondary'].toUpperCase()).toBe('#2F7BFF');
-    expect(tokens(':root')['styra-gradient']).toContain('#8780FD 0%, #2F7BFF 100%');
-    expect(tokens('.light')['styra-gradient']).toContain('#6C4EFF 0%, #2F7BFF 100%');
+  test('lavender chrome in the dark theme, deep mauve in the light; taupe is the second colour', () => {
+    expect(tokens(':root')['secondary'].toUpperCase()).toBe('#B5A69E');
+    expect(tokens(':root')['styra-gradient']).toContain('#E6DDF1 0%, #BBAED3 38%, #EFE9F7 58%, #A898C4 100%');
+    expect(tokens('.light')['styra-gradient']).toContain('#9A5C87 0%, #7E4A70 100%');
   });
 });
 

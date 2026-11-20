@@ -439,7 +439,7 @@ export function BookingFlow({
                           <p className="text-center text-[13px]">{t('auth.signInToBook')}</p>
                         </div>
                       )}
-                      <p className="text-center text-[15px]">{t('booking.sheet.heldLine')}</p>
+                      {signedIn && !progress && <p className="text-center text-[15px]">{t('booking.sheet.heldLine')}</p>}
                     </div>
                   )}
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Star, X } from 'lucide-react';
+import { AlertTriangle, CalendarX2, Star, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { t } from '@/core/copy';
 import { formatMoney } from '@/core/money';
@@ -61,28 +61,44 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
 
   return (
     <>
-      {/* Action bar: functional layer, regular glass. One gradient action at most. */}
-      <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 md:bottom-6">
-        <Glass className="flex w-full max-w-2xl flex-wrap items-center justify-end gap-2 rounded-[28px] p-2">
-          {a.has('cancel') && (
-            <Button tone="quiet" onClick={() => setPanel('cancel')}>
-              {t('actions.cancelBooking')}
-            </Button>
-          )}
+      {/* Secondary actions sit in the page; only a primary action floats (functional layer, glass). */}
+      {(a.has('cancel') || a.has('dispute')) && (
+        <div className="flex flex-col gap-2 sm:flex-row">
           {a.has('dispute') && (
-            <Button tone="secondary" onClick={() => setPanel('dispute')}>
+            <Button tone="secondary" onClick={() => setPanel('dispute')} className="min-h-12 flex-1">
+              <AlertTriangle aria-hidden className="size-[18px]" />
               {t('actions.reportProblem')}
             </Button>
           )}
-          {a.has('review') && <Button onClick={() => setPanel('review')}>{t('actions.leaveReview')}</Button>}
-          {a.has('confirm') && (
-            <FeedbackButton onAction={() => run('confirm', {}, t('toast.serviceConfirmed'))}>{t('actions.confirmService')}</FeedbackButton>
+          {a.has('cancel') && (
+            <Button tone="danger" onClick={() => setPanel('cancel')} className="min-h-12 flex-1">
+              <CalendarX2 aria-hidden className="size-[18px]" />
+              {t('actions.cancelBooking')}
+            </Button>
           )}
-          {a.has('pay') && (
-            <FeedbackButton onAction={() => run('pay', { method: 'FAKE' }, t('booking.confirmed.title'))}>{t('actions.payTest')}</FeedbackButton>
-          )}
-        </Glass>
-      </div>
+        </div>
+      )}
+      {(a.has('review') || a.has('confirm') || a.has('pay')) && (
+        <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 md:bottom-6">
+          <Glass className="flex w-full max-w-md items-center gap-2 rounded-full p-1.5">
+            {a.has('review') && (
+              <Button onClick={() => setPanel('review')} className="min-h-12 flex-1">
+                {t('actions.leaveReview')}
+              </Button>
+            )}
+            {a.has('confirm') && (
+              <FeedbackButton onAction={() => run('confirm', {}, t('toast.serviceConfirmed'))} className="min-h-12 flex-1">
+                {t('actions.confirmService')}
+              </FeedbackButton>
+            )}
+            {a.has('pay') && (
+              <FeedbackButton onAction={() => run('pay', { method: 'FAKE' }, t('booking.confirmed.title'))} className="min-h-12 flex-1">
+                {t('actions.payTest')}
+              </FeedbackButton>
+            )}
+          </Glass>
+        </div>
+      )}
       {error && !panel && (
         <p role="alert" className="rounded-3xl bg-[var(--surface-1)] p-4 text-[15px] font-semibold">
           {error}

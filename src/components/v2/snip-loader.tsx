@@ -14,9 +14,9 @@ export function SnipLoader({ size = 28, label, className = '' }: { size?: number
   return (
     <span role="status" aria-label={label ?? t('system.loading')} className={`inline-grid place-items-center ${className}`}>
       <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden>
-        <motion.path d={TOP} className="fill-foreground" style={{ originX: '50px', originY: '50px' }} animate={reduce ? undefined : { rotate: [0, -26, 0, 0] }} transition={loop} />
-        <motion.path d={BOTTOM} className="fill-foreground" style={{ originX: '50px', originY: '50px' }} animate={reduce ? undefined : { rotate: [0, 26, 0, 0] }} transition={loop} />
-        <motion.circle cx={50} cy={50} r={6} className="fill-primary" animate={{ scale: [1, 1.3, 1] }} style={{ originX: '50px', originY: '50px' }} transition={{ duration: 1.1, repeat: Infinity, ease: ease.standard }} />
+        <motion.path d={TOP} className="fill-foreground" style={{ transformBox: 'view-box' }} animate={reduce ? undefined : { rotate: [0, -26, 0, 0] }} transition={loop} />
+        <motion.path d={BOTTOM} className="fill-foreground" style={{ transformBox: 'view-box' }} animate={reduce ? undefined : { rotate: [0, 26, 0, 0] }} transition={loop} />
+        <motion.circle cx={50} cy={50} r={6} className="fill-primary" animate={{ scale: [1, 1.3, 1] }} style={{ transformBox: 'view-box' }} transition={{ duration: 1.1, repeat: Infinity, ease: ease.standard }} />
       </svg>
     </span>
   );

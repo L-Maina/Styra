@@ -2,7 +2,7 @@
   "brand": {
     "name": "Styra",
     "motto": "Your Style, On Demand.",
-    "metaDescription": "Your Style, On Demand. Book barbers, braiders, nail techs and spas near you in Kenya. Your payment is held until the job is done."
+    "metaDescription": "Your Style, On Demand. Book barbers, braiders, nail techs, massage and spas near you in Kenya."
   },
   "nav": {
     "home": "Home",
@@ -65,7 +65,7 @@
     "send": "Send"
   },
   "welcome": {
-    "lead": "Book grooming near you. Your payment is held until the job is done.",
+    "lead": "Barbers, braiders, nail techs and spas near you. Pick a time that suits you and book in a few taps.",
     "forBusinesses": "Run a barbershop, salon or spa? List your business"
   },
   "browse": {
@@ -126,7 +126,7 @@
     "confirmed": {
       "title": "You're booked.",
       "celebrate": "You're booked!",
-      "body": "Your payment is held until you confirm the service."
+      "body": "It's in your bookings. After your appointment, confirm the service there."
     }
   },
   "checkout": {
@@ -170,8 +170,7 @@
     "paidOut": "Paid out",
     "refundOnItsWay": "Refund on its way",
     "refunded": "Refunded",
-    "styraFee": "Styra fee",
-    "paymentProtection": "Payment protection: Styra holds your payment until you confirm the service."
+    "styraFee": "Styra fee"
   },
   "status": {
     "customer": {
@@ -223,7 +222,7 @@
     "noAccount": "New to Styra? Create an account",
     "signInToBook": "Sign in to book. Browsing is open to everyone.",
     "signInLead": "Sign in to book and track your appointments.",
-    "signUpLead": "Book trusted professionals near you. You pay only when you confirm the service.",
+    "signUpLead": "Find trusted professionals near you and book in a few taps.",
     "emailPlaceholder": "you@example.com",
     "namePlaceholder": "Wanjiku Kamau",
     "phonePlaceholder": "0712 345 678",
@@ -250,8 +249,7 @@
     "terms": "I agree to the Styra terms and privacy policy",
     "welcomeIn": "You're in. Welcome back, {name}.",
     "welcomeNew": "Welcome to Styra, {name}.",
-    "or": "or",
-    "secure": "Payments are held safely until you confirm the service."
+    "or": "or"
   },
   "pro": {
     "setupTitle": "List your business",
@@ -368,7 +366,7 @@
     "RATE_LIMITED": "Too many tries. Wait a few minutes, then try again."
   },
   "notify": {
-    "smsConfirmed": "Booking confirmed: {business}, {time}. Payment is held until you confirm.",
+    "smsConfirmed": "Booking confirmed: {business}, {time}. See you there.",
     "smsConfirmReminder": "Did {business} do the job? Confirm by {time} or we pay them automatically.",
     "emailFooter": "Styra · Your Style, On Demand."
   },
@@ -410,5 +408,34 @@
     "unread": "{count, plural, one {# unread message} other {# unread messages}}",
     "threadLabel": "Conversation with {name}",
     "viewBusiness": "View business"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "darkMode": "Dark appearance",
+    "themeSystem": "Automatic",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "appearanceLead": "Automatic follows your device.",
+    "personal": "Personal details",
+    "security": "Sign-in and security",
+    "notifications": "Notifications",
+    "privacy": "Privacy",
+    "account": "Account",
+    "save": "Save changes",
+    "saved": "Saved",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed. Other devices are signed out.",
+    "sessions": "Signed-in devices",
+    "thisDevice": "This device",
+    "signOutOthers": "Sign out other devices",
+    "signedOutOthers": "Other devices are signed out.",
+    "signOut": "Sign out",
+    "deleteAccount": "Delete account",
+    "deleteLead": "This removes your profile and sign-in. Bookings and payments stay on record, as the law requires.",
+    "deleteConfirm": "Type DELETE to confirm",
+    "deleted": "Your account is deleted."
   }
 }

@@ -44,7 +44,7 @@ export function FeedbackButton({
 
   return (
     <Button {...rest} onClick={onAction ? run : undefined} disabled={disabled || state !== 'idle'} aria-busy={state === 'busy'} className={cn('relative disabled:opacity-100', className)}>
-      <span className={cn('transition-opacity duration-[var(--duration-fast)]', state === 'idle' ? 'opacity-100' : 'opacity-0')}>{children}</span>
+      <span className={cn('inline-flex items-center justify-center gap-2 transition-opacity duration-[var(--duration-fast)]', state === 'idle' ? 'opacity-100' : 'opacity-0')}>{children}</span>
       <AnimatePresence>
         {state === 'busy' && (
           <motion.span key="busy" className="absolute inset-0 grid place-items-center" {...swap}>

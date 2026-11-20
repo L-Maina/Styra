@@ -76,7 +76,6 @@ export default async function BookingDetail({ params }: { params: Promise<{ code
           </div>
         )}
       </dl>
-      <p className="text-[13px] text-muted-foreground">{t('money.paymentProtection')}</p>
       {b.customer.id === user.id && <MessageBusinessButton slug={b.business.slug} signedIn bookingCode={b.code} className="w-full" />}
 
       <BookingActions booking={b} />

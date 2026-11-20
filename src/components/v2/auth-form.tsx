@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShieldCheck } from 'lucide-react';
 import { t } from '@/core/copy';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { duration, ease } from '@/lib/motion';
@@ -10,6 +9,7 @@ import { api, ApiFailure } from '@/lib/v2/api';
 import { FeedbackButton, type FeedbackState } from './feedback-button';
 import { PasswordField } from './password-field';
 import { Checkbox } from './checkbox';
+import { StyraMoment } from './styra-moment';
 
 type Mode = 'signin' | 'signup';
 
@@ -43,9 +43,9 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
       });
       setState('done');
       const first = res.user.name.split(' ')[0];
-      setTimeout(() => setWelcome(mode === 'signin' ? t('auth.welcomeIn', { name: first }) : t('auth.welcomeNew', { name: first })), 380);
+      setTimeout(() => setWelcome(mode === 'signin' ? t('auth.welcomeIn', { name: first }) : t('auth.welcomeNew', { name: first })), 320);
       // Full navigation so every server component reads the new session cookie.
-      setTimeout(() => window.location.assign(target), 1350);
+      setTimeout(() => window.location.assign(target), 2500);
     } catch (err) {
       const f = err as ApiFailure;
       setError(f.message);
@@ -128,10 +128,6 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
               <FeedbackButton type="submit" state={state} className="min-h-14 w-full rounded-2xl text-[17px]">
                 {mode === 'signin' ? t('actions.signIn') : t('actions.createAccount')}
               </FeedbackButton>
-              <p className="flex items-center justify-center gap-2 text-[13px] text-muted-foreground">
-                <ShieldCheck aria-hidden className="size-4 shrink-0 text-success" />
-                {t('auth.secure')}
-              </p>
             </form>
             <p className="mt-6 border-t border-[var(--hairline)] pt-5 text-center text-[15px]">
               <Link href={`${mode === 'signin' ? '/signup' : '/signin'}?next=${encodeURIComponent(target)}`} className="font-semibold text-link underline-offset-4 hover:underline">
@@ -140,15 +136,8 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
             </p>
           </motion.section>
         ) : (
-          <motion.div key="welcome" className="flex flex-col items-center gap-5 text-center" initial="hidden" animate="shown" variants={{ shown: { transition: { staggerChildren: 0.08 } } }}>
-            <motion.div variants={rise} className="grid size-20 place-items-center rounded-full bg-[var(--surface-1)] shadow-[0_0_0_1px_var(--hairline),0_20px_50px_-20px_oklch(0.55_0.22_285/0.6)]">
-              <svg viewBox="0 0 24 24" className="size-9 text-success" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <motion.path d="M5 12.5l4.2 4.2L19 7" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, ease: ease.standard, delay: 0.1 }} />
-              </svg>
-            </motion.div>
-            <motion.p variants={rise} role="status" className="font-sans text-[26px] font-bold tracking-[-0.02em]">
-              {welcome}
-            </motion.p>
+          <motion.div key="welcome" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <StyraMoment tone="welcome" title={welcome} />
           </motion.div>
         )}
       </AnimatePresence>
