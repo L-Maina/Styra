@@ -16,10 +16,10 @@ export const DEFAULT_SETTINGS: Settings = {
   commissionBps: 1000,
   verificationWindowHours: 24,
   holdMinutes: 15,
+  // Free up to a day before; inside 24 hours a cancellation fee of half the price (user decision 2026-11-21).
   cancellationPolicy: [
     { hoursBefore: 24, refundBps: 10000 },
-    { hoursBefore: 4, refundBps: 5000 },
-    { hoursBefore: 0, refundBps: 0 },
+    { hoursBefore: 0, refundBps: 5000 },
   ],
   payoutMinMinor: 10000n,
 };

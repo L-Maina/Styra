@@ -1,3 +1,4 @@
+import { BackLink } from '@/components/v2/back-link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MapPin, Phone, Star } from 'lucide-react';
@@ -44,6 +45,9 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   return (
     <div className="pb-28">
       <div className="relative -mx-4 -mt-24 md:mx-0 md:mt-0">
+        <div className="absolute left-4 top-24 z-10 md:left-4 md:top-4">
+          <BackLink fallback="/explore" />
+        </div>
         <ParallaxCover className="h-[46dvh] min-h-[300px] w-full md:h-[400px] md:rounded-[32px]">
           <BusinessCover name={b.name} category={b.category} coverUrl={b.coverUrl} size="hero" className="h-full w-full" sizes="100vw" priority />
         </ParallaxCover>

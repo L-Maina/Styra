@@ -10,19 +10,17 @@ describe('customer cancellation tiers', () => {
     expect(customerRefundBps(policy, start, hoursBefore(24))).toBe(10000);
     expect(customerRefundBps(policy, start, hoursBefore(72))).toBe(10000);
   });
-  test('just under 24 h: half', () => {
+  test('inside 24 h, right up to the start: a fee of half the price, half back', () => {
     expect(customerRefundBps(policy, start, new Date(hoursBefore(24).getTime() + 1))).toBe(5000);
-  });
-  test('4 h exactly: half; just under: nothing', () => {
-    expect(customerRefundBps(policy, start, hoursBefore(4))).toBe(5000);
-    expect(customerRefundBps(policy, start, new Date(hoursBefore(4).getTime() + 1))).toBe(0);
+    expect(customerRefundBps(policy, start, hoursBefore(2))).toBe(5000);
+    expect(customerRefundBps(policy, start, new Date(start.getTime() - 60_000))).toBe(5000);
   });
   test('at or after the start: nothing', () => {
     expect(customerRefundBps(policy, start, start)).toBe(0);
     expect(customerRefundBps(policy, start, new Date(start.getTime() + 60_000))).toBe(0);
   });
   test('unsorted policies are sorted first', () => {
-    const shuffled = [policy[2], policy[0], policy[1]];
+    const shuffled = [policy[1], policy[0]];
     expect(customerRefundBps(shuffled, start, hoursBefore(30))).toBe(10000);
   });
 });

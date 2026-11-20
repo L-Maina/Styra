@@ -141,7 +141,7 @@ describe.skipIf(!reachable)('booking engine (real Postgres)', () => {
     expect((await balance('REFUND_PENDING')) - refBefore).toBe(150000n);
   });
 
-  for (const [hours, refundBps] of [[48, 10000], [10, 5000], [2, 0]] as const) {
+  for (const [hours, refundBps] of [[48, 10000], [10, 5000], [2, 5000]] as const) {
     test(`customer cancel ${hours} h before start refunds ${refundBps / 100}%`, async () => {
       const b = await book(futureStart(hours) );
       await pay(b.id);

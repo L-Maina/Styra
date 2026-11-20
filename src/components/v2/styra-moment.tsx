@@ -26,13 +26,13 @@ export function StyraMoment({ title, detail, tone = 'success', size = 168 }: { t
       <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden className="overflow-visible">
         <defs>
           <linearGradient id="moment-g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#E3C3DA" />
-            <stop offset="100%" stopColor="#B07AA0" />
+            <stop offset="0%" stopColor="#E99A82" />
+            <stop offset="100%" stopColor="#C86D51" />
           </linearGradient>
           <radialGradient id="moment-halo">
-            <stop offset="0%" stopColor="#E3C3DA" stopOpacity="0.55" />
-            <stop offset="60%" stopColor="#B07AA0" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#B07AA0" stopOpacity="0" />
+            <stop offset="0%" stopColor="#E99A82" stopOpacity="0.55" />
+            <stop offset="60%" stopColor="#C86D51" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#C86D51" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -52,7 +52,7 @@ export function StyraMoment({ title, detail, tone = 'success', size = 168 }: { t
                 y1="50"
                 x2="50"
                 y2="44"
-                stroke={i % 2 ? '#B07AA0' : 'var(--glow)'}
+                stroke={i % 2 ? '#C86D51' : 'var(--glow)'}
                 strokeWidth="1.6"
                 strokeLinecap="round"
                 transform={`rotate(${a} 50 50)`}

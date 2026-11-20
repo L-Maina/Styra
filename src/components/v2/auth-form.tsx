@@ -61,7 +61,7 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
         {!welcome ? (
           <motion.section
             key="card"
-            className="auth-card"
+            className="auth-card glass"
             aria-labelledby="auth-title"
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

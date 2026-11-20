@@ -134,9 +134,10 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
 
                   {panel === 'cancel' && (
                     <div className="mt-4 space-y-4">
+                      {!paid && <p className="rounded-2xl bg-[var(--surface-1)] px-4 py-3 text-[17px]">{t('detail.cancelUnpaid')}</p>}
                       {paid && (
                         <p className="rounded-2xl bg-[var(--surface-1)] px-4 py-3 text-[17px]">
-                          {refund > 0n ? t('detail.cancelRefund', { amount: formatMoney(refund) }) : t('detail.cancelNoRefund')}
+                          {refundBps >= 10000 ? t('detail.cancelFree', { amount: formatMoney(refund) }) : t('detail.cancelFee', { fee: formatMoney(BigInt(booking.priceMinor) - refund), amount: formatMoney(refund) })}
                         </p>
                       )}
                       <div className="flex flex-col gap-2">

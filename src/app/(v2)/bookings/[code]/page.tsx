@@ -1,3 +1,4 @@
+import { BackLink } from '@/components/v2/back-link';
 import { notFound, redirect } from 'next/navigation';
 import { MapPin } from 'lucide-react';
 import { t } from '@/core/copy';
@@ -28,6 +29,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ code
   const status = b.status as Status;
   return (
     <div className="mx-auto max-w-2xl space-y-6 pb-40">
+      <BackLink fallback="/bookings" />
       <div className="space-y-2">
         <p className="text-[15px] text-muted-foreground tabular-nums">{t('detail.title', { code: b.code })}</p>
         <h1 className="font-[family-name:var(--font-syne)] text-[30px] font-bold uppercase leading-none tracking-[-0.015em]">{b.business.name}</h1>
@@ -78,6 +80,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ code
       </dl>
       {b.customer.id === user.id && <MessageBusinessButton slug={b.business.slug} signedIn bookingCode={b.code} className="w-full" />}
 
+      {b.actions.includes('cancel') && <p className="text-[13px] text-muted-foreground">{t('booking.policy')}</p>}
       <BookingActions booking={b} />
     </div>
   );

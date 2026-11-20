@@ -29,8 +29,8 @@ const contrast = (a: RGB, b: RGB) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-// Worst-case backdrops (design-language.md section 5): black, white, mid grey, violet, blue. Blur ignored.
-const BACKDROPS: RGB[] = [hex('#000000'), hex('#FFFFFF'), hex('#808080'), hex('#6C4EFF'), hex('#2F7BFF')];
+// Worst-case backdrops: black, white, mid grey and the two brand accents (terracotta, gold). Blur ignored.
+const BACKDROPS: RGB[] = [hex('#000000'), hex('#FFFFFF'), hex('#808080'), hex('#C86D51'), hex('#D4B475')];
 
 describe('glass contrast (design-language.md section 5)', () => {
   for (const [name, selector] of [['graphite', ':root'], ['ivory', '.light']] as const) {

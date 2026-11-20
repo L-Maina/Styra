@@ -1,3 +1,4 @@
+import { BackLink } from '@/components/v2/back-link';
 import { redirect } from 'next/navigation';
 import { t } from '@/core/copy';
 import { formatDate } from '@/core/format';
@@ -17,6 +18,7 @@ export default async function ProEarnings() {
   const e = await earnings(getDb(), user);
   return (
     <div className="space-y-8">
+      <BackLink fallback="/pro" />
       <div className="space-y-3">
         <h1 className="font-sans text-[28px] font-semibold normal-case">{t('pro.earningsTitle')}</h1>
         <ProNav active="earnings" />

@@ -193,7 +193,7 @@ describe.skipIf(!reachable)('database money rules (real Postgres)', () => {
     const rows = await sql`select key, value from styra.settings order by key`;
     const m = Object.fromEntries(rows.map((r: { key: string; value: unknown }) => [r.key, r.value]));
     expect(m).toMatchObject({ commission_bps: 1000, verification_window_hours: 24, hold_minutes: 15, payout_min_minor: 10000 });
-    expect(m.cancellation_policy).toEqual([{ hoursBefore: 24, refundBps: 10000 }, { hoursBefore: 4, refundBps: 5000 }, { hoursBefore: 0, refundBps: 0 }]);
+    expect(m.cancellation_policy).toEqual([{ hoursBefore: 24, refundBps: 10000 }, { hoursBefore: 0, refundBps: 5000 }]);
   });
 
   test('TypeScript status lists equal the CHECK lists in the database', async () => {

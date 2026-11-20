@@ -62,7 +62,9 @@
     "shareLocation": "Share my location",
     "notNow": "Not now",
     "messageBusiness": "Message business",
-    "send": "Send"
+    "send": "Send",
+    "back": "Back",
+    "settings": "Settings"
   },
   "welcome": {
     "lead": "Barbers, braiders, nail techs and spas near you. Pick a time that suits you and book in a few taps.",
@@ -127,7 +129,9 @@
       "title": "You're booked.",
       "celebrate": "You're booked!",
       "body": "It's in your bookings. After your appointment, confirm the service there."
-    }
+    },
+    "policy": "Free cancellation up to 24 hours before. After that, a cancellation fee of half the price applies.",
+    "policyShort": "Free cancellation until {time}"
   },
   "checkout": {
     "title": "Pay for your booking",
@@ -155,13 +159,15 @@
     "serviceConfirmed": "{business} has been paid.",
     "cancelPrompt": "Cancel this booking?",
     "cancelRefund": "You'll get {amount} back. Styra support processes the refund.",
-    "cancelNoRefund": "It's less than 4 hours to your booking, so there's no refund.",
     "reportLabel": "What went wrong?",
     "reportHint": "Tell us what happened in a sentence or two.",
     "reviewLabel": "How was it?",
     "reviewComment": "Add a few words (optional)",
     "timeline": "Timeline",
-    "ratingStars": "{count, plural, one {# star} other {# stars}}"
+    "ratingStars": "{count, plural, one {# star} other {# stars}}",
+    "cancelFee": "Your appointment is less than 24 hours away, so a cancellation fee of {fee} applies. You'll get {amount} back.",
+    "cancelFree": "It's more than 24 hours away, so cancelling is free. You'll get the full {amount} back.",
+    "cancelUnpaid": "Nothing has been paid, so there's nothing to refund."
   },
   "money": {
     "held": "Held",
@@ -367,7 +373,7 @@
     "WRONG_PASSWORD": "That's not your current password. Try again.",
     "RESET_INVALID": "This reset link isn't valid any more. Ask for a new one.",
     "RESET_EXPIRED": "This reset link has expired. Ask for a new one.",
-    "ACCOUNT_HAS_HELD_MONEY": "A booking still has a payment held. You can delete your account once it's settled."
+    "ACCOUNT_HAS_HELD_MONEY": "A booking still has a payment held. You can delete your account once it's finished."
   },
   "notify": {
     "smsConfirmed": "Booking confirmed: {business}, {time}. See you there.",
@@ -440,6 +446,29 @@
     "deleteAccount": "Delete account",
     "deleteLead": "This removes your profile and sign-in. Bookings and payments stay on record, as the law requires.",
     "deleteConfirm": "Type DELETE to confirm",
-    "deleted": "Your account is deleted."
+    "deleted": "Your account is deleted.",
+    "lead": "Your details, appearance, security and notifications.",
+    "name": "Full name",
+    "phone": "Phone",
+    "email": "Email",
+    "emailLocked": "To change your email, contact Styra support.",
+    "notifyBookings": "Booking updates",
+    "notifyBookingsHint": "Confirmations, changes and cancellations.",
+    "notifyReminders": "Reminders",
+    "notifyRemindersHint": "The day before and an hour before your appointment.",
+    "notifyMessages": "Messages",
+    "notifyMessagesHint": "When a business replies to you.",
+    "notifyPayments": "Payments and refunds",
+    "notifyPaymentsHint": "Receipts and refund updates.",
+    "notifyPromotions": "Offers",
+    "notifyPromotionsHint": "Occasional offers from businesses you've booked.",
+    "passwordSaved": "Password changed",
+    "detailsSaved": "Changes saved",
+    "signOutDone": "Signed out other devices",
+    "since": "Signed in {date}",
+    "deleteButton": "Delete my account",
+    "deleteTitle": "Delete your account?",
+    "keep": "Keep my account",
+    "profileLink": "Profile and settings"
   }
 }

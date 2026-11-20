@@ -1,3 +1,4 @@
+import { BackLink } from '@/components/v2/back-link';
 import { redirect } from 'next/navigation';
 import { t } from '@/core/copy';
 import { formatMoney } from '@/core/money';
@@ -22,6 +23,7 @@ export default async function Admin() {
   const openPayouts = payouts.filter((p) => p.status === 'REQUESTED' || p.status === 'PROCESSING');
   return (
     <div className="space-y-10">
+      <BackLink fallback="/" />
       <h1 className="font-sans text-[28px] font-semibold normal-case">{t('admin.title')}</h1>
       <Section title={t('admin.pendingBusinesses')}>
         {pending.length ? (

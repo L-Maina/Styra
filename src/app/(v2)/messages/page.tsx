@@ -1,3 +1,4 @@
+import { BackLink } from '@/components/v2/back-link';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { t } from '@/core/copy';
@@ -18,6 +19,7 @@ export default async function Messages() {
   const items = await listConversations(getDb(), user);
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <BackLink fallback="/" />
       <h1 className="font-sans text-[28px] font-semibold normal-case">{t('messages.title')}</h1>
       {items.length === 0 ? (
         <EmptyState title={t('messages.emptyTitle')} body={t('messages.emptyBody')} action={<ButtonLink href="/explore">{t('actions.browse')}</ButtonLink>} />

@@ -25,8 +25,8 @@ export function ThemeSwitch({ className }: { className?: string }) {
   const dark = mounted ? resolvedTheme !== 'light' : true;
   const x = useMotionValue(dark ? TRAVEL : 0);
   const night = useTransform(x, [0, TRAVEL], [0, 1]);
-  const moonX = useTransform(night, [0, 1], [26, 14]);
-  const sunFill = useTransform(night, [0, 1], ['#E9A23B', '#F2EDF5']);
+  const moonX = useTransform(night, [0, 1], [22, 13.2]);
+  const sunFill = useTransform(night, [0, 1], ['#E9A23B', '#F5F3EF']);
   const raysOpacity = useTransform(night, [0, 0.5], [1, 0]);
   const raysScale = useTransform(night, [0, 0.5], [1, 0.6]);
   const dragged = useRef(false);
@@ -65,8 +65,8 @@ export function ThemeSwitch({ className }: { className?: string }) {
     >
       {/* Track: day sky with a warm glow, night sky with stars that light up one after another. */}
       <span aria-hidden className="absolute inset-0 overflow-hidden rounded-full">
-        <span className="absolute inset-0 bg-[linear-gradient(135deg,#EFE6F7,#E7C9DD)]" />
-        <motion.span className="absolute inset-0 bg-[linear-gradient(135deg,#1A1518,#3A2A37)]" style={{ opacity: night }} />
+        <span className="absolute inset-0 bg-[linear-gradient(135deg,#F6E7D8,#EDC9A8)]" />
+        <motion.span className="absolute inset-0 bg-[linear-gradient(135deg,#121110,#2A211C)]" style={{ opacity: night }} />
         {[
           [14, 9, 0],
           [22, 20, 1],
@@ -102,7 +102,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
           <defs>
             <mask id="moon-cut">
               <rect width="20" height="20" fill="#fff" />
-              <motion.circle r="6" cy="6" fill="#000" style={{ cx: moonX }} />
+              <motion.circle r="4.6" cy="7.2" fill="#000" style={{ cx: moonX }} />
             </mask>
           </defs>
           <motion.circle cx="10" cy="10" r="5.2" mask="url(#moon-cut)" style={{ fill: sunFill }} />
@@ -137,8 +137,8 @@ export function AppearancePicker() {
         const on = mounted && theme === o.id;
         return (
           <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => setTheme(o.id)} className="press relative min-h-11 rounded-xl text-[15px] font-semibold">
-            {on && <motion.span layoutId="appearance-pill" className="absolute inset-0 rounded-xl bg-[var(--surface-1)] shadow-[0_1px_0_rgb(255_255_255/0.08)_inset,0_0_0_1px_var(--hairline)]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-            <span className="relative">{o.label}</span>
+            {on && <motion.span layoutId="appearance-pill" className="absolute inset-0 rounded-xl bg-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+            <span className={on ? "relative text-primary-foreground" : "relative"}>{o.label}</span>
           </button>
         );
       })}

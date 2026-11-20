@@ -10,39 +10,39 @@
 :root {
   /* Brand colours. Source of truth: the identity kit (brand/tokens/tokens.css on brand/identity-kit,
      concept A "Signature"). Change a value in the kit first. Dark (graphite) is the default theme. */
-  --primary: #D4A7C7;
-  --primary-light: #E3C3DA;
-  --secondary: #B5A69E;
-  --secondary-light: #CFC3BC;
+  --primary: #E08265;
+  --primary-light: #E99A82;
+  --secondary: #D4B475;
+  --secondary-light: #E2C995;
 
-  /* Signature: lavender chrome (dark) and deep mauve (light). Primary actions and highlights only. */
-  --styra-gradient: linear-gradient(135deg, #E6DDF1 0%, #BBAED3 38%, #EFE9F7 58%, #A898C4 100%);
+  /* Primary: terracotta (light) and coral-clay (dark), near-solid. Gold is for VIP, ratings and badges only. */
+  --styra-gradient: linear-gradient(180deg, #E58D72 0%, #E08265 100%);
 
   /* Liquid Glass Variables */
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-bg-hover: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-border-hover: rgba(255, 255, 255, 0.2);
-  --glass-shadow: 0 0 12px rgba(212, 167, 199, 0.10), 0 0 24px rgba(187, 174, 211, 0.06);
-  --glass-shadow-hover: 0 0 18px rgba(212, 167, 199, 0.16), 0 0 36px rgba(187, 174, 211, 0.10);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --glass-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.4);
   --glass-blur: blur(16px);
   --glass-blur-heavy: blur(24px);
   /* v2 Liquid Glass (design-language.md section 5). The --glass-* tokens above are v1, kept for /legacy. */
-  --glass-regular-fill: rgba(31, 26, 29, 0.66);
-  --glass-regular-blur: 28px;
+  --glass-regular-fill: rgba(30, 28, 26, 0.64);
+  --glass-regular-blur: 16px;
   --glass-regular-saturate: 165%;
-  --glass-clear-fill: rgba(255, 255, 255, 0.06);
+  --glass-clear-fill: rgba(255, 255, 255, 0.05);
   --glass-clear-blur: 12px;
   --glass-clear-saturate: 140%;
   --glass-scrim: 0.45;
   --glass-hairline: rgba(255, 255, 255, 0.16);
   --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   --glass-drop: 0 8px 32px rgba(0, 0, 0, 0.35);
-  --glass-opaque-fill: #26201F;
+  --glass-opaque-fill: #1E1C1A;
   --glass-opaque-border: rgba(255, 255, 255, 0.28);
   /* v2 opaque content surfaces (cards, lists, money). The v1 --card is translucent; v2 content never is. */
-  --surface-1: #221D20;
-  --surface-2: #2B2529;
+  --surface-1: #1E1C1A;
+  --surface-2: #282522;
   --hairline: rgba(255, 255, 255, 0.10);
 
   /* Premium Radius Scale */
@@ -69,117 +69,122 @@
   --skeleton-base: rgba(255, 255, 255, 0.07);
   --skeleton-sweep: rgba(255, 255, 255, 0.09);
 
-  /* Base theme: deep taupe (dark, the default). Mauve, taupe, pale lavender, lavender chrome: the user's palette, 2026-11-20. */
-  --background: #191517;
-  --foreground: #F2EDF5;
-  --card: rgba(34, 29, 32, 0.7);
-  --card-foreground: #F2EDF5;
-  --popover: rgba(34, 29, 32, 0.94);
-  --popover-foreground: #F2EDF5;
-  --primary-foreground: #1F141B;
-  --secondary-foreground: #1F1916;
+  /* Dark: Midnight Espresso. Light: Warm Stone. The user's exact palette, 2026-11-21. */
+  --background: #121110;
+  --foreground: #F5F3EF;
+  --card: rgba(30, 28, 26, 0.7);
+  --card-foreground: #F5F3EF;
+  --popover: rgba(30, 28, 26, 0.94);
+  --popover-foreground: #F5F3EF;
+  --primary-foreground: #121110;
+  --secondary-foreground: #121110;
   --muted: rgba(255, 255, 255, 0.08);
-  --muted-foreground: #A99FA8;
-  --accent: rgba(212, 167, 199, 0.14);
-  --accent-foreground: #F2EDF5;
-  --destructive: #FF8F8A;
-  --destructive-foreground: #1F141B;
-  --success: #6FD09A;
-  --warning: #F2A65A;
-  --info: #B9C3E0;
-  --link: #CDBDEB;
+  --muted-foreground: #A39E93;
+  --accent: rgba(224, 130, 101, 0.14);
+  --accent-foreground: #F5F3EF;
+  --destructive: #FF8A80;
+  --destructive-foreground: #121110;
+  --success: #7BCB9A;
+  --warning: #E9B35C;
+  --info: #A9BCD0;
+  --link: #E08265;
   --border: rgba(255, 255, 255, 0.2);
   /* Control edges (text fields, outline buttons) need 3:1 against the page and cards. */
   --input: rgba(255, 255, 255, 0.4);
-  --ring: #D4A7C7;
-  --surface: #221D20;
+  --ring: #E08265;
+  --surface: #1E1C1A;
 
-  /* Chart colours: mauve, lavender, then the status colours */
-  --chart-1: #D4A7C7;
-  --chart-2: #BBAED3;
-  --chart-3: #6FD09A;
-  --chart-4: #F2A65A;
-  --chart-5: #FF8F8A;
+  /* Chart colours: terracotta, gold, then the status colours */
+  --chart-1: #E08265;
+  --chart-2: #D4B475;
+  --chart-3: #7BCB9A;
+  --chart-4: #E9B35C;
+  --chart-5: #FF8A80;
 
   /* Sidebar */
-  --sidebar: rgba(25, 21, 23, 0.95);
-  --sidebar-foreground: #F2EDF5;
-  --sidebar-primary: #D4A7C7;
-  --sidebar-primary-foreground: #1F141B;
-  --sidebar-accent: rgba(212, 167, 199, 0.14);
-  --sidebar-accent-foreground: #E3C3DA;
+  --sidebar: rgba(18, 17, 16, 0.95);
+  --sidebar-foreground: #F5F3EF;
+  --sidebar-primary: #E08265;
+  --sidebar-primary-foreground: #121110;
+  --sidebar-accent: rgba(224, 130, 101, 0.14);
+  --sidebar-accent-foreground: #E99A82;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: #D4A7C7;
+  --sidebar-ring: #E08265;
+  --vip: #D4B475;
+  --vip-ink: #D4B475;
 }
 
-/* Light mode: pale lavender. */
+/* Light mode: Warm Stone. */
 .light {
-  --primary: #9A5C87;
-  --secondary: #6E625C;
-  --primary-light: #B07AA0;
-  --secondary-light: #8B7D77;
-  --primary-foreground: #FFFFFF;
-  --secondary-foreground: #FFFFFF;
-  --styra-gradient: linear-gradient(135deg, #9A5C87 0%, #7E4A70 100%);
+  --primary: #C86D51;
+  --secondary: #B5945B;
+  --primary-light: #D4846B;
+  --secondary-light: #C7AA77;
+  --primary-foreground: #1A1918;
+  --secondary-foreground: #1A1918;
+  --styra-gradient: linear-gradient(180deg, #CF7559 0%, #C86D51 100%);
 
   --glass-bg: rgba(255, 255, 255, 0.7);
   --glass-bg-hover: rgba(255, 255, 255, 0.85);
   --glass-border: rgba(23, 28, 38, 0.12);
-  --glass-border-hover: rgba(154, 92, 135, 0.3);
-  --glass-shadow: 0 8px 32px rgba(154, 92, 135, 0.10), 0 0 20px rgba(110, 98, 92, 0.06);
-  --glass-shadow-hover: 0 12px 40px rgba(154, 92, 135, 0.16), 0 0 30px rgba(110, 98, 92, 0.10);
-  --glass-regular-fill: rgba(252, 250, 254, 0.62);
-  --glass-regular-blur: 28px;
+  --glass-border-hover: rgba(200, 109, 81, 0.3);
+  --glass-shadow: 0 8px 24px rgba(26, 25, 24, 0.10);
+  --glass-shadow-hover: 0 10px 28px rgba(26, 25, 24, 0.14);
+  --glass-regular-fill: rgba(255, 255, 255, 0.52);
+  --glass-regular-blur: 16px;
   --glass-regular-saturate: 170%;
-  --glass-clear-fill: rgba(255, 255, 255, 0.18);
+  --glass-clear-fill: rgba(255, 255, 255, 0.16);
   --glass-clear-blur: 12px;
   --glass-clear-saturate: 140%;
   --glass-scrim: 0.45;
-  --glass-hairline: rgba(42, 34, 40, 0.10);
+  --glass-hairline: rgba(26, 25, 24, 0.10);
   --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.90);
-  --glass-drop: 0 8px 28px rgba(42, 34, 40, 0.12);
+  --glass-drop: 0 8px 28px rgba(26, 25, 24, 0.12);
   --glass-opaque-fill: #FFFFFF;
-  --glass-opaque-border: rgba(42, 34, 40, 0.32);
+  --glass-opaque-border: rgba(26, 25, 24, 0.32);
   --surface-1: #FFFFFF;
-  --surface-2: #F8F5FB;
-  --hairline: rgba(42, 34, 40, 0.10);
+  --surface-2: #F3F0EB;
+  --hairline: rgba(26, 25, 24, 0.10);
 
-  --background: #F3EFF7;
-  --foreground: #2A2228;
+  --background: #FAF8F5;
+  --foreground: #1A1918;
   --card: rgba(255, 255, 255, 0.8);
-  --card-foreground: #2A2228;
+  --card-foreground: #1A1918;
   --popover: rgba(255, 255, 255, 0.96);
-  --popover-foreground: #2A2228;
-  --muted: rgba(228, 221, 234, 0.8);
-  --muted-foreground: #675C64;
-  --accent: rgba(154, 92, 135, 0.10);
-  --accent-foreground: #2A2228;
+  --popover-foreground: #1A1918;
+  --muted: rgba(229, 225, 219, 0.8);
+  --muted-foreground: #6E6A63;
+  --accent: rgba(200, 109, 81, 0.10);
+  --accent-foreground: #1A1918;
   --destructive: #B4312B;
   --destructive-foreground: #FFFFFF;
-  --success: #18704A;
-  --warning: #A3480B;
-  --info: #47557A;
-  --link: #74466A;
-  --border: rgba(42, 34, 40, 0.14);
-  --input: rgba(42, 34, 40, 0.5);
-  --ring: #9A5C87;
+  --success: #1F6E47;
+  --warning: #8F5A06;
+  --info: #3E5A75;
+  --link: #A9563D;
+  --border: rgba(26, 25, 24, 0.14);
+  --input: rgba(26, 25, 24, 0.5);
+  --ring: #A9563D;
   --surface: #FFFFFF;
-  --skeleton-base: rgba(42, 34, 40, 0.07);
+  --skeleton-base: rgba(26, 25, 24, 0.06);
   --skeleton-sweep: rgba(255, 255, 255, 0.7);
 
-  --chart-1: #9A5C87;
-  --chart-3: #18704A;
-  --chart-4: #A3480B;
+  --chart-1: #C86D51;
+  --chart-3: #1F6E47;
+  --chart-4: #8F5A06;
   --chart-5: #B4312B;
 
   --sidebar: rgba(255, 255, 255, 0.9);
-  --sidebar-foreground: #2A2228;
-  --sidebar-primary: #9A5C87;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(154, 92, 135, 0.1);
-  --sidebar-accent-foreground: #74466A;
-  --sidebar-border: rgba(42, 34, 40, 0.08);
-  --sidebar-ring: #9A5C87;
+  --sidebar-foreground: #1A1918;
+  --sidebar-primary: #C86D51;
+  --sidebar-primary-foreground: #1A1918;
+  --sidebar-accent: rgba(200, 109, 81, 0.1);
+  --sidebar-accent-foreground: #A9563D;
+  --sidebar-border: rgba(26, 25, 24, 0.08);
+  --sidebar-ring: #A9563D;
+  --chart-2: #B5945B;
+  --vip: #B5945B;
+  --vip-ink: #7E663A;
 }
 
 @theme inline {
@@ -1009,25 +1014,25 @@ html[data-launched] .launch-splash {
 .aurora > i:nth-child(1) {
   left: 10%;
   top: 0;
-  background: radial-gradient(circle, oklch(0.72 0.1 330) 0%, transparent 65%);
+  background: radial-gradient(circle, oklch(0.68 0.11 40) 0%, transparent 65%);
   animation: aurora-a 38s ease-in-out infinite alternate;
 }
 .aurora > i:nth-child(2) {
   right: 0;
   top: 20%;
-  background: radial-gradient(circle, oklch(0.8 0.07 300) 0%, transparent 65%);
+  background: radial-gradient(circle, oklch(0.82 0.05 75) 0%, transparent 65%);
   animation: aurora-b 46s ease-in-out infinite alternate;
 }
 .aurora > i:nth-child(3) {
   left: 30%;
   bottom: -10%;
-  background: radial-gradient(circle, oklch(0.66 0.05 20) 0%, transparent 70%);
+  background: radial-gradient(circle, oklch(0.62 0.07 35) 0%, transparent 70%);
   opacity: calc(var(--aurora-opacity, 0.55) * 0.6);
   animation: aurora-c 54s ease-in-out infinite alternate;
 }
-.light .aurora > i:nth-child(1) { background: radial-gradient(circle, oklch(0.72 0.1 330) 0%, transparent 65%); }
-.light .aurora > i:nth-child(2) { background: radial-gradient(circle, oklch(0.8 0.07 300) 0%, transparent 65%); }
-.light .aurora > i:nth-child(3) { background: radial-gradient(circle, oklch(0.66 0.05 20) 0%, transparent 70%); }
+.light .aurora > i:nth-child(1) { background: radial-gradient(circle, oklch(0.68 0.11 40) 0%, transparent 65%); }
+.light .aurora > i:nth-child(2) { background: radial-gradient(circle, oklch(0.82 0.05 75) 0%, transparent 65%); }
+.light .aurora > i:nth-child(3) { background: radial-gradient(circle, oklch(0.62 0.07 35) 0%, transparent 70%); }
 .light .aurora { --aurora-opacity: 0.7; }
 /* Grain gives the flat fields a printed, tactile depth. */
 .aurora::after {
@@ -1065,15 +1070,13 @@ html[data-launched] .launch-splash {
   transform: scale(1.015);
 }
 
-/* Primary button: no glow. On hover the chrome tilts (its gradient shifts like light moving across metal)
-   and a crisp top edge appears; press scales to 0.97 (.press). */
+/* Primary button: no glow, no growth. A crisp top edge gives it a pressed-metal feel; on hover the
+   fill deepens a touch and the edge brightens; press scales to 0.97 (.press). */
 .sheen {
-  background-size: 160% 100%;
-  background-position: 0% 50%;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.12);
-  transition: background-position var(--duration-slow) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), filter var(--duration-fast);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -1px 0 rgb(0 0 0 / 0.14);
+  transition: filter var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast), transform var(--duration-fast) var(--ease-standard);
 }
-.sheen:hover { background-position: 100% 50%; filter: saturate(1.08); }
+.sheen:hover { filter: brightness(0.95) saturate(1.05); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.18); }
 
 /* Skeleton block used by every loading.tsx */
 .skeleton {
@@ -1134,15 +1137,15 @@ html[data-v2-launched] .v2-splash { display: none; }
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #B07AA0;
+  background: #E08265;
   border: 3px solid #fff;
-  box-shadow: 0 0 0 6px rgb(176 122 160 / 0.25);
+  box-shadow: 0 0 0 6px rgb(224 130 101 / 0.25);
 }
 .styra-me i {
   position: absolute;
   inset: -10px;
   border-radius: 9999px;
-  border: 2px solid rgb(176 122 160 / 0.5);
+  border: 2px solid rgb(224 130 101 / 0.5);
   animation: styra-me 1.8s var(--ease-standard) infinite;
 }
 @keyframes styra-me { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
@@ -1163,12 +1166,12 @@ input, select, textarea { font-size: max(16px, 1em); }
    concentric: card 40px, padding 24px, fields and buttons 16px. Shadows take the stage's colours. */
 :root {
   /* Glow: pale lavender light for icons, stars and highlights; never body text. */
-  --glow: #DCCBF2;
-  --glow-soft: rgb(220 203 242 / 0.18);
+  --glow: #D4B475;
+  --glow-soft: rgb(212 180 117 / 0.16);
 }
 .light {
-  --glow: #9A5C87;
-  --glow-soft: rgb(154 92 135 / 0.14);
+  --glow: #7E663A;
+  --glow-soft: rgb(181 148 91 / 0.14);
 }
 .auth-stage {
   position: relative;
@@ -1189,7 +1192,7 @@ input, select, textarea { font-size: max(16px, 1em); }
   translate: -50% -52%;
   border-radius: 9999px;
   background:
-    conic-gradient(from 210deg at 50% 50%, oklch(0.72 0.1 330), oklch(0.8 0.07 300), oklch(0.72 0.1 330), oklch(0.66 0.05 20), oklch(0.72 0.1 330));
+    conic-gradient(from 210deg at 50% 50%, oklch(0.68 0.11 40), oklch(0.82 0.05 75), oklch(0.68 0.11 40), oklch(0.62 0.07 35), oklch(0.68 0.11 40));
   filter: blur(90px) saturate(1.1);
   opacity: 0.42;
   animation: auth-turn 28s linear infinite;
@@ -1201,21 +1204,21 @@ input, select, textarea { font-size: max(16px, 1em); }
   width: min(100%, 440px);
   border-radius: 40px;
   padding: 24px;
-  background: var(--surface-1);
+  background: transparent; /* a glass sheet over the lit stage (.glass on the element) */
   /* White hairline and a top highlight instead of a heavy shadow, then soft light in the stage colours. */
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.10),
     0 0 0 1px var(--hairline),
-    0 24px 60px -24px oklch(0.72 0.1 330 / 0.55),
-    0 12px 28px -16px oklch(0.8 0.07 300 / 0.45),
+    0 24px 60px -24px oklch(0.68 0.11 40 / 0.55),
+    0 12px 28px -16px oklch(0.82 0.05 75 / 0.45),
     0 2px 6px -2px rgb(0 0 0 / 0.35);
 }
 .light .auth-card {
   box-shadow:
     inset 0 1px 0 #fff,
     0 0 0 1px var(--hairline),
-    0 28px 60px -28px oklch(0.72 0.1 330 / 0.35),
-    0 14px 30px -18px oklch(0.7 0.06 320 / 0.35),
+    0 28px 60px -28px oklch(0.68 0.11 40 / 0.35),
+    0 14px 30px -18px oklch(0.7 0.06 60 / 0.35),
     0 2px 6px -2px rgb(23 28 38 / 0.10);
 }
 @media (min-width: 640px) {
@@ -1343,150 +1346,6 @@ html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-th
 }
 .theme-knob:active { cursor: grabbing; }
 
-/* ------------------------------------------------------------------ v2 launch timeline (3 s)
-   Every part runs one 3 s keyframe track from first paint, so the beats stay in proportion:
-   0.00 pivot ignites · 0.15 blades arc in · 0.70 lock + bloom · 0.85 spin opens into scissors ·
-   1.45–2.35 snip ×3, each cut turns the light (violet → blue → amber → violet) · 2.6 close + sheen ·
-   2.05 motto · 3.05 lift.
-   `?launch=<s>` freezes the frame at that second (data-at) for review. */
-.v2-splash {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: var(--background);
-  animation: l-out 0.55s var(--ease-exit, ease) 3.4s forwards; /* fallback when JavaScript is late */
-}
-.v2-splash * { transform-box: view-box; }
-.l-stack { position: relative; display: flex; flex-direction: column; align-items: center; gap: 28px; }
-.l-halo { position: absolute; inset: 0; }
-.l-halo-violet {
-  background: radial-gradient(38% 30% at 50% 46%, oklch(0.72 0.1 330 / 0.5), transparent 70%), radial-gradient(60% 45% at 50% 50%, oklch(0.72 0.1 330 / 0.16), transparent 75%);
-  animation: l-halo-violet 3s var(--d, 0s) both;
-}
-.l-halo-blue {
-  background: radial-gradient(38% 30% at 50% 46%, oklch(0.8 0.07 300 / 0.5), transparent 70%), radial-gradient(60% 45% at 50% 50%, oklch(0.8 0.07 300 / 0.16), transparent 75%);
-  animation: l-halo-blue 3s var(--d, 0s) both;
-}
-.l-halo-amber {
-  background: radial-gradient(38% 30% at 50% 46%, oklch(0.72 0.1 330 / 0.42), transparent 70%), radial-gradient(60% 45% at 50% 50%, oklch(0.75 0.12 60 / 0.14), transparent 75%);
-  animation: l-halo-amber 3s var(--d, 0s) both;
-}
-.l-bloom {
-  position: absolute;
-  left: 50%;
-  top: calc(50% - 25px);
-  width: 220px;
-  height: 220px;
-  margin: -110px 0 0 -110px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.5), oklch(0.72 0.1 330 / 0.25) 35%, transparent 70%);
-  mix-blend-mode: plus-lighter;
-  opacity: 0;
-  animation: l-bloom 3s var(--d, 0s) both;
-}
-.l-sheen { opacity: 0.7; animation: l-sheen 3s var(--d, 0s) both; }
-.l-mark { width: 208px; height: 208px; overflow: visible; }
-.l-spin, .l-top-in, .l-bot-in, .l-top, .l-bot, .l-pivot, .l-top, .l-bot { fill: var(--foreground); }
-.l-pivot { fill: url(#spiral-g); animation: l-pivot 3s var(--d, 0s) both; }
-.l-top-in { animation: l-top-in 3s var(--d, 0s) both; }
-.l-bot-in { animation: l-bot-in 3s var(--d, 0s) both; }
-.l-spin { animation: l-spin 3s var(--d, 0s) both; }
-.l-top { animation: l-top 3s var(--d, 0s) both; }
-.l-bot { animation: l-bot 3s var(--d, 0s) both; }
-.l-spin, .l-top-in, .l-bot-in, .l-top, .l-bot, .l-pivot { transform-origin: 50px 50px; }
-.l-motto {
-  display: flex;
-  gap: 0.3em;
-  font: 700 22px/1.1 var(--font-syne), system-ui, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-.l-motto > span { overflow: hidden; padding-bottom: 4px; }
-.l-motto > span > span { display: inline-block; animation: l-word 0.55s cubic-bezier(0.32, 0.72, 0, 1) var(--d, 0s) both; }
-
-/* Freeze a frame for review. */
-.v2-splash[data-at] * {
-  animation-play-state: paused !important;
-  animation-delay: calc(var(--d, 0s) - var(--at)) !important;
-}
-
-/* Lift: the mark flies to the logo in the top bar, the rest dissolves. */
-.v2-splash.is-lifting { animation: l-out 0.55s cubic-bezier(0.4, 0, 1, 1) forwards; }
-.v2-splash.is-lifting .l-halo, .v2-splash.is-lifting .l-motto, .v2-splash.is-lifting .l-bloom { transition: opacity 0.3s; opacity: 0; }
-.v2-splash.is-lifting .l-mark {
-  transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
-  transform: translate(var(--lx, 0), var(--ly, 0)) scale(var(--ls, 0.9));
-}
-
-@keyframes l-out { to { opacity: 0; visibility: hidden; } }
-@keyframes l-pivot {
-  0% { transform: scale(0); }
-  4% { transform: scale(1.5); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-  8%, 23.3% { transform: scale(1); }
-  27% { transform: scale(1.45); }
-  32%, 86.7% { transform: scale(1); }
-  90% { transform: scale(1.4); }
-  95%, 100% { transform: scale(1); }
-}
-@keyframes l-top-in {
-  0%, 5% { transform: translate(-46px, -38px) rotate(-110deg); opacity: 0; animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1); }
-  23.3%, 100% { transform: none; opacity: 1; }
-}
-@keyframes l-bot-in {
-  0%, 6.7% { transform: translate(46px, 38px) rotate(110deg); opacity: 0; animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1); }
-  25%, 100% { transform: none; opacity: 1; }
-}
-@keyframes l-spin {
-  0%, 28.3% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  48.3% { transform: rotate(360deg); animation-timing-function: linear; }
-  78.3% { transform: rotate(400deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  90%, 100% { transform: rotate(360deg); }
-}
-/* Snips: the close is fast (ease-in), the opening slower (ease-out), like a real hand. */
-@keyframes l-top {
-  0%, 28.3% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  48.3%, 58.3%, 68.3% { transform: rotate(-30deg); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-  53.3%, 63.3%, 73.3% { transform: rotate(-5deg); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
-  78.3% { transform: rotate(-30deg); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-  85% { transform: rotate(2deg); }
-  90%, 100% { transform: rotate(0deg); }
-}
-@keyframes l-bot {
-  0%, 28.3% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  48.3%, 58.3%, 68.3% { transform: rotate(30deg); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-  53.3%, 63.3%, 73.3% { transform: rotate(5deg); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
-  78.3% { transform: rotate(30deg); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-  85% { transform: rotate(-2deg); }
-  90%, 100% { transform: rotate(0deg); }
-}
-@keyframes l-word { from { transform: translateY(110%); } to { transform: none; } }
-
-/* Snip closes land at 1.6 s (53.3 %), 1.9 s (63.3 %), 2.2 s (73.3 %); the light changes colour on each cut. */
-@keyframes l-halo-violet {
-  0% { opacity: 0; transform: scale(0.8); }
-  30%, 52% { opacity: 1; transform: none; }
-  54%, 82% { opacity: 0; }
-  88%, 100% { opacity: 1; }
-}
-@keyframes l-halo-blue { 0%, 52% { opacity: 0; } 54%, 62% { opacity: 1; } 64%, 100% { opacity: 0; } }
-@keyframes l-halo-amber { 0%, 62% { opacity: 0; } 64%, 72% { opacity: 1; } 74%, 100% { opacity: 0; } }
-@keyframes l-bloom {
-  0%, 22% { opacity: 0; transform: scale(0.6); }
-  24% { opacity: 0.9; transform: scale(1); }
-  32%, 52.5% { opacity: 0; transform: scale(1.3); }
-  53.5% { opacity: 0.7; transform: scale(0.9); }
-  58%, 62.5% { opacity: 0; transform: scale(1.2); }
-  63.5% { opacity: 0.7; transform: scale(0.9); }
-  68%, 72.5% { opacity: 0; transform: scale(1.2); }
-  73.5% { opacity: 0.8; transform: scale(0.9); }
-  80%, 100% { opacity: 0; transform: scale(1.3); }
-}
-@keyframes l-sheen { 0%, 86% { transform: translateX(10px) skewX(-20deg); } 98%, 100% { transform: translateX(140px) skewX(-20deg); } }
-.v2-splash[data-at] { animation: none !important; }
-
 /* ------------------------------------------------------------------ Liquid Glass: rim and refraction
    Every glass surface gets a specular rim (bright top-left edge fading round the shape, like light on a
    lens). On Chromium the backdrop also bends at the edges (GlassDefs). The fallback ladder above still
@@ -1533,3 +1392,75 @@ html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-th
 }
 .theme-knob { transition: background-color var(--duration-fast), box-shadow var(--duration-fast); }
 .theme-switch { overflow: visible; }
+
+/* ------------------------------------------------------------------ The Orbital Reveal (launch, 1.2 s)
+   First launch only (launchGuard). Pure CSS from first paint; the app renders underneath.
+   0–250 ms the terracotta core sharpens in · 180–650 ms both crescents orbit out from behind the core
+   and settle into the S · 450–900 ms the symbol glides left and the wordmark is unmasked · 900–1200 ms
+   the logo eases forward and the splash dissolves into the app. `?launch=<s>` freezes a frame. */
+.v2-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  pointer-events: none;
+  animation: or-out 300ms cubic-bezier(0.4, 0, 0.2, 1) 900ms both;
+}
+.v2-splash * { transform-box: view-box; }
+.or-logo { width: min(300px, 72vw); height: auto; overflow: visible; color: var(--foreground); animation: or-logo 300ms cubic-bezier(0.4, 0, 0.2, 1) 900ms both; }
+.or-glow {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%);
+  animation: or-glow 700ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.or-symbol { animation: or-symbol 450ms cubic-bezier(0.65, 0, 0.25, 1) 450ms both; }
+.or-core { fill: var(--primary); transform-origin: -90.107px 50px; animation: or-core 300ms cubic-bezier(0.2, 0, 0, 1) both; }
+.or-crescent { fill: currentColor; transform-origin: -90.107px 50px; animation: or-orbit 470ms cubic-bezier(0.6, 0, 0.15, 1) 180ms both; }
+.or-crescent.is-lower { animation-delay: 220ms; }
+.or-word { fill: currentColor; animation: or-word 450ms cubic-bezier(0.65, 0, 0.25, 1) 450ms both; }
+html[data-launch-at] .v2-splash { animation-play-state: paused !important; animation-delay: calc(900ms - var(--at)) !important; }
+html[data-launch-at] .v2-splash * { animation-play-state: paused !important; }
+html[data-launch-at] .v2-splash .or-logo { animation-delay: calc(900ms - var(--at)) !important; }
+html[data-launch-at] .v2-splash .or-glow, html[data-launch-at] .v2-splash .or-core { animation-delay: calc(0s - var(--at)) !important; }
+html[data-launch-at] .v2-splash .or-crescent { animation-delay: calc(180ms - var(--at)) !important; }
+html[data-launch-at] .v2-splash .or-crescent.is-lower { animation-delay: calc(220ms - var(--at)) !important; }
+html[data-launch-at] .v2-splash .or-symbol { animation-delay: calc(450ms - var(--at)) !important; }
+html[data-launch-at] .v2-splash .or-word { animation-delay: calc(450ms - var(--at)) !important; }
+
+@keyframes or-core { from { opacity: 0; transform: scale(0.5); } 70% { opacity: 1; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes or-glow { from { opacity: 0; transform: scale(0.6); } 35% { opacity: 0.9; } to { opacity: 0; transform: scale(1.2); } }
+/* Both crescents travel the same orbit from behind the core: a turn and a half of a semicircle, growing as they come out. */
+@keyframes or-orbit { from { opacity: 0; transform: rotate(-200deg) scale(0.3); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+/* The symbol starts at the centre of the lockup (331.9 units right of its resting place) and glides home. */
+@keyframes or-symbol { from { transform: translateX(331.9px); } to { transform: none; } }
+/* The wordmark is unmasked from the right, in step with the symbol, so the S draws it out behind itself. */
+@keyframes or-word { from { clip-path: inset(0 0 0 100%); transform: translateX(12px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes or-logo { from { transform: none; opacity: 1; } to { transform: scale(1.04); opacity: 0; } }
+@keyframes or-out { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+
+/* orbital reveal end */
+
+/* Orbit loader: the crescents turn around the core with an asymmetric ease (quick out of each half
+   turn, slow into it), the core breathes. Search pace is slower and calmer. */
+.orbit-loader { overflow: visible; }
+.orbit-loader * { transform-box: view-box; transform-origin: -90.107px 50px; }
+.orbit-ring { animation: orbit-turn 1.2s cubic-bezier(0.55, 0.05, 0.25, 1) infinite; }
+.orbit-core { fill: var(--primary); animation: orbit-breathe 1.2s ease-in-out infinite; }
+.orbit-loader.is-search .orbit-ring { animation-duration: 2.8s; }
+.orbit-loader.is-search .orbit-core { animation-duration: 2.8s; }
+@keyframes orbit-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes orbit-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.82); opacity: 0.85; } }
+
+/* Magnetic Morph: the fill clips to a centred circle while working (clip-path animates on the GPU). */
+.morph-fill {
+  clip-path: inset(0 0 0 0 round 0px);
+  transition: clip-path 320ms cubic-bezier(0.32, 0.72, 0, 1), filter var(--duration-fast);
+}
+.morph-fill.is-contracted { clip-path: inset(0 max(0px, calc(50% - var(--bh, 48px) / 2)) 0 max(0px, calc(50% - var(--bh, 48px) / 2)) round 9999px); }
+.morph:hover:not(:disabled) .morph-fill { filter: brightness(0.96); }
+.morph .morph-fill.sheen { transition: clip-path 320ms cubic-bezier(0.32, 0.72, 0, 1), filter var(--duration-fast); }

@@ -1,6 +1,7 @@
 import { Aurora } from '@/components/v2/aurora';
 import { GlassDefs, lensGuard } from '@/components/v2/glass-defs';
-import { LaunchSplash, launchGuard } from '@/components/v2/launch';
+import { LaunchSplash } from '@/components/v2/launch';
+import { launchGuard } from '@/components/v2/launch-guard';
 import { Shell } from '@/components/v2/shell';
 import { currentUser } from '@/lib/v2/session';
 import { getDb } from '@/server/db-pool';

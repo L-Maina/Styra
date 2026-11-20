@@ -27,7 +27,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   return (
     <div className="mx-auto max-w-2xl">
       <header className="mb-4 flex items-center gap-3">
-        <Link href="/messages" aria-label={t('nav.back')} className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-foreground/10">
+        <Link href="/messages" aria-label={t('actions.back')} className="glass press -ml-1 grid size-11 place-items-center rounded-full">
           <ChevronLeft className="size-6" />
         </Link>
         {convo.viewer === 'CUSTOMER' ? (

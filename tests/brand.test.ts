@@ -30,18 +30,18 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// The v2 palette, chosen by the user on 2026-11-20: mauve, taupe, pale lavender and lavender chrome.
-// The identity kit on brand/identity-kit predates it and gets the same values next.
+// The v2 palette, the user's exact codes (2026-11-21): Warm Stone (light) and Midnight Espresso (dark),
+// terracotta / coral-clay accent, brushed / champagne gold for VIP. Light link deepened to pass 4.5:1.
 const kit: Record<'dark' | 'light', Record<string, string>> = {
   dark: {
-    background: '#191517', foreground: '#F2EDF5', surface: '#221D20', 'muted-foreground': '#A99FA8',
-    primary: '#D4A7C7', 'primary-foreground': '#1F141B', ring: '#D4A7C7', link: '#CDBDEB',
-    destructive: '#FF8F8A', success: '#6FD09A', warning: '#F2A65A', info: '#B9C3E0',
+    background: '#121110', foreground: '#F5F3EF', surface: '#1E1C1A', 'muted-foreground': '#A39E93',
+    primary: '#E08265', 'primary-foreground': '#121110', ring: '#E08265', link: '#E08265',
+    destructive: '#FF8A80', success: '#7BCB9A', warning: '#E9B35C', info: '#A9BCD0',
   },
   light: {
-    background: '#F3EFF7', foreground: '#2A2228', surface: '#FFFFFF', 'muted-foreground': '#675C64',
-    primary: '#9A5C87', 'primary-foreground': '#FFFFFF', ring: '#9A5C87', link: '#74466A',
-    destructive: '#B4312B', success: '#18704A', warning: '#A3480B', info: '#47557A',
+    background: '#FAF8F5', foreground: '#1A1918', surface: '#FFFFFF', 'muted-foreground': '#6E6A63',
+    primary: '#C86D51', 'primary-foreground': '#1A1918', ring: '#A9563D', link: '#A9563D',
+    destructive: '#B4312B', success: '#1F6E47', warning: '#8F5A06', info: '#3E5A75',
   },
 };
 
@@ -55,10 +55,11 @@ describe('theme tokens follow the identity kit', () => {
     });
   }
 
-  test('lavender chrome in the dark theme, deep mauve in the light; taupe is the second colour', () => {
-    expect(tokens(':root')['secondary'].toUpperCase()).toBe('#B5A69E');
-    expect(tokens(':root')['styra-gradient']).toContain('#E6DDF1 0%, #BBAED3 38%, #EFE9F7 58%, #A898C4 100%');
-    expect(tokens('.light')['styra-gradient']).toContain('#9A5C87 0%, #7E4A70 100%');
+  test('terracotta accent, gold second colour', () => {
+    expect(tokens(':root')['secondary'].toUpperCase()).toBe('#D4B475');
+    expect(tokens('.light')['secondary'].toUpperCase()).toBe('#B5945B');
+    expect(tokens(':root')['styra-gradient']).toContain('#E08265 100%');
+    expect(tokens('.light')['styra-gradient']).toContain('#C86D51 100%');
   });
 });
 

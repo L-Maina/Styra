@@ -3,15 +3,16 @@ import { cn } from '@/lib/utils';
 import { formatMoney } from '@/core/money';
 import type { ComponentProps, ComponentPropsWithoutRef, ReactNode } from 'react';
 
-type Tone = 'primary' | 'secondary' | 'quiet' | 'danger';
-const tones: Record<Tone, string> = {
+export type Tone = 'primary' | 'secondary' | 'quiet' | 'danger';
+export const tones: Record<Tone, string> = {
   // The gradient is the brand's one loud colour: primary actions only.
   primary: 'sheen bg-[image:var(--styra-gradient)] text-primary-foreground',
-  secondary: 'bg-foreground/[0.07] text-foreground border border-input hover:bg-foreground/[0.1]',
+  // Liquid Glass control (iOS 26): transparent, refracting edge, specular rim. Text stays the foreground colour.
+  secondary: 'glass text-foreground hover:brightness-[1.06]',
   quiet: 'bg-transparent text-foreground hover:bg-foreground/[0.06]',
-  danger: 'bg-transparent text-destructive border border-destructive/50 hover:bg-destructive/10',
+  danger: 'bg-transparent text-destructive shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--destructive)_55%,transparent)] hover:bg-destructive/10',
 };
-const base =
+export const base =
   'press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold tracking-[-0.005em] transition-[background,opacity,transform] duration-[var(--duration-fast)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none';
 
 export function Button({ tone = 'primary', className, ...rest }: ComponentProps<'button'> & { tone?: Tone }) {

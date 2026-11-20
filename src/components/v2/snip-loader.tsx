@@ -1,26 +1,32 @@
 'use client';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { t } from '@/core/copy';
 import { ease } from '@/lib/motion';
-import { BOTTOM, TOP } from './launch';
+import { CORE, CRESCENT_LOWER, CRESCENT_UPPER } from './logo-geometry';
+
+/** A square box around the symbol in the lockup's coordinates (centre -90.107, 50). */
+const SYMBOL_BOX = '-152.607 -12.5 125 125';
 
 /**
- * The launch mark in miniature: the two blades keep snipping around the pivot while something is working
- * (payments, booking steps, page loads). Under reduced motion it holds still and the pivot pulses gently.
+ * The orbit loader (STYRA motion system, sections 3 and 4): the logo's two crescents orbit the
+ * terracotta core while the core breathes. Real logo geometry. `pace` is 'work' (about 1.2 s a turn,
+ * buttons and pages) or 'search' (about 2.8 s, finding specialists). Reduced motion: still mark, the
+ * core fades gently instead (global rules).
  */
-export function SnipLoader({ size = 28, label, className = '' }: { size?: number; label?: string; className?: string }) {
-  const reduce = useReducedMotion();
-  const loop = { duration: 1.1, ease: ease.standard, repeat: Infinity, times: [0, 0.3, 0.6, 1] };
+export function SnipLoader({ size = 28, label, className = '', pace = 'work' }: { size?: number; label?: string; className?: string; pace?: 'work' | 'search' }) {
   return (
     <span role="status" aria-label={label ?? t('system.loading')} className={`inline-grid place-items-center ${className}`}>
-      <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden>
-        <motion.path d={TOP} className="fill-foreground" style={{ transformBox: 'view-box' }} animate={reduce ? undefined : { rotate: [0, -26, 0, 0] }} transition={loop} />
-        <motion.path d={BOTTOM} className="fill-foreground" style={{ transformBox: 'view-box' }} animate={reduce ? undefined : { rotate: [0, 26, 0, 0] }} transition={loop} />
-        <motion.circle cx={50} cy={50} r={6} className="fill-primary" animate={{ scale: [1, 1.3, 1] }} style={{ transformBox: 'view-box' }} transition={{ duration: 1.1, repeat: Infinity, ease: ease.standard }} />
+      <svg viewBox={SYMBOL_BOX} width={size} height={size} aria-hidden className={`orbit-loader ${pace === 'search' ? 'is-search' : ''}`}>
+        <g className="orbit-ring">
+          <path d={CRESCENT_UPPER} fill="currentColor" />
+          <path d={CRESCENT_LOWER} fill="currentColor" />
+        </g>
+        <path className="orbit-core" d={CORE} />
       </svg>
     </span>
   );
 }
+export const OrbitLoader = SnipLoader;
 
 export type StepState = 'todo' | 'active' | 'done';
 
