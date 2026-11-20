@@ -24,7 +24,7 @@ export default async function Messages() {
       {items.length === 0 ? (
         <EmptyState title={t('messages.emptyTitle')} body={t('messages.emptyBody')} action={<ButtonLink href="/explore">{t('actions.browse')}</ButtonLink>} />
       ) : (
-        <ul className="overflow-hidden rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)]">
+        <ul className="glass glass-bar overflow-hidden rounded-3xl">
           {items.map((c, i) => (
             <Reveal as="li" key={c.id} index={i} step={ROW_STEP} className="border-b border-[var(--hairline)] last:border-0">
               <Link href={`/messages/${c.id}`} className="flex min-h-[76px] items-center gap-3 px-4 py-3 transition-colors hover:bg-foreground/[0.04] focus-visible:bg-foreground/[0.06] focus-visible:outline-none">
