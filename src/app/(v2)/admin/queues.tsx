@@ -48,7 +48,7 @@ export function RefundRow({ r }: { r: { id: string; bookingCode: string; amountM
       {r.status === 'PENDING' || r.status === 'SUBMITTED' ? (
         <div className="flex gap-2">
           <input aria-label={t('admin.reference')} placeholder={t('admin.reference')} value={ref} onChange={(e) => setRef(e.target.value)} className={field} />
-          <FeedbackButton disabled={!ref} onAction={() => run(`/admin/refunds/${r.id}/paid`, { providerRef: ref })}>{t('admin.markRefunded')}</FeedbackButton>
+          <FeedbackButton disabled={!ref} className="shrink-0 whitespace-nowrap" onAction={() => run(`/admin/refunds/${r.id}/paid`, { providerRef: ref })}>{t('admin.markRefunded')}</FeedbackButton>
         </div>
       ) : (
         <p className="text-[15px]">{t(`admin.refundStatus.${r.status}` as never)}</p>
@@ -73,8 +73,8 @@ export function PayoutRow({ p }: { p: { id: string; amountMinor: number; status:
       {open ? (
         <div className="flex flex-wrap gap-2">
           <input aria-label={t('admin.reference')} placeholder={t('admin.reference')} value={ref} onChange={(e) => setRef(e.target.value)} className={`${field} flex-1`} />
-          <FeedbackButton disabled={!ref} onAction={() => run(`/admin/payouts/${p.id}/paid`, { providerRef: ref })}>{t('admin.markPaidOut')}</FeedbackButton>
-          <FeedbackButton tone="danger" onAction={() => run(`/admin/payouts/${p.id}/failed`, { reason: ref || undefined })}>{t('admin.markFailed')}</FeedbackButton>
+          <FeedbackButton disabled={!ref} className="shrink-0 whitespace-nowrap" onAction={() => run(`/admin/payouts/${p.id}/paid`, { providerRef: ref })}>{t('admin.markPaidOut')}</FeedbackButton>
+          <FeedbackButton tone="danger" className="shrink-0 whitespace-nowrap" onAction={() => run(`/admin/payouts/${p.id}/failed`, { reason: ref || undefined })}>{t('admin.markFailed')}</FeedbackButton>
         </div>
       ) : (
         <p className="text-[15px]">{t(`pro.payoutStatus.${p.status}` as never)}</p>

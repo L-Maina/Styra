@@ -8,7 +8,8 @@ import { api, ApiFailure } from '@/lib/v2/api';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
 type Day = { open: boolean; start: string; end: string };
-const select = 'h-11 rounded-xl border border-input glass glass-bar px-3 text-[15px] tabular-nums';
+// Wide enough for "12:30 pm" plus the native arrow; solid fill so the value never fights the backdrop.
+const select = 'h-11 min-w-[7.5rem] shrink-0 rounded-xl border border-input bg-[var(--surface-2)] pl-3 pr-8 text-[15px] tabular-nums';
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 const label = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
