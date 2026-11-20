@@ -638,12 +638,12 @@ html:not([data-v2]) button[class*="rounded-full"]:not(:disabled):hover {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(108, 78, 255, 0.25);
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(108, 78, 255, 0.45);
+  background: color-mix(in oklab, var(--foreground) 38%, transparent);
 }
 
 /* ============================================

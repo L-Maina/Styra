@@ -11,7 +11,7 @@ export function ProNav({ active }: { active: 'today' | 'services' | 'hours' | 'e
     { key: 'earnings', href: '/pro/earnings', label: t('nav.earnings') },
   ] as const;
   return (
-    <nav aria-label={t('nav.dashboard')} className="flex gap-2 overflow-x-auto">
+    <nav aria-label={t('nav.dashboard')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map((i) => (
         <Link
           key={i.key}
