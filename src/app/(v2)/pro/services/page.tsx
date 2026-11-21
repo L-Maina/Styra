@@ -6,7 +6,6 @@ import { Money, Section } from '@/components/v2/ui';
 import { currentUser } from '@/lib/v2/session';
 import { getDb } from '@/server/db-pool';
 import { listOwnServices } from '@/server/services/pro';
-import { ProNav } from '../pro-nav';
 import { ServiceForm } from './service-form';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +20,6 @@ export default async function ProServices() {
       <BackLink fallback="/pro" />
       <div className="space-y-3">
         <h1 className="font-sans text-[28px] font-semibold normal-case">{t('pro.servicesTitle')}</h1>
-        <ProNav active="services" />
       </div>
       {services.length > 0 && (
         <ul className="divide-y divide-[var(--hairline)] rounded-3xl glass glass-bar">

@@ -96,7 +96,7 @@ export function BookingFlow({
   const [step, setStep] = useState<Step>('time');
   const days = useMemo(() => nextDays(14), []);
   const [date, setDate] = useState(days[0].key);
-  const [slots, setSlots] = useState<{ startAt: string; staffId: string }[] | null>(null);
+  const [slots, setSlots] = useState<{ startAt: string; staffId: string; taken?: boolean }[] | null>(null);
   const [slot, setSlot] = useState<{ startAt: string; staffId: string } | null>(null);
   const [booking, setBooking] = useState<BookingDto | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,8 +112,10 @@ export function BookingFlow({
     setSlots(null);
     setSlot(null);
     try {
-      const data = await api<{ slots: { startAt: string; staffId: string }[] }>(`/businesses/${business.slug}/slots?serviceId=${serviceId}&date=${date}`);
-      setSlots(data.slots);
+      const data = await api<{ slots: { startAt: string; staffId: string }[]; taken?: string[] }>(`/businesses/${business.slug}/slots?serviceId=${serviceId}&date=${date}`);
+      // Free and taken times together, in order; taken ones are shown but can't be picked.
+      const all = [...data.slots, ...(data.taken ?? []).map((startAt) => ({ startAt, staffId: '', taken: true }))].sort((a, b) => a.startAt.localeCompare(b.startAt));
+      setSlots(all);
     } catch (e) {
       setError(e instanceof ApiFailure ? e.message : t('errors.SERVER_ERROR', { ref: '—' }));
       setSlots([]);
@@ -302,7 +304,7 @@ export function BookingFlow({
       {/* Sticky Book bar: regular glass. It grows into the booking sheet (the one signature moment). */}
       <AnimatePresence>
         {service && !open && (
-          <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 md:bottom-6">
+          <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-6">
             <motion.div layoutId="booking-surface" transition={spring} className="w-full max-w-lg rounded-[28px]">
               <Glass className="flex items-center justify-between gap-3 rounded-[28px] py-2 pl-5 pr-2">
                 <span className="min-w-0">
@@ -409,17 +411,23 @@ export function BookingFlow({
                               <div key={i} className="shimmer h-11 rounded-xl bg-[var(--surface-1)]" />
                             ))}
                           </div>
-                        ) : slots.length ? (
+                        ) : slots.some((s) => !s.taken) ? (
                           <div className="grid max-h-56 grid-cols-4 gap-2 overflow-y-auto">
                             {slots.map((s) => (
                               <button
                                 key={s.startAt}
                                 type="button"
-                                aria-pressed={slot?.startAt === s.startAt}
-                                onClick={() => (setSlot(s), haptic(5))}
+                                disabled={s.taken}
+                                aria-pressed={!s.taken && slot?.startAt === s.startAt}
+                                aria-label={s.taken ? `${formatTime(new Date(s.startAt))}, ${t('booking.sheet.taken')}` : undefined}
+                                onClick={() => !s.taken && (setSlot(s), haptic(5))}
                                 className={cn(
-                                  'min-h-11 rounded-xl text-[15px] font-semibold tabular-nums',
-                                  slot?.startAt === s.startAt ? 'bg-foreground text-background' : 'bg-[var(--surface-1)]',
+                                  'press min-h-11 rounded-xl text-[15px] font-semibold tabular-nums transition-colors',
+                                  s.taken
+                                    ? 'cursor-not-allowed bg-foreground/[0.04] text-foreground/35 line-through decoration-foreground/30'
+                                    : slot?.startAt === s.startAt
+                                      ? 'bg-primary text-primary-foreground'
+                                      : 'bg-[var(--surface-1)] hover:bg-foreground/[0.08]',
                                 )}
                               >
                                 {formatTime(new Date(s.startAt))}

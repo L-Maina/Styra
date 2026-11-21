@@ -1,35 +1,53 @@
-import { BackLink } from '@/components/v2/back-link';
-import { redirect } from 'next/navigation';
 import { t } from '@/core/copy';
 import { formatMoney } from '@/core/money';
-import { Section, StatusPill } from '@/components/v2/ui';
-import { currentUser } from '@/lib/v2/session';
+import { Section } from '@/components/v2/ui';
 import { getDb } from '@/server/db-pool';
-import { ledgerOverview, listBusinessesForReview } from '@/server/services/admin';
-import { adminDisputes, adminPayouts, adminRefunds } from '@/server/services/money';
-import { DisputeRow, PayoutRow, RefundRow } from './queues';
+import { adminOverview, listBusinessesForReview } from '@/server/services/admin';
+import { adminDisputes } from '@/server/services/money';
 import { ApproveButton } from './approve-button';
+import { requireAdminPage } from './admin-guard';
+import { DisputeRow } from './queues';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Admin() {
-  const user = await currentUser();
-  if (!user) redirect('/signin?next=/admin');
-  if (user.role !== 'ADMIN') redirect('/');
+const empty = 'glass glass-bar rounded-2xl px-4 py-3 text-[15px]';
+
+/** Admin overview: how the platform is doing, then what needs a decision now. */
+export default async function AdminOverview() {
+  await requireAdminPage('/admin');
   const db = getDb();
-  const [pending, ledger, refunds, payouts, disputes] = await Promise.all([listBusinessesForReview(db), ledgerOverview(db), adminRefunds(db), adminPayouts(db), adminDisputes(db)]);
+  const [stats, pending, disputes] = await Promise.all([adminOverview(db), listBusinessesForReview(db), adminDisputes(db)]);
   const openDisputes = disputes.filter((d) => d.status === 'OPEN');
-  const openRefunds = refunds.filter((r) => r.status === 'PENDING' || r.status === 'SUBMITTED');
-  const openPayouts = payouts.filter((p) => p.status === 'REQUESTED' || p.status === 'PROCESSING');
+  const tiles = [
+    { label: t('admin.statCustomers'), value: String(stats.customers) },
+    { label: t('admin.statBusinesses'), value: String(stats.businessesActive) },
+    { label: t('admin.statPending'), value: String(stats.businessesPending) },
+    { label: t('admin.statBookings24h'), value: String(stats.bookings24h) },
+    { label: t('admin.statBookingsMonth'), value: String(stats.bookingsMonth) },
+    { label: t('admin.statGmv'), value: formatMoney(BigInt(stats.gmvMonthMinor)) },
+    { label: t('admin.statRevenue'), value: formatMoney(BigInt(stats.revenueMonthMinor)) },
+    { label: t('admin.statCancelled'), value: String(stats.cancelled30d) },
+    { label: t('admin.statDisputes'), value: String(stats.disputesOpen) },
+  ];
   return (
     <div className="space-y-10">
-      <BackLink fallback="/" />
-      <h1 className="font-sans text-[28px] font-semibold normal-case">{t('admin.title')}</h1>
+      <header>
+        <h1 className="font-sans text-[32px] font-bold normal-case tracking-[-0.02em]">{t('admin.navOverview')}</h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">{t('admin.overviewLead')}</p>
+      </header>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {tiles.map((tile) => (
+          <li key={tile.label} className="glass glass-bar rounded-3xl p-4">
+            <p className="text-[13px] font-semibold text-muted-foreground">{tile.label}</p>
+            <p className="mt-1 truncate text-[24px] font-bold tabular-nums tracking-[-0.01em]">{tile.value}</p>
+          </li>
+        ))}
+      </ul>
       <Section title={t('admin.pendingBusinesses')}>
         {pending.length ? (
           <ul className="space-y-3">
             {pending.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl glass glass-bar p-4">
+              <li key={b.id} className="glass glass-bar flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
                 <span>
                   <span className="block text-[17px] font-semibold">{b.name}</span>
                   <span className="block text-[15px] text-muted-foreground">
@@ -41,34 +59,11 @@ export default async function Admin() {
             ))}
           </ul>
         ) : (
-          <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noPending')}</p>
+          <p className={empty}>{t('admin.noPending')}</p>
         )}
       </Section>
       <Section title={t('admin.disputesTitle')}>
-        {openDisputes.length ? <ul className="space-y-3">{openDisputes.map((d) => <DisputeRow key={d.id} d={d} />)}</ul> : <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noDisputes')}</p>}
-      </Section>
-      <Section title={t('admin.refundsTitle')}>
-        {openRefunds.length ? <ul className="space-y-3">{openRefunds.map((r) => <RefundRow key={r.id} r={r} />)}</ul> : <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noRefunds')}</p>}
-      </Section>
-      <Section title={t('admin.payoutsTitle')}>
-        {openPayouts.length ? <ul className="space-y-3">{openPayouts.map((p) => <PayoutRow key={p.id} p={p} />)}</ul> : <p className="glass glass-bar rounded-2xl px-4 py-3 text-[15px]">{t('admin.noPayoutsQueue')}</p>}
-      </Section>
-      <Section title={t('admin.ledgerTitle')} action={<StatusPill tone={ledger.balanced ? 'good' : 'warning'}>{ledger.balanced ? t('admin.balanced') : t('admin.unbalanced')}</StatusPill>}>
-        <table className="w-full overflow-hidden rounded-3xl glass glass-bar text-[15px]">
-          <tbody className="divide-y divide-[var(--hairline)]">
-            {ledger.accounts
-              .filter((a) => a.kind !== 'ESCROW' || a.balanceMinor !== 0)
-              .map((a) => (
-                <tr key={`${a.kind}-${a.businessId ?? ''}`}>
-                  <th scope="row" className="p-4 text-left font-semibold">
-                    {t(`admin.accounts.${String(a.kind)}` as never)}
-                    {a.businessName ? <span className="block font-normal text-muted-foreground">{String(a.businessName)}</span> : null}
-                  </th>
-                  <td className="p-4 text-right tabular-nums">{formatMoney(BigInt(a.balanceMinor))}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+        {openDisputes.length ? <ul className="space-y-3">{openDisputes.map((d) => <DisputeRow key={d.id} d={d} />)}</ul> : <p className={empty}>{t('admin.noDisputes')}</p>}
       </Section>
     </div>
   );

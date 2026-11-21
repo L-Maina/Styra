@@ -9,7 +9,7 @@
     "explore": "Explore",
     "bookings": "Bookings",
     "profile": "Profile",
-    "dashboard": "Today",
+    "dashboard": "Dashboard",
     "schedule": "Schedule",
     "earnings": "Earnings",
     "admin": "Admin",
@@ -20,7 +20,11 @@
     "near": "Near me",
     "photos": "Photos",
     "messages": "Messages",
-    "notifications": "Notifications"
+    "customers": "Customers",
+    "team": "Team",
+    "reviews": "Reviews",
+    "hours": "Hours",
+    "more": "More"
   },
   "actions": {
     "browse": "Browse businesses",
@@ -65,7 +69,8 @@
     "messageBusiness": "Message business",
     "send": "Send",
     "back": "Back",
-    "settings": "Settings"
+    "settings": "Settings",
+    "view": "View"
   },
   "welcome": {
     "lead": "Barbers, braiders, nail techs and spas near you. Pick a time that suits you and book in a few taps.",
@@ -118,7 +123,9 @@
     "noPhotos": "{name} hasn't added photos of their work yet.",
     "customersOnly": "Bookings are made from a customer account. You're signed in as a {role}.",
     "roleProvider": "business",
-    "roleAdmin": "Styra admin"
+    "roleAdmin": "Styra admin",
+    "showAllReviews": "Show all {count} reviews",
+    "showFewerReviews": "Show fewer"
   },
   "booking": {
     "sheet": {
@@ -128,7 +135,8 @@
       "noTimes": "No free times this day. Try another day.",
       "heldLine": "Your payment is held until the job is done.",
       "with": "With {staff}",
-      "summary": "{service} · {duration}"
+      "summary": "{service} · {duration}",
+      "taken": "already booked"
     },
     "slotTaken": "That time was just booked. Pick another time.",
     "holdTimer": "Your slot is held for {time}.",
@@ -168,13 +176,14 @@
     "cancelRefund": "You'll get {amount} back. Styra support processes the refund.",
     "reportLabel": "What went wrong?",
     "reportHint": "Tell us what happened in a sentence or two.",
-    "reviewLabel": "How was it?",
+    "reviewLabel": "How was your visit?",
     "reviewComment": "Add a few words (optional)",
     "timeline": "Timeline",
     "ratingStars": "{count, plural, one {# star} other {# stars}}",
     "cancelFee": "Your appointment is less than 24 hours away, so a cancellation fee of {fee} applies. You'll get {amount} back.",
     "cancelFree": "It's more than 24 hours away, so cancelling is free. You'll get the full {amount} back.",
-    "cancelUnpaid": "Nothing has been paid, so there's nothing to refund."
+    "cancelUnpaid": "Nothing has been paid, so there's nothing to refund.",
+    "reviewLead": "A quick rating helps others choose. It's optional."
   },
   "money": {
     "held": "Held",
@@ -302,7 +311,56 @@
     "addPhoto": "Add photo",
     "replace": "Replace",
     "deletePhoto": "Delete photo",
-    "photoHint": "JPEG, PNG or WebP, up to 5 MB."
+    "photoHint": "JPEG, PNG or WebP, up to 5 MB.",
+    "statToday": "Today",
+    "statUpcoming": "Upcoming",
+    "statWeek": "This week",
+    "statEarned": "Earned this month",
+    "statCustomers": "Customers",
+    "statRating": "Rating",
+    "statBooks": "Booked, not yet paid out",
+    "topServices": "Most booked",
+    "needsDone": "Ready to mark as done",
+    "needsDoneLead": "These appointments have started. Mark each one done when you finish; the customer then confirms, or payment releases 24 hours later.",
+    "customersTitle": "Customers",
+    "customersLead": "Everyone who has booked with you.",
+    "visits": "{count, plural, one {# visit} other {# visits}}",
+    "spent": "Spent {amount}",
+    "lastVisit": "Last visit {date}",
+    "nextVisit": "Next {date}",
+    "favourite": "Usually books {service}",
+    "noCustomers": "No customers yet. Share your page to get your first booking.",
+    "cancellations": "{count, plural, one {# cancellation} other {# cancellations}}",
+    "teamTitle": "Team",
+    "teamLead": "Add the people who take bookings. Customers can pick who serves them.",
+    "addMember": "Add team member",
+    "memberName": "Name",
+    "memberPlaceholder": "Mwangi Kariuki",
+    "rename": "Rename",
+    "save": "Save",
+    "remove": "Remove",
+    "inactive": "Not taking bookings",
+    "activate": "Take bookings again",
+    "memberAdded": "Team member added",
+    "memberRemoved": "No longer taking bookings",
+    "timeOffTitle": "Time off and closed days",
+    "timeOffLead": "Block a day for one person or the whole business. Those times disappear from booking.",
+    "whole": "Whole business",
+    "from": "From",
+    "to": "To",
+    "reason": "Reason (optional)",
+    "reasonPlaceholder": "Public holiday",
+    "addTimeOff": "Block this time",
+    "timeOffAdded": "Time blocked",
+    "noTimeOff": "Nothing blocked.",
+    "person": "Who",
+    "reviewsTitle": "Reviews",
+    "reviewsLead": "What customers say after their visit.",
+    "noReviews": "No reviews yet. Customers can review after they confirm a service.",
+    "reviewsCount": "{count, plural, one {# review} other {# reviews}}",
+    "daysWeek": "{count, plural, one {Works # day a week} other {Works # days a week}}",
+    "noHoursYet": "No hours set yet",
+    "people": "People"
   },
   "admin": {
     "title": "Admin",
@@ -341,7 +399,64 @@
       "SUBMITTED": "Sent, waiting",
       "PAID": "Refunded",
       "FAILED": "Failed"
-    }
+    },
+    "navOverview": "Overview",
+    "navBusinesses": "Businesses",
+    "navUsers": "Users",
+    "navBookings": "Bookings",
+    "navMoney": "Money",
+    "navSettings": "Settings",
+    "overviewLead": "How Styra is doing, and what needs you.",
+    "statCustomers": "Customers",
+    "statBusinesses": "Live businesses",
+    "statPending": "Waiting for review",
+    "statBookings24h": "Bookings, last 24 h",
+    "statBookingsMonth": "Bookings this month",
+    "statGmv": "Confirmed this month",
+    "statRevenue": "Styra fees this month",
+    "statCancelled": "Cancelled, last 30 days",
+    "statDisputes": "Open problems",
+    "needsYou": "Needs you",
+    "businessesTitle": "Businesses",
+    "businessesLead": "Every business on Styra. Approve new ones; suspend any that break the rules.",
+    "suspend": "Suspend",
+    "restore": "Restore",
+    "approve": "Approve",
+    "owner": "Owner {name}",
+    "bookingsCount": "{count, plural, one {# booking} other {# bookings}}",
+    "status": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "Waiting for review",
+      "ACTIVE": "Live",
+      "SUSPENDED": "Suspended"
+    },
+    "usersTitle": "Users",
+    "usersLead": "Customers and business owners. Suspending an account signs it out everywhere.",
+    "search": "Search by name, email or phone",
+    "role": {
+      "CUSTOMER": "Customer",
+      "PROVIDER": "Business",
+      "ADMIN": "Admin"
+    },
+    "userStatus": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended"
+    },
+    "bookingsTitle": "Bookings",
+    "bookingsLead": "The latest bookings across Styra.",
+    "searchBookings": "Search by code, business or customer",
+    "moneyTitle": "Money",
+    "moneyLead": "Refunds and payouts to send, problems to decide, and the books.",
+    "settingsTitle": "Platform settings",
+    "settingsLead": "The rules every booking follows. Changes go through a reviewed update.",
+    "setCommission": "Styra fee",
+    "setHold": "Slot hold while paying",
+    "setVerify": "Time for the customer to confirm",
+    "setCancel": "Cancellation",
+    "setPayoutMin": "Smallest payout",
+    "minutes": "{count} minutes",
+    "hours": "{count} hours",
+    "percent": "{value}% of the price"
   },
   "errors": {
     "VALIDATION": "Some details need another look.",
@@ -444,7 +559,8 @@
     "failed": "Not sent. Tap to try again.",
     "unread": "{count, plural, one {# unread message} other {# unread messages}}",
     "threadLabel": "Conversation with {name}",
-    "viewBusiness": "View business"
+    "viewBusiness": "View business",
+    "newFrom": "New message from {name}"
   },
   "settings": {
     "title": "Settings",
@@ -497,12 +613,5 @@
     "deleteTitle": "Delete your account?",
     "keep": "Keep my account",
     "profileLink": "Profile and settings"
-  },
-  "notifications": {
-    "title": "Notifications",
-    "markAll": "Mark all as read",
-    "emptyTitle": "You're all caught up",
-    "emptyBody": "Booking updates, payments and replies show up here.",
-    "unread": "{count, plural, one {# unread notification} other {# unread notifications}}"
   }
 }

@@ -72,7 +72,7 @@ export async function getBusinessPage(db: Db, slug: string) {
     db.query<Record<string, unknown>>(
       `select r.rating, r.comment, r.created_at, split_part(u.name, ' ', 1) as first_name
          from styra.reviews r join styra.users u on u.id = r.customer_id
-        where r.business_id = $1 order by r.created_at desc limit 10`,
+        where r.business_id = $1 order by r.created_at desc limit 50`,
       [b.id],
     ),
     db.query<Record<string, unknown>>(`select id, kind, url, caption from styra.business_photos where business_id = $1 order by position, created_at`, [b.id]),
@@ -123,6 +123,7 @@ export async function getSlots(db: Db, slug: string, q: { serviceId: string; dat
     [svc.business_id, q.staffId ?? null],
   );
   const byStart = new Map<number, string>();
+  const anyWorking = new Set<number>(); // times someone works (ignoring bookings)
   for (const s of staff) {
     const [rules, busy, off] = await Promise.all([
       db.query<{ weekday: number; start: string; end: string }>(
@@ -150,7 +151,19 @@ export async function getSlots(db: Db, slug: string, q: { serviceId: string; dat
       now,
     });
     for (const t of slots) if (!byStart.has(t.getTime())) byStart.set(t.getTime(), s.id);
+    // The same day without other people's bookings: anything here that isn't free is taken.
+    const open = computeSlots({
+      date: q.date,
+      timeZone: tz,
+      rules: rules.map((r) => ({ weekday: n(r.weekday), start: r.start, end: r.end })),
+      busy: off.map((o) => ({ start: new Date(o.lo), end: new Date(o.hi) })),
+      durationMin: n(svc.duration_min),
+      now,
+    });
+    for (const t of open) anyWorking.add(t.getTime());
   }
+  // Taken: within working hours, but booked (or held) for everyone who could do it. Shown, not clickable.
+  const taken = [...anyWorking].filter((t) => !byStart.has(t)).sort((a, b) => a - b).map((t) => new Date(t).toISOString());
   const slots = [...byStart.entries()].sort((a, b) => a[0] - b[0]).map(([t, staffId]) => ({ startAt: new Date(t).toISOString(), staffId }));
-  return { date: q.date, timeZone: tz, durationMin: n(svc.duration_min), slots };
+  return { date: q.date, timeZone: tz, durationMin: n(svc.duration_min), slots, taken };
 }

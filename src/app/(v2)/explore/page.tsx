@@ -1,3 +1,4 @@
+import { keepCustomerSide } from '@/lib/v2/session';
 import { t } from '@/core/copy';
 import { businessListQuery } from '@/contracts/booking';
 import { BusinessCard } from '@/components/v2/business-card';
@@ -11,6 +12,7 @@ import { listBusinesses } from '@/server/services/discovery';
 export const dynamic = 'force-dynamic';
 
 export default async function Explore({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await keepCustomerSide();
   const sp = await searchParams;
   const q = businessListQuery.parse({ q: sp.q || undefined, category: sp.category || undefined, limit: 30 });
   const { items } = await listBusinesses(getDb(), q);

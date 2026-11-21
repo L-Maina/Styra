@@ -1,93 +1,239 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, Compass, Home, MapPin, MessageCircle, UserRound, Bell } from 'lucide-react';
+import {
+  BarChart3,
+  Building2,
+  CalendarDays,
+  Compass,
+  Home,
+  Images,
+  LayoutDashboard,
+  LayoutGrid,
+  MapPin,
+  MessageCircle,
+  Scissors,
+  Settings,
+  Star,
+  UserRound,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { t } from '@/core/copy';
 import { cn } from '@/lib/utils';
 import { Glass } from './glass';
-import { UnreadBadge, useUnread } from './unread-badge';
+import { UnreadBadge, useAttention } from './unread-badge';
 
+type Role = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
 interface ShellUser {
   name: string;
-  role: 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
+  role: Role;
   unread?: number;
   notifications?: number;
 }
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Matches only this exact path (for section roots like /pro and /admin). */
+  exact?: boolean;
+}
 
-const TABS = [
-  { href: '/', label: t('nav.home'), icon: Home },
-  { href: '/explore', label: t('nav.explore'), icon: Compass },
-  { href: '/near', label: t('nav.near'), icon: MapPin },
-  { href: '/bookings', label: t('nav.bookings'), icon: CalendarDays },
-];
+/**
+ * Each account type gets its own navigation. Customers browse and book; businesses run their business;
+ * admins run the platform. A business or admin never sees Explore, Near me or customer Bookings.
+ */
+function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavItem[]; more?: NavItem[]; messages: boolean } {
+  if (role === 'PROVIDER') {
+    const dashboard = { href: '/pro', label: t('nav.dashboard'), icon: LayoutDashboard, exact: true };
+    const customers = { href: '/pro/customers', label: t('nav.customers'), icon: Users };
+    const team = { href: '/pro/team', label: t('nav.team'), icon: UserRound };
+    return {
+      home: '/pro',
+      top: [
+        dashboard,
+        customers,
+        team,
+        { href: '/pro/services', label: t('pro.servicesTitle'), icon: Scissors },
+        { href: '/pro/hours', label: t('nav.hours'), icon: CalendarDays },
+        { href: '/pro/photos', label: t('nav.photos'), icon: Images },
+        { href: '/pro/reviews', label: t('nav.reviews'), icon: Star },
+        { href: '/pro/earnings', label: t('nav.earnings'), icon: Wallet },
+      ],
+      // Phones and tablets: four sections in the bar, the rest in More.
+      tabs: [dashboard, customers, team, { href: '/messages', label: t('nav.messages'), icon: MessageCircle }],
+      more: [
+        { href: '/pro/services', label: t('pro.servicesTitle'), icon: Scissors },
+        { href: '/pro/hours', label: t('nav.hours'), icon: CalendarDays },
+        { href: '/pro/photos', label: t('nav.photos'), icon: Images },
+        { href: '/pro/reviews', label: t('nav.reviews'), icon: Star },
+        { href: '/pro/earnings', label: t('nav.earnings'), icon: Wallet },
+        { href: '/profile', label: t('nav.profile'), icon: UserRound },
+      ],
+      messages: true,
+    };
+  }
+  if (role === 'ADMIN') {
+    const overview = { href: '/admin', label: t('admin.navOverview'), icon: BarChart3, exact: true };
+    const businesses = { href: '/admin/businesses', label: t('admin.navBusinesses'), icon: Building2 };
+    const users = { href: '/admin/users', label: t('admin.navUsers'), icon: Users };
+    const money = { href: '/admin/money', label: t('admin.navMoney'), icon: Wallet };
+    return {
+      home: '/admin',
+      top: [overview, businesses, users, { href: '/admin/bookings', label: t('admin.navBookings'), icon: CalendarDays }, money, { href: '/admin/settings', label: t('admin.navSettings'), icon: Settings }],
+      tabs: [overview, businesses, users, money],
+      more: [
+        { href: '/admin/bookings', label: t('admin.navBookings'), icon: CalendarDays },
+        { href: '/admin/settings', label: t('admin.navSettings'), icon: Settings },
+        { href: '/profile', label: t('nav.profile'), icon: UserRound },
+      ],
+      messages: false,
+    };
+  }
+  return {
+    home: '/',
+    top: [
+      { href: '/explore', label: t('nav.explore'), icon: Compass },
+      { href: '/near', label: t('nav.near'), icon: MapPin },
+      { href: '/bookings', label: t('nav.bookings'), icon: CalendarDays },
+    ],
+    tabs: [
+      { href: '/', label: t('nav.home'), icon: Home, exact: true },
+      { href: '/explore', label: t('nav.explore'), icon: Compass },
+      { href: '/near', label: t('nav.near'), icon: MapPin },
+      { href: '/bookings', label: t('nav.bookings'), icon: CalendarDays },
+    ],
+    messages: role === 'CUSTOMER',
+  };
+}
 
-const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (path: string, item: NavItem) => (item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`));
 
 /** Floating glass top bar (all widths) and a floating glass tab bar on phones: the functional layer. */
 export function Shell({ user, children }: { user: ShellUser | null; children: React.ReactNode }) {
   const path = usePathname();
-  const counts = useUnread({ messages: user?.unread ?? 0, notifications: user?.notifications ?? 0 });
-  const unread = counts.messages;
-  const account = user
-    ? { href: user.role === 'PROVIDER' ? '/pro' : user.role === 'ADMIN' ? '/admin' : '/profile', label: user.role === 'PROVIDER' ? t('nav.dashboard') : user.role === 'ADMIN' ? t('nav.admin') : t('nav.profile') }
-    : { href: '/signin', label: t('actions.signIn') };
+  const counts = useAttention({ messages: user?.unread ?? 0, updates: user?.notifications ?? 0 });
+  const nav = navFor(user?.role ?? null);
+  // Booking updates are badged where they're handled: Bookings for customers, the dashboard for businesses.
+  const attentionHref = user?.role === 'PROVIDER' ? '/pro' : '/bookings';
+  const badgeFor = (href: string) => (user && href === attentionHref ? counts.updates : 0);
+  const account = user ? { href: '/profile', label: user.name.split(' ')[0] } : { href: '/signin', label: t('actions.signIn') };
+  const tabs: NavItem[] = nav.more ? nav.tabs : [...nav.tabs, { href: account.href, label: user ? t('nav.profile') : account.label, icon: UserRound }];
+  // The More sheet belongs to the page it was opened on, so navigating closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const moreOpen = openOn === path;
+  const setMoreOpen = (open: boolean | ((o: boolean) => boolean)) => setOpenOn((typeof open === 'function' ? open(moreOpen) : open) ? path : null);
+  const moreActive = Boolean(nav.more?.some((i) => isActive(path, i)));
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMoreOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [moreOpen]);
+
   return (
     <>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-background focus:px-4 focus:py-2">
         {t('nav.skipToContent')}
       </a>
       <header className="fixed inset-x-0 top-3 z-40 flex justify-center px-3">
-        <Glass as="nav" aria-label={t('nav.main')} className="glass-bar flex h-14 w-full max-w-5xl items-center justify-between gap-2 rounded-full pl-5 pr-2">
-          <Link href="/" aria-label={t('brand.name')} data-brand-anchor className="flex min-h-11 items-center">
+        <Glass as="nav" aria-label={t('nav.main')} className="glass-bar flex h-14 w-full max-w-6xl items-center justify-between gap-2 rounded-full pl-5 pr-2">
+          <Link href={nav.home} aria-label={t('brand.name')} data-brand-anchor className="flex min-h-11 shrink-0 items-center">
             <BrandLogo variant="full" size={26} />
           </Link>
-          <div className="hidden items-center gap-1 md:flex">
-            {TABS.slice(1).map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={isActive(path, tab.href) ? 'page' : undefined}
-                className={cn('flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold', isActive(path, tab.href) ? 'bg-foreground/10' : 'hover:bg-foreground/[0.06]')}
-              >
-                {tab.label}
-              </Link>
-            ))}
+          <div className="hidden min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] lg:flex">
+            {nav.top.map((item) => {
+              const active = isActive(path, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn('relative flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[15px] font-semibold xl:px-3.5', active ? 'bg-foreground/10' : 'hover:bg-foreground/[0.06]')}
+                >
+                  {item.label}
+                  <UnreadBadge count={badgeFor(item.href)} className="-right-0.5 top-0.5" />
+                </Link>
+              );
+            })}
           </div>
-          <div className="flex items-center gap-1">
-          {user && (
-            <>
-            <Link href="/notifications" aria-label={counts.notifications ? `${t('nav.notifications')}, ${t('notifications.unread', { count: counts.notifications })}` : t('nav.notifications')} className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
-              <Bell aria-hidden className="size-5" />
-              <UnreadBadge count={counts.notifications} />
+          <div className="flex shrink-0 items-center gap-1">
+            {user && nav.messages && (
+              <Link
+                href="/messages"
+                aria-label={counts.messages ? `${t('nav.messages')}, ${t('messages.unread', { count: counts.messages })}` : t('nav.messages')}
+                className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]"
+              >
+                <MessageCircle aria-hidden className="size-5" />
+                <UnreadBadge count={counts.messages} />
+              </Link>
+            )}
+            <Link href={account.href} className="relative flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold hover:bg-foreground/[0.06]">
+              <UserRound aria-hidden className="size-5" />
+              <span>{account.label}</span>
             </Link>
-            <Link href="/messages" aria-label={unread ? `${t('nav.messages')}, ${t('messages.unread', { count: unread })}` : t('nav.messages')} className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]">
-              <MessageCircle aria-hidden className="size-5" />
-              <UnreadBadge count={unread} />
-            </Link>
-            </>
-          )}
-          <Link href={account.href} className="flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold hover:bg-foreground/[0.06]">
-            <UserRound aria-hidden className="size-5" />
-            <span>{user ? user.name.split(' ')[0] : account.label}</span>
-          </Link>
           </div>
         </Glass>
       </header>
-      <main id="content" className="mx-auto w-full max-w-5xl px-4 pb-32 pt-24 md:pb-16">
+      <main id="content" className="mx-auto w-full max-w-5xl px-4 pb-32 pt-24 lg:pb-16">
         {children}
       </main>
-      <div className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-4 md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <Glass as="nav" aria-label={t('nav.tabs')} className="glass-bar grid h-16 w-full max-w-md grid-cols-5 rounded-full px-2">
-          {[...TABS, { href: account.href, label: account.label, icon: UserRound }].map((tab) => {
-            const active = isActive(path, tab.href);
+      {/* More: a glass sheet of the remaining sections, rising from the More button. */}
+      <AnimatePresence>
+        {moreOpen && nav.more && (
+          <>
+            <motion.div key="dim" aria-hidden className="fixed inset-0 z-40 bg-black/30 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} onClick={() => setMoreOpen(false)} />
+            <motion.div
+              key="more"
+              id="more-sheet"
+              role="dialog"
+              aria-label={t('nav.more')}
+              className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:hidden"
+              initial={{ opacity: 0, y: 16, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.97, transition: { duration: 0.16 } }}
+              transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+              style={{ transformOrigin: 'bottom right' }}
+            >
+              <Glass className="glass-bar grid w-full max-w-md grid-cols-3 gap-2 rounded-[28px] p-3">
+                {nav.more.map((item) => {
+                  const active = isActive(path, item);
+                  return (
+                    <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined} className={cn('press flex flex-col items-center justify-center gap-1.5 rounded-2xl py-3 text-[13px] font-semibold', active ? 'bg-primary text-primary-foreground' : 'hover:bg-foreground/[0.06]')}>
+                      <item.icon aria-hidden className="size-6" strokeWidth={active ? 2.4 : 1.8} />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </Glass>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+      <div className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-4 lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <Glass as="nav" aria-label={t('nav.tabs')} className="glass-bar grid h-16 w-full max-w-md rounded-full px-2" style={{ gridTemplateColumns: `repeat(${tabs.length + (nav.more ? 1 : 0)}, minmax(0, 1fr))` }}>
+          {tabs.map((tab) => {
+            const active = isActive(path, tab);
             return (
-              <Link key={tab.href + tab.label} href={tab.href} aria-current={active ? 'page' : undefined} className="flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold">
+              <Link key={tab.href + tab.label} href={tab.href} aria-current={active ? 'page' : undefined} className="relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold">
+                <UnreadBadge count={tab.href === '/messages' ? counts.messages : badgeFor(tab.href)} className="right-2 top-1" />
                 <tab.icon aria-hidden className={cn('size-6', active ? 'text-primary' : 'text-foreground')} strokeWidth={active ? 2.4 : 1.8} />
-                <span>{tab.label}</span>
+                <span className="max-w-full truncate px-0.5">{tab.label}</span>
               </Link>
             );
           })}
+          {nav.more && (
+            <button type="button" aria-expanded={moreOpen} aria-controls="more-sheet" onClick={() => setMoreOpen((o) => !o)} className="flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold">
+              <motion.span animate={{ rotate: moreOpen ? 90 : 0 }} transition={{ duration: 0.2 }} className="grid place-items-center">
+                <LayoutGrid aria-hidden className={cn('size-6', moreActive || moreOpen ? 'text-primary' : 'text-foreground')} strokeWidth={moreActive || moreOpen ? 2.4 : 1.8} />
+              </motion.span>
+              <span>{t('nav.more')}</span>
+            </button>
+          )}
         </Glass>
       </div>
     </>

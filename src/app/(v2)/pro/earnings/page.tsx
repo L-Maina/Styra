@@ -6,7 +6,6 @@ import { Money, Section, StatusPill } from '@/components/v2/ui';
 import { currentUser } from '@/lib/v2/session';
 import { getDb } from '@/server/db-pool';
 import { earnings } from '@/server/services/money';
-import { ProNav } from '../pro-nav';
 import { PayoutForm } from './payout-form';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +20,6 @@ export default async function ProEarnings() {
       <BackLink fallback="/pro" />
       <div className="space-y-3">
         <h1 className="font-sans text-[28px] font-semibold normal-case">{t('pro.earningsTitle')}</h1>
-        <ProNav active="earnings" />
       </div>
       <p className="max-w-2xl text-[15px] text-muted-foreground">{t('pro.earningsLead')}</p>
       <dl className="grid gap-3 sm:grid-cols-2">

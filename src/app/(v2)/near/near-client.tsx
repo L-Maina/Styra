@@ -116,7 +116,7 @@ export function NearClient() {
       )}
 
       {/* Bottom sheet: glass chrome, opaque cards (money never sits on glass). */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 flex justify-center px-3 md:bottom-6">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 flex justify-center px-3 lg:bottom-6">
         <AnimatePresence mode="wait">
           {phase !== 'ready' ? (
             <motion.div key="ask" className="pointer-events-auto w-full max-w-md" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: duration.slow, ease: ease.spring }}>

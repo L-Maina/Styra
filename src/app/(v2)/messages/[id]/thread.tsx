@@ -95,7 +95,7 @@ export function Thread({ id, initial, counterpart }: { id: string; initial: Msg[
       <div ref={bottom} />
       {/* Composer: functional layer, regular glass; the send button is a fill, not glass. */}
       <form
-        className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 md:bottom-6"
+        className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-6"
         onSubmit={(e) => {
           e.preventDefault();
           const body = draft.trim();

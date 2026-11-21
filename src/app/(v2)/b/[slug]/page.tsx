@@ -1,9 +1,9 @@
 import { BackLink } from '@/components/v2/back-link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MapPin, Phone, Star } from 'lucide-react';
+import { ChevronDown, MapPin, Phone, Star } from 'lucide-react';
 import { t } from '@/core/copy';
-import { formatDuration, formatPhone, formatRating } from '@/core/format';
+import { formatDate, formatDuration, formatPhone, formatRating } from '@/core/format';
 import { AppError } from '@/core/errors';
 import { BusinessAvatar, BusinessCover } from '@/components/v2/business-media';
 import { FadeUp, ParallaxCover } from '@/components/v2/motion';
@@ -96,19 +96,29 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           </Section>
           <Section title={t('business.reviews')}>
             {b.reviews.length ? (
-              <ul className="divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl glass glass-bar">
-                {b.reviews.map((r, i) => (
-                  <li key={i} className="space-y-1 p-4">
-                    <p className="flex items-center gap-2 text-[15px] font-semibold">
-                      <span className="tabular-nums">{'★'.repeat(r.rating)}</span>
-                      <span>{r.author}</span>
-                    </p>
-                    {r.comment && <p className="text-[15px]">{r.comment}</p>}
-                  </li>
-                ))}
-              </ul>
+              <div className="space-y-3">
+                <ul className="glass glass-bar divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl">
+                  {b.reviews.slice(0, 3).map((r, i) => (
+                    <ReviewItem key={i} r={r} />
+                  ))}
+                </ul>
+                {b.reviews.length > 3 && (
+                  <details className="group reviews-more">
+                    <summary className="glass glass-bar press flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-full text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+                      <span className="group-open:hidden">{t('business.showAllReviews', { count: b.reviews.length })}</span>
+                      <span className="hidden group-open:inline">{t('business.showFewerReviews')}</span>
+                      <ChevronDown aria-hidden className="size-4 transition-transform duration-[var(--duration-base)] group-open:rotate-180" />
+                    </summary>
+                    <ul className="glass glass-bar mt-3 divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl">
+                      {b.reviews.slice(3).map((r, i) => (
+                        <ReviewItem key={i} r={r} />
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
             ) : (
-              <p className="text-[15px] text-muted-foreground">{t('business.noReviews')}</p>
+              <p className="glass glass-bar rounded-2xl px-4 py-3 text-center text-[15px]">{t('business.noReviews')}</p>
             )}
           </Section>
         </div>
@@ -152,5 +162,22 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </ul>
       </noscript>
     </div>
+  );
+}
+
+function ReviewItem({ r }: { r: { rating: number; comment: string | null; author: string; createdAt: string | null } }) {
+  return (
+    <li className="space-y-1 p-4">
+      <p className="flex items-center justify-between gap-2 text-[15px] font-semibold">
+        <span className="flex items-center gap-2">
+          <span className="flex gap-0.5 text-[var(--vip)]" aria-label={`${r.rating} / 5`}>
+            {[1, 2, 3, 4, 5].map((n) => <Star key={n} aria-hidden className={`size-3.5 ${n <= r.rating ? 'fill-current' : ''}`} />)}
+          </span>
+          {r.author}
+        </span>
+        {r.createdAt && <span className="text-[13px] font-normal text-muted-foreground">{formatDate(new Date(r.createdAt))}</span>}
+      </p>
+      {r.comment && <p className="text-[15px]">{r.comment}</p>}
+    </li>
   );
 }

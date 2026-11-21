@@ -16,3 +16,15 @@ export async function currentUser(): Promise<SessionUser | null> {
     return null;
   }
 }
+
+/**
+ * Customer pages (home, explore, near me, bookings): businesses go to their dashboard and admins to
+ * theirs, because each account type has its own side of Styra.
+ */
+export async function keepCustomerSide(): Promise<SessionUser | null> {
+  const { redirect } = await import('next/navigation');
+  const user = await currentUser();
+  if (user?.role === 'PROVIDER') redirect('/pro');
+  if (user?.role === 'ADMIN') redirect('/admin');
+  return user;
+}

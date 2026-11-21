@@ -1,3 +1,4 @@
+import { MarkUpdatesSeen } from '@/components/v2/unread-badge';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { t } from '@/core/copy';
@@ -6,7 +7,7 @@ import type { BookingStatus as Status } from '@/core/statuses';
 import { BookingStatus } from '@/components/v2/booking-bits';
 import { Reveal, ROW_STEP } from '@/components/v2/motion';
 import { ButtonLink, EmptyState, Money, Section } from '@/components/v2/ui';
-import { currentUser } from '@/lib/v2/session';
+import { keepCustomerSide } from '@/lib/v2/session';
 import { getDb } from '@/server/db-pool';
 import { listMyBookings } from '@/server/services/bookings';
 import type { BookingDto } from '@/contracts/booking';
@@ -39,13 +40,14 @@ function BookingList({ list }: { list: BookingDto[] }) {
 }
 
 export default async function Bookings() {
-  const user = await currentUser();
+  const user = await keepCustomerSide();
   if (!user) redirect('/signin?next=/bookings');
   const items = await listMyBookings(getDb(), user);
   const upcoming = items.filter((b) => ACTIVE.has(b.status)).reverse();
   const past = items.filter((b) => !ACTIVE.has(b.status));
   return (
     <div className="space-y-10">
+      <MarkUpdatesSeen />
       <h1 className="text-[28px] font-semibold font-sans normal-case tracking-[-0.01em]">{t('nav.bookings')}</h1>
       {items.length === 0 ? (
         <EmptyState title={t('empty.bookingsTitle')} body={t('empty.bookingsBody')} action={<ButtonLink href="/explore">{t('actions.browse')}</ButtonLink>} />

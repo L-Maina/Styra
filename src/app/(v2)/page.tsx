@@ -1,3 +1,4 @@
+import { keepCustomerSide } from '@/lib/v2/session';
 import { t } from '@/core/copy';
 import { BusinessCard } from '@/components/v2/business-card';
 import { CategoryRail } from '@/components/v2/category-rail';
@@ -10,6 +11,7 @@ import { listBusinesses } from '@/server/services/discovery';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
+  await keepCustomerSide();
   const { items } = await listBusinesses(getDb(), { limit: 12, cursor: 0 });
   return (
     <div className="space-y-10">

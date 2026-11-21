@@ -26,11 +26,32 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
   const [rating, setRating] = useState(5);
   const sheetRef = useRef<HTMLDivElement>(null);
   const a = new Set(booking.actions);
+  const promptKey = `styra.review-prompt.${booking.code}`;
+  const close = () => {
+    if (panel === 'review') {
+      try {
+        localStorage.setItem(promptKey, 'dismissed');
+      } catch {}
+    }
+    setPanel(null);
+  };
+
+  // After the service is confirmed, invite a review once. Optional: "Not now" or closing stops it.
+  useEffect(() => {
+    if (!booking.actions.includes('review')) return;
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(promptKey) === 'dismissed';
+    } catch {}
+    if (dismissed) return;
+    const id = setTimeout(() => setPanel('review'), 700);
+    return () => clearTimeout(id);
+  }, [booking.actions, promptKey]);
 
   useEffect(() => {
     if (!panel) return;
     sheetRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPanel(null);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [panel]);
@@ -79,7 +100,7 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
         </div>
       )}
       {(a.has('review') || a.has('confirm') || a.has('pay')) && (
-        <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 md:bottom-6">
+        <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-6">
           <Glass className="flex w-full max-w-md items-center gap-2 rounded-full p-1.5">
             {a.has('review') && (
               <Button onClick={() => setPanel('review')} className="min-h-12 flex-1">
@@ -108,7 +129,7 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
       <AnimatePresence>
         {panel && (
           <>
-            <motion.div key="dim" aria-hidden className="fixed inset-0 z-50 bg-black/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPanel(null)} />
+            <motion.div key="dim" aria-hidden className="fixed inset-0 z-50 bg-black/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
             <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center md:bottom-6 md:px-4">
               <motion.div
                 className="pointer-events-auto w-full max-w-lg"
@@ -122,7 +143,7 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
                     <h2 id="action-title" tabIndex={-1} data-autofocus className="text-[22px] font-semibold outline-none">
                       {panel === 'cancel' ? t('detail.cancelPrompt') : panel === 'dispute' ? t('detail.reportLabel') : t('detail.reviewLabel')}
                     </h2>
-                    <button type="button" onClick={() => setPanel(null)} aria-label={t('actions.close')} className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-foreground/10">
+                    <button type="button" onClick={close} aria-label={t('actions.close')} className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-foreground/10">
                       <X className="size-5" />
                     </button>
                   </div>
@@ -182,6 +203,8 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
                   )}
 
                   {panel === 'review' && (
+                    <>
+                    <p className="mt-1 text-[15px] text-muted-foreground">{t('detail.reviewLead')}</p>
                     <form
                       className="mt-4 space-y-4"
                       onSubmit={(e) => {
@@ -205,7 +228,11 @@ export function BookingActions({ booking }: { booking: BookingDto }) {
                       <FeedbackButton type="submit" state={busy ? 'busy' : 'idle'} className="w-full">
                         {t('actions.postReview')}
                       </FeedbackButton>
+                      <Button type="button" tone="quiet" onClick={close} className="w-full">
+                        {t('actions.notNow')}
+                      </Button>
                     </form>
+                    </>
                   )}
                 </Glass>
               </motion.div>
