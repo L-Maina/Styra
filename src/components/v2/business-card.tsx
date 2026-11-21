@@ -1,3 +1,4 @@
+import { VerifiedMark } from './verified-mark';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
 import { t } from '@/core/copy';
@@ -12,6 +13,7 @@ export interface BusinessCardData {
   city: string | null;
   address: string | null;
   rating: { avg: number; count: number; since?: string | null };
+  verified?: boolean;
   fromPriceMinor: number | null;
   coverUrl?: string | null;
   logoUrl?: string | null;
@@ -30,7 +32,7 @@ export function BusinessCard({ b }: { b: BusinessCardData }) {
       </div>
       <div className="space-y-1 p-4">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-[17px] font-semibold leading-snug">{b.name}</h3>
+          <h3 className="flex items-center gap-1.5 text-[17px] font-semibold leading-snug">{b.name}{b.verified && <VerifiedMark />}</h3>
           <span className="flex shrink-0 items-center gap-1 text-[15px] tabular-nums">
             <Star aria-hidden className="size-4 fill-current" />
             {formatRating(b.rating.avg, b.rating.count, b.rating.since)}

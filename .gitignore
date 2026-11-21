@@ -70,3 +70,6 @@ server.log
 
 # local v2 photo uploads (development only)
 /public/dev-uploads/
+
+# Private verification documents in local development
+/.dev-private/

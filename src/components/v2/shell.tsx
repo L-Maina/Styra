@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import {
+  BadgeCheck,
   BarChart3,
   Building2,
   CalendarDays,
@@ -63,6 +64,7 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
         { href: '/pro/photos', label: t('nav.photos'), icon: Images },
         { href: '/pro/reviews', label: t('nav.reviews'), icon: Star },
         { href: '/pro/earnings', label: t('nav.earnings'), icon: Wallet },
+        { href: '/pro/verification', label: t('verify.title'), icon: BadgeCheck },
       ],
       // Phones and tablets: four sections in the bar, the rest in More.
       tabs: [dashboard, customers, team, { href: '/messages', label: t('nav.messages'), icon: MessageCircle }],
@@ -72,6 +74,7 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
         { href: '/pro/photos', label: t('nav.photos'), icon: Images },
         { href: '/pro/reviews', label: t('nav.reviews'), icon: Star },
         { href: '/pro/earnings', label: t('nav.earnings'), icon: Wallet },
+        { href: '/pro/verification', label: t('verify.title'), icon: BadgeCheck },
         { href: '/profile', label: t('nav.profile'), icon: UserRound },
       ],
       messages: true,
@@ -84,9 +87,10 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
     const money = { href: '/admin/money', label: t('admin.navMoney'), icon: Wallet };
     return {
       home: '/admin',
-      top: [overview, businesses, users, { href: '/admin/bookings', label: t('admin.navBookings'), icon: CalendarDays }, money, { href: '/admin/settings', label: t('admin.navSettings'), icon: Settings }],
+      top: [overview, { href: '/admin/verification', label: t('admin.navVerify'), icon: BadgeCheck }, businesses, users, { href: '/admin/bookings', label: t('admin.navBookings'), icon: CalendarDays }, money, { href: '/admin/settings', label: t('admin.navSettings'), icon: Settings }],
       tabs: [overview, businesses, users, money],
       more: [
+        { href: '/admin/verification', label: t('admin.navVerify'), icon: BadgeCheck },
         { href: '/admin/bookings', label: t('admin.navBookings'), icon: CalendarDays },
         { href: '/admin/settings', label: t('admin.navSettings'), icon: Settings },
         { href: '/profile', label: t('nav.profile'), icon: UserRound },

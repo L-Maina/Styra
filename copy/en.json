@@ -456,7 +456,8 @@
     "setPayoutMin": "Smallest payout",
     "minutes": "{count} minutes",
     "hours": "{count} hours",
-    "percent": "{value}% of the price"
+    "percent": "{value}% of the price",
+    "navVerify": "Verification"
   },
   "errors": {
     "VALIDATION": "Some details need another look.",
@@ -498,7 +499,10 @@
     "ACCOUNT_HAS_HELD_MONEY": "A booking still has a payment held. You can delete your account once it's finished.",
     "CUSTOMER_ONLY": "That's done from a customer account. Sign in with one to book.",
     "BUSINESS_ONLY": "That's for business accounts.",
-    "ADMIN_ONLY": "That's for Styra admins."
+    "ADMIN_ONLY": "That's for Styra admins.",
+    "DOCUMENT_TYPE": "That file isn't a photo or PDF. Use JPEG, PNG, WebP or PDF.",
+    "VERIFICATION_INCOMPLETE": "Add both sides of your ID and pin your location first.",
+    "VERIFICATION_REQUIRED": "Verify your business before requesting a payout."
   },
   "notify": {
     "smsConfirmed": "Booking confirmed: {business}, {time}. See you there.",
@@ -613,5 +617,50 @@
     "deleteTitle": "Delete your account?",
     "keep": "Keep my account",
     "profileLink": "Profile and settings"
+  },
+  "verify": {
+    "title": "Verification",
+    "lead": "Customers book with more confidence when they know who they're dealing with. Verify once to go live and receive payouts.",
+    "statusNONE": "Not verified yet",
+    "statusSUBMITTED": "With Styra for review",
+    "statusVERIFIED": "Verified",
+    "statusREJECTED": "Needs another look",
+    "submittedBody": "We're checking your documents. You'll see the result here.",
+    "verifiedBody": "Your business carries the verified mark and payouts are open.",
+    "idFront": "ID, front",
+    "idBack": "ID, back",
+    "idHint": "National ID or passport. A clear photo, all four corners in view.",
+    "permit": "Business permit (optional)",
+    "permitHint": "Single business permit or licence, if you have one.",
+    "location": "Business location",
+    "locationHint": "Drop the pin where customers find you. This puts you on Near me.",
+    "useMyLocation": "Use my location",
+    "pinSaved": "Location saved",
+    "tapMap": "Tap the map to place the pin.",
+    "upload": "Upload",
+    "replace": "Replace",
+    "uploaded": "Uploaded",
+    "view": "View",
+    "submit": "Send for review",
+    "submitted": "Sent for review",
+    "needAll": "Add both sides of your ID and pin your location to send.",
+    "approvedTitle": "Your business is verified",
+    "approvedBody": "You now carry the Styra verified mark, and payouts are open.",
+    "rejectedTitle": "Verification needs another look",
+    "banner": "Verify your business to go live and receive payouts.",
+    "bannerAction": "Verify now",
+    "badge": "Verified by Styra",
+    "adminTitle": "Verification",
+    "adminLead": "Check the ID matches the owner and the pin matches the address.",
+    "approve": "Approve",
+    "reject": "Send back",
+    "rejectReason": "What should they fix?",
+    "rejectPlaceholder": "The ID photo is blurry. Retake it in good light.",
+    "nothing": "No businesses waiting for verification.",
+    "ownerLabel": "Owner",
+    "docMissing": "Not provided",
+    "savePin": "Save location",
+    "idSection": "Identity documents",
+    "pdf": "PDF document"
   }
 }

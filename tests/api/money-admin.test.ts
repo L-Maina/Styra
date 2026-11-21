@@ -43,6 +43,8 @@ describe.skipIf(!reachable)('earnings, payouts, refunds and disputes (real Postg
     service = (await call(r.proServices.POST, { token: t.owner, body: { name: 'Skin fade', category: 'BARBER', durationMin: 30, priceMinor: 150000 } })).data.service;
     await call(r.proAvailability.POST, { method: 'PUT', token: t.owner, body: { rules: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, start: '06:00', end: '22:00' })) } });
     await call(r.approve.POST, { token: t.admin, body: {}, params: { id: biz.id } });
+    // Payouts need a verified business (tests/api/verification.test.ts covers the journey).
+    await db.sql`update styra.businesses set verification_status = 'VERIFIED', verified_at = now() where id = ${biz.id}`;
   }, 30_000);
   afterAll(async () => {
     setSystemTime();

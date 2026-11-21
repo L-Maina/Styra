@@ -32,7 +32,7 @@ export async function createBusiness(db: Db, user: SessionUser, input: z.infer<t
 export async function getOwnBusiness(db: Db, user: SessionUser) {
   const own = await ownedBusiness(db, user);
   const [b] = await db.query<Record<string, unknown>>(
-    'select id, slug, name, category, city, address, phone, description, lat, lng, status from styra.businesses where id = $1',
+    'select id, slug, name, category, city, address, phone, description, lat, lng, status, verification_status from styra.businesses where id = $1',
     [own.id],
   );
   return b;

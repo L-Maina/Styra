@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { BadgeCheck } from 'lucide-react';
 import { MarkUpdatesSeen } from '@/components/v2/unread-badge';
 import { redirect } from 'next/navigation';
 import { t } from '@/core/copy';
@@ -81,7 +83,13 @@ export default async function ProHome() {
       <div className="space-y-3">
         <h1 className="font-[family-name:var(--font-syne)] text-[30px] font-bold uppercase leading-none">{String(business.name)}</h1>
       </div>
-      {business.status !== 'ACTIVE' && <p className="rounded-3xl glass glass-bar p-4 text-[17px]">{t('pro.pendingReview')}</p>}
+      {business.verification_status !== 'VERIFIED' && (
+        <Link href="/pro/verification" className="glass glass-bar press flex items-center gap-3 rounded-3xl p-4">
+          <BadgeCheck aria-hidden className="size-6 shrink-0 text-link" />
+          <span className="flex-1 text-[15px] font-semibold">{business.verification_status === 'SUBMITTED' ? t('verify.submittedBody') : t('verify.banner')}</span>
+          {business.verification_status !== 'SUBMITTED' && <span className="rounded-full bg-primary px-3 py-1.5 text-[13px] font-semibold text-primary-foreground">{t('verify.bannerAction')}</span>}
+        </Link>
+      )}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {tiles.map((tile) => (
           <li key={tile.label} className="glass glass-bar rounded-3xl p-4">

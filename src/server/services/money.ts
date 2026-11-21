@@ -48,6 +48,9 @@ export async function earnings(db: Db, user: SessionUser) {
 
 export async function requestPayout(db: Db, user: SessionUser, input: { amountMinor: number; method: 'MPESA' | 'BANK'; destination: string }, key: string | null, now: Date) {
   const biz = await ownedBusiness(db, user);
+  // Money only leaves Styra for a verified business (a real, identified owner).
+  const [v] = await db.query<{ verification_status: string }>('select verification_status from styra.businesses where id = $1', [biz.id]);
+  if (v?.verification_status !== 'VERIFIED') throw new AppError('VERIFICATION_REQUIRED', 'verify the business before requesting a payout', 403);
   const destination = maskDestination(input.method, input.destination);
   const p = await createEngine(db).requestPayout(
     { businessId: biz.id, amountMinor: BigInt(input.amountMinor), method: input.method, destination, idempotencyKey: `payout:${biz.id}:${key ?? crypto.randomUUID()}` },

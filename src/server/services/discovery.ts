@@ -16,7 +16,7 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
     end`;
   const rows = await db.query<Record<string, unknown>>(
     `select * from (
-       select b.id, b.slug, b.name, b.category, b.city, b.address, b.rating_avg, b.rating_count, b.created_at, b.lat, b.lng,
+       select b.id, b.slug, b.name, b.category, b.city, b.address, b.rating_avg, b.rating_count, b.created_at, b.verification_status, b.lat, b.lng,
               (select min(s.price_minor) from styra.services s where s.business_id = b.id and s.active) as from_price,
               (select p.url from styra.business_photos p where p.business_id = b.id and p.kind = 'COVER') as cover_url,
               (select p.url from styra.business_photos p where p.business_id = b.id and p.kind = 'LOGO') as logo_url,
@@ -41,6 +41,7 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
     city: r.city == null ? null : String(r.city),
     address: r.address == null ? null : String(r.address),
     rating: rating(r as never),
+    verified: r.verification_status === 'VERIFIED',
     fromPriceMinor: r.from_price == null ? null : n(r.from_price),
     location: r.lat == null || r.lng == null ? null : { lat: n(r.lat), lng: n(r.lng) },
     coverUrl: r.cover_url == null ? null : String(r.cover_url),
@@ -52,7 +53,7 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
 
 export async function getBusinessPage(db: Db, slug: string) {
   const [b] = await db.query<Record<string, unknown>>(
-    `select id, slug, name, category, city, address, phone, description, timezone, lat, lng, rating_avg, rating_count, created_at
+    `select id, slug, name, category, city, address, phone, description, timezone, lat, lng, rating_avg, rating_count, created_at, verification_status
        from styra.businesses where slug = $1 and status = 'ACTIVE'`,
     [slug],
   );
@@ -90,6 +91,7 @@ export async function getBusinessPage(db: Db, slug: string) {
     timeZone: String(b.timezone),
     location: b.lat == null ? null : { lat: n(b.lat), lng: n(b.lng) },
     rating: rating(b as never),
+    verified: b.verification_status === 'VERIFIED',
     services: services.map((s) => ({
       id: String(s.id),
       name: String(s.name),

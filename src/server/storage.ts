@@ -45,3 +45,42 @@ export async function removePhoto(path: string): Promise<void> {
   }
   await unlink(join(devDir(), path)).catch(() => {});
 }
+
+// ---------------------------------------------------------------- private documents (verification)
+const PRIVATE_BUCKET = 'business-documents';
+const privateDir = () => process.env.STYRA_DEV_PRIVATE_DIR ?? join(process.cwd(), '.dev-private');
+
+/** Real document types only: images (sniffed) or a PDF. */
+export function sniffDocument(bytes: Uint8Array): { ext: string; type: string } | null {
+  const img = sniffImage(bytes);
+  if (img) return img;
+  if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) return { ext: 'pdf', type: 'application/pdf' };
+  return null;
+}
+
+/** Stores a private document. Never public: read it back with readPrivate behind an access check. */
+export async function putPrivate(path: string, bytes: Uint8Array, type: string): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    const { error } = await sb.storage.from(PRIVATE_BUCKET).upload(path, bytes, { contentType: type, upsert: true });
+    if (error) throw new AppError('STORAGE_FAILED', `upload failed: ${error.message}`, 502);
+    return;
+  }
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV) throw new AppError('STORAGE_UNAVAILABLE', 'document storage is not set up', 503);
+  const file = join(privateDir(), path);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, bytes);
+}
+
+export async function readPrivate(path: string): Promise<Uint8Array> {
+  const sb = supabase();
+  if (sb) {
+    const { data, error } = await sb.storage.from(PRIVATE_BUCKET).download(path);
+    if (error || !data) throw new AppError('NOT_FOUND', 'document not found', 404);
+    return new Uint8Array(await data.arrayBuffer());
+  }
+  const { readFile } = await import('node:fs/promises');
+  return new Uint8Array(await readFile(join(privateDir(), path)).catch(() => {
+    throw new AppError('NOT_FOUND', 'document not found', 404);
+  }));
+}
