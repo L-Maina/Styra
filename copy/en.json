@@ -24,7 +24,8 @@
     "team": "Team",
     "reviews": "Reviews",
     "hours": "Hours",
-    "more": "More"
+    "more": "More",
+    "businessProfile": "Profile"
   },
   "actions": {
     "browse": "Browse businesses",
@@ -271,7 +272,24 @@
     "terms": "I agree to the Styra terms and privacy policy",
     "welcomeIn": "You're in. Welcome back, {name}.",
     "welcomeNew": "Welcome to Styra, {name}.",
-    "or": "or"
+    "or": "or",
+    "forgot": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotLead": "Enter the email you sign in with. If it has an account, we'll send a link to choose a new password.",
+    "sendLink": "Send reset link",
+    "sentTitle": "Check your email",
+    "sentBody": "If {email} has a Styra account, a reset link is on its way. It works for 30 minutes.",
+    "backToSignIn": "Back to sign in",
+    "resetTitle": "Choose a new password",
+    "resetLead": "After this, you're signed out on every device.",
+    "resetButton": "Save new password",
+    "resetDone": "Password changed",
+    "resetDoneBody": "Sign in with your new password.",
+    "expiredTitle": "This link has expired",
+    "expiredBody": "Reset links work for 30 minutes. Ask for a new one.",
+    "invalidTitle": "This link doesn't work any more",
+    "invalidBody": "It may have been used already. Ask for a new one.",
+    "newLink": "Get a new link"
   },
   "pro": {
     "setupTitle": "List your business",
@@ -360,7 +378,25 @@
     "reviewsCount": "{count, plural, one {# review} other {# reviews}}",
     "daysWeek": "{count, plural, one {Works # day a week} other {Works # days a week}}",
     "noHoursYet": "No hours set yet",
-    "people": "People"
+    "people": "People",
+    "profileTitle": "Business profile",
+    "profileLead": "What customers see on your page. Keep it accurate; changes show straight away.",
+    "phone": "Business phone",
+    "detailsSaved": "Profile saved",
+    "viewPage": "View your page",
+    "namePlaceholder": "Kinyozi Pro",
+    "addressPlaceholder": "Woodvale Grove, Westlands",
+    "descriptionPlaceholder": "What you do best, in a sentence or two.",
+    "edit": "Edit",
+    "pause": "Pause",
+    "resume": "Offer again",
+    "paused": "Paused · not bookable",
+    "servicePaused": "Paused. Customers can't book it.",
+    "serviceResumed": "Back on your menu",
+    "serviceRemoved": "Removed",
+    "serviceKeptPaused": "It has bookings, so it's paused instead of removed",
+    "serviceSaved": "Service saved",
+    "cancel": "Cancel"
   },
   "admin": {
     "title": "Admin",

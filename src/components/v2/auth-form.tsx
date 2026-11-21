@@ -124,7 +124,12 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
                   <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t('auth.phonePlaceholder')} className="field font-normal tabular-nums" aria-invalid={Boolean(fields.phone) || undefined} />
                 </label>
               )}
-              {mode === 'signin' && <Checkbox name="remember" defaultChecked label={t('auth.remember')} />}
+              {mode === 'signin' && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Checkbox name="remember" defaultChecked label={t('auth.remember')} />
+                  <Link href="/forgot" className="text-[15px] font-semibold text-link underline-offset-4 hover:underline">{t('auth.forgot')}</Link>
+                </div>
+              )}
               <FeedbackButton type="submit" state={state} className="min-h-14 w-full rounded-2xl text-[17px]">
                 {mode === 'signin' ? t('actions.signIn') : t('actions.createAccount')}
               </FeedbackButton>

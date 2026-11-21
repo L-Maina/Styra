@@ -18,6 +18,7 @@ import {
   Scissors,
   Settings,
   Star,
+  Store,
   UserRound,
   Users,
   Wallet,
@@ -64,6 +65,7 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
         { href: '/pro/photos', label: t('nav.photos'), icon: Images },
         { href: '/pro/reviews', label: t('nav.reviews'), icon: Star },
         { href: '/pro/earnings', label: t('nav.earnings'), icon: Wallet },
+        { href: '/pro/profile', label: t('nav.businessProfile'), icon: Store },
         { href: '/pro/verification', label: t('verify.title'), icon: BadgeCheck },
       ],
       // Phones and tablets: four sections in the bar, the rest in More.
@@ -74,6 +76,7 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
         { href: '/pro/photos', label: t('nav.photos'), icon: Images },
         { href: '/pro/reviews', label: t('nav.reviews'), icon: Star },
         { href: '/pro/earnings', label: t('nav.earnings'), icon: Wallet },
+        { href: '/pro/profile', label: t('pro.profileTitle'), icon: Store },
         { href: '/pro/verification', label: t('verify.title'), icon: BadgeCheck },
         { href: '/profile', label: t('nav.profile'), icon: UserRound },
       ],
