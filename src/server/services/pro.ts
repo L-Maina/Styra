@@ -155,8 +155,21 @@ export async function listStaff(db: Db, user: SessionUser) {
 
 export async function addStaff(db: Db, user: SessionUser, name: string) {
   const biz = await ownedBusiness(db, user);
-  const [s] = await db.query<{ id: string; name: string; active: boolean }>('insert into styra.staff (business_id, name) values ($1, $2) returning id, name, active', [biz.id, name]);
-  return { ...s, rules: [] };
+  return db.transaction(async (tx) => {
+    const [s] = await tx.query<{ id: string; name: string; active: boolean }>('insert into styra.staff (business_id, name) values ($1, $2) returning id, name, active', [biz.id, name]);
+    // Smart default: the new person starts with the first team member's week; edit it on Hours.
+    await tx.query(
+      `insert into styra.availability_rules (staff_id, weekday, start_time, end_time)
+       select $1, r.weekday, r.start_time, r.end_time from styra.availability_rules r
+        where r.staff_id = (select id from styra.staff where business_id = $2 and id <> $1 order by created_at limit 1)`,
+      [s.id, biz.id],
+    );
+    const rules = await tx.query<{ weekday: number; start: string; end: string }>(
+      `select weekday, to_char(start_time, 'HH24:MI') as start, to_char(end_time, 'HH24:MI') as end from styra.availability_rules where staff_id = $1 order by weekday`,
+      [s.id],
+    );
+    return { ...s, rules: rules.map((r) => ({ weekday: n(r.weekday), start: r.start, end: r.end })) };
+  });
 }
 
 export async function updateStaff(db: Db, user: SessionUser, id: string, input: { name?: string; active?: boolean }) {

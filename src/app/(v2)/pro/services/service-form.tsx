@@ -9,7 +9,8 @@ import { api, ApiFailure } from '@/lib/v2/api';
 
 const field = 'mt-1 block h-12 w-full rounded-2xl border border-input bg-[var(--surface-1)] px-4 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-export function ServiceForm() {
+/** New services take the business's own category by default. */
+export function ServiceForm({ category = 'OTHER' }: { category?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export function ServiceForm() {
         setBusy(true);
         setError(null);
         try {
-          await api('/pro/services', { body: { name: f.name, category: 'OTHER', durationMin: Number(f.duration), priceMinor: Number(parseMoney(f.price)) } });
+          await api('/pro/services', { body: { name: f.name, category, durationMin: Number(f.duration), priceMinor: Number(parseMoney(f.price)) } });
           formEl.reset();
           toast(t('toast.saved'));
           router.refresh();

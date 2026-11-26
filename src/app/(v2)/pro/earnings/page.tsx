@@ -4,6 +4,7 @@ import { t } from '@/core/copy';
 import { formatDate } from '@/core/format';
 import { Money, Section, StatusPill } from '@/components/v2/ui';
 import { currentUser } from '@/lib/v2/session';
+import { getOwnBusiness } from '@/server/services/pro';
 import { getDb } from '@/server/db-pool';
 import { earnings } from '@/server/services/money';
 import { PayoutForm } from './payout-form';
@@ -14,7 +15,7 @@ export default async function ProEarnings() {
   const user = await currentUser();
   if (!user) redirect('/signin?next=/pro/earnings');
   if (user.role !== 'PROVIDER') redirect('/pro');
-  const e = await earnings(getDb(), user);
+  const [e, biz] = await Promise.all([earnings(getDb(), user), getOwnBusiness(getDb(), user)]);
   return (
     <div className="space-y-8">
       <BackLink fallback="/pro" />
@@ -33,7 +34,7 @@ export default async function ProEarnings() {
         </div>
       </dl>
       <Section title={t('actions.requestPayout')}>
-        <PayoutForm availableMinor={e.availableMinor} />
+        <PayoutForm availableMinor={e.availableMinor} phone={biz.phone == null ? user.phone : String(biz.phone)} />
       </Section>
       <Section title={t('pro.payoutHistory')}>
         {e.payouts.length ? (

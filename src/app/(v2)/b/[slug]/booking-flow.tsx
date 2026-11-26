@@ -82,12 +82,15 @@ export function BookingFlow({
   signedIn,
   methods,
   readOnly = false,
+  staff = [],
 }: {
   business: { slug: string; name: string; category: string };
   services: Service[];
   signedIn: boolean;
   /** Business and admin accounts see the menu but can't book (roles are kept apart). */
   readOnly?: boolean;
+  /** Team members customers can choose from (more than one shows the "With" picker). */
+  staff?: { id: string; name: string }[];
   methods: ('MPESA' | 'PAYSTACK' | 'FAKE')[];
 }) {
   // Nothing is preselected: the "Choose a time" bar appears once a service is picked.
@@ -96,8 +99,11 @@ export function BookingFlow({
   const [step, setStep] = useState<Step>('time');
   const days = useMemo(() => nextDays(14), []);
   const [date, setDate] = useState(days[0].key);
+  // Smart default: until the customer picks a day, skip ahead to the first day that has free times.
+  const autoDay = useRef(true);
   const [slots, setSlots] = useState<{ startAt: string; staffId: string; taken?: boolean }[] | null>(null);
   const [slot, setSlot] = useState<{ startAt: string; staffId: string } | null>(null);
+  const [staffChoice, setStaffChoice] = useState<string | null>(null);
   const [booking, setBooking] = useState<BookingDto | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,15 +118,20 @@ export function BookingFlow({
     setSlots(null);
     setSlot(null);
     try {
-      const data = await api<{ slots: { startAt: string; staffId: string }[]; taken?: string[] }>(`/businesses/${business.slug}/slots?serviceId=${serviceId}&date=${date}`);
+      const data = await api<{ slots: { startAt: string; staffId: string }[]; taken?: string[] }>(`/businesses/${business.slug}/slots?serviceId=${serviceId}&date=${date}${staffChoice ? `&staffId=${staffChoice}` : ''}`);
       // Free and taken times together, in order; taken ones are shown but can't be picked.
       const all = [...data.slots, ...(data.taken ?? []).map((startAt) => ({ startAt, staffId: '', taken: true }))].sort((a, b) => a.startAt.localeCompare(b.startAt));
+      if (autoDay.current && data.slots.length === 0) {
+        const i = days.findIndex((d) => d.key === date);
+        if (i >= 0 && i < Math.min(days.length - 1, 6)) return setDate(days[i + 1].key);
+      }
+      autoDay.current = false;
       setSlots(all);
     } catch (e) {
       setError(e instanceof ApiFailure ? e.message : t('errors.SERVER_ERROR', { ref: '—' }));
       setSlots([]);
     }
-  }, [business.slug, serviceId, date]);
+  }, [business.slug, serviceId, date, staffChoice, days]);
 
   useEffect(() => {
     if (open && step === 'time') void loadSlots();
@@ -277,7 +288,7 @@ export function BookingFlow({
                   <button
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => !readOnly && setServiceId(s.id)}
+                    onClick={() => !readOnly && ((autoDay.current = true), setServiceId(s.id))}
                     aria-disabled={readOnly || undefined}
                     className={cn('flex min-h-16 w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors', selected ? 'bg-primary/10' : 'hover:bg-foreground/[0.04]')}
                   >
@@ -383,6 +394,24 @@ export function BookingFlow({
 
                   {step === 'time' && (
                     <div className="mt-5 space-y-5">
+                      {staff.length > 1 && (
+                        <fieldset>
+                          <legend className="mb-2 text-[15px] font-semibold">{t('booking.sheet.withWho')}</legend>
+                          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+                            {[{ id: null as string | null, name: t('booking.sheet.anyone') }, ...staff].map((m) => (
+                              <button
+                                key={m.id ?? 'any'}
+                                type="button"
+                                aria-pressed={staffChoice === m.id}
+                                onClick={() => (setStaffChoice(m.id), haptic(5))}
+                                className={cn('press min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors', staffChoice === m.id ? 'bg-primary text-primary-foreground' : 'bg-[var(--surface-1)] hover:bg-foreground/[0.08]')}
+                              >
+                                {m.name}
+                              </button>
+                            ))}
+                          </div>
+                        </fieldset>
+                      )}
                       <fieldset>
                         <legend className="mb-2 text-[15px] font-semibold">{t('booking.sheet.pickDay')}</legend>
                         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
@@ -391,7 +420,7 @@ export function BookingFlow({
                               key={d.key}
                               type="button"
                               aria-pressed={date === d.key}
-                              onClick={() => (setDate(d.key), haptic(5))}
+                              onClick={() => ((autoDay.current = false), setDate(d.key), haptic(5))}
                               className={cn(
                                 'flex min-h-[60px] min-w-[56px] flex-col items-center justify-center rounded-2xl text-[13px] font-semibold',
                                 date === d.key ? 'bg-foreground text-background' : 'bg-[var(--surface-1)]',

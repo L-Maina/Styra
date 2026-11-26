@@ -87,6 +87,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             services={b.services}
             signedIn={Boolean(user)}
             readOnly={Boolean(user && user.role !== 'CUSTOMER')}
+            staff={b.staff}
             methods={availableMethods()}
           />
           <Section title={t('business.gallery')}>

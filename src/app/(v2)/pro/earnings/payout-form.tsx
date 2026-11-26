@@ -9,7 +9,8 @@ import { api, ApiFailure } from '@/lib/v2/api';
 
 const field = 'mt-1 block h-12 w-full rounded-2xl border border-input bg-[var(--surface-1)] px-4 text-[17px] outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-export function PayoutForm({ availableMinor }: { availableMinor: number }) {
+/** Smart defaults: the whole available balance, to the business phone. Both can be changed. */
+export function PayoutForm({ availableMinor, phone }: { availableMinor: number; phone?: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,11 +38,11 @@ export function PayoutForm({ availableMinor }: { availableMinor: number }) {
       {error && <p role="alert" className="sm:col-span-3 rounded-2xl glass glass-bar px-4 py-3 text-[15px] font-semibold">{error}</p>}
       <label className="block text-[15px] font-semibold">
         {t('pro.payoutAmount')}
-        <input name="amount" inputMode="decimal" required pattern="[0-9,]+(\.[0-9]{1,2})?" className={field} />
+        <input name="amount" inputMode="decimal" required pattern="[0-9,]+(\.[0-9]{1,2})?" defaultValue={availableMinor > 0 ? String(availableMinor / 100) : ''} className={`${field} tabular-nums`} />
       </label>
       <label className="block text-[15px] font-semibold">
         {t('pro.payoutNumber')}
-        <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={field} />
+        <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required defaultValue={phone ?? ''} placeholder={t('auth.phonePlaceholder')} className={`${field} tabular-nums`} />
       </label>
       <FeedbackButton type="submit" state={busy ? 'busy' : 'idle'} disabled={availableMinor <= 0}>{t('actions.requestPayout')}</FeedbackButton>
     </form>

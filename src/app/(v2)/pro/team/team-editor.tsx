@@ -16,6 +16,8 @@ interface Member { id: string; name: string; active: boolean; rules: { weekday: 
 interface Off { id: string; staffId: string; staffName: string; startAt: string; endAt: string; reason: string | null }
 
 const field = 'field font-normal';
+// Smart default for time off: tomorrow, the whole day (Nairobi wall time, as datetime-local wants it).
+const tomorrow = () => new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' });
 
 export function TeamEditor({ staff, timeOff }: { staff: Member[]; timeOff: Off[] }) {
   const router = useRouter();
@@ -149,11 +151,11 @@ export function TeamEditor({ staff, timeOff }: { staff: Member[]; timeOff: Off[]
           </label>
           <label className="block text-[15px] font-semibold">
             {t('pro.from')}
-            <input name="from" type="datetime-local" required className={field} />
+            <input name="from" type="datetime-local" required defaultValue={`${tomorrow()}T00:00`} className={field} />
           </label>
           <label className="block text-[15px] font-semibold">
             {t('pro.to')}
-            <input name="to" type="datetime-local" required className={field} />
+            <input name="to" type="datetime-local" required defaultValue={`${tomorrow()}T23:59`} className={field} />
           </label>
           <label className="block text-[15px] font-semibold sm:col-span-2">
             {t('pro.reason')}

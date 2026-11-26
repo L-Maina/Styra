@@ -72,6 +72,13 @@ describe.skipIf(!reachable)('provider management (real Postgres)', () => {
     expect(page.staff.map((s: any) => s.name)).toEqual(['Main chair', 'Mwangi']);
   });
 
+  test("a new team member starts with the first team member's hours", async () => {
+    await call(r.availability.PUT, { method: 'PUT', token: tk.owner, body: { rules: [1, 2, 3].map((weekday) => ({ weekday, start: '09:00', end: '17:00' })) } });
+    const res = await call(r.staff.POST, { token: tk.owner, body: { name: 'Achieng' } });
+    expect(res.data.staff.rules).toEqual([1, 2, 3].map((weekday) => ({ weekday, start: '09:00', end: '17:00' })));
+    await call(r.staffOne.PATCH, { method: 'PATCH', token: tk.owner, body: { active: false }, params: { id: res.data.staff.id } });
+  });
+
   test('rename and deactivate a team member', async () => {
     await call(r.staffOne.PATCH, { method: 'PATCH', token: tk.owner, body: { name: 'Mwangi K.' }, params: { id: staff.id } });
     await call(r.staffOne.PATCH, { method: 'PATCH', token: tk.owner, body: { active: false }, params: { id: staff.id } });

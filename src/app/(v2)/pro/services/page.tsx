@@ -4,7 +4,7 @@ import { t } from '@/core/copy';
 import { Section } from '@/components/v2/ui';
 import { currentUser } from '@/lib/v2/session';
 import { getDb } from '@/server/db-pool';
-import { listOwnServices } from '@/server/services/pro';
+import { getOwnBusiness, listOwnServices } from '@/server/services/pro';
 import { ServiceForm } from './service-form';
 import { ServiceList } from './service-list';
 
@@ -14,7 +14,7 @@ export default async function ProServices() {
   const user = await currentUser();
   if (!user) redirect('/signin?next=/pro/services');
   if (user.role !== 'PROVIDER') redirect('/pro');
-  const services = await listOwnServices(getDb(), user);
+  const [services, biz] = await Promise.all([listOwnServices(getDb(), user), getOwnBusiness(getDb(), user)]);
   return (
     <div className="space-y-8">
       <BackLink fallback="/pro" />
@@ -23,7 +23,7 @@ export default async function ProServices() {
       </div>
       {services.length > 0 && <ServiceList services={services} />}
       <Section title={t('actions.addService')}>
-        <ServiceForm />
+        <ServiceForm category={String(biz.category)} />
       </Section>
     </div>
   );

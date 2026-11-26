@@ -137,7 +137,9 @@
       "heldLine": "Your payment is held until the job is done.",
       "with": "With {staff}",
       "summary": "{service} · {duration}",
-      "taken": "already booked"
+      "taken": "already booked",
+      "withWho": "With",
+      "anyone": "Anyone"
     },
     "slotTaken": "That time was just booked. Pick another time.",
     "holdTimer": "Your slot is held for {time}.",
@@ -396,7 +398,8 @@
     "serviceRemoved": "Removed",
     "serviceKeptPaused": "It has bookings, so it's paused instead of removed",
     "serviceSaved": "Service saved",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "whoseHours": "Whose hours"
   },
   "admin": {
     "title": "Admin",

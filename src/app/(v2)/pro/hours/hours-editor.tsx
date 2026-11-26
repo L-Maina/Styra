@@ -17,7 +17,7 @@ const label = (hhmm: string) => {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
 };
 
-export function HoursEditor({ initial }: { initial: { weekday: number; start: string; end: string }[] }) {
+export function HoursEditor({ initial, staffId }: { initial: { weekday: number; start: string; end: string }[]; staffId?: string }) {
   const router = useRouter();
   const [days, setDays] = useState<Record<number, Day>>(() =>
     Object.fromEntries(DAYS.map((d) => {
@@ -60,7 +60,7 @@ export function HoursEditor({ initial }: { initial: { weekday: number; start: st
       <FeedbackButton
         onAction={async () => {
           try {
-            await api('/pro/availability', { method: 'PUT', body: { rules: DAYS.filter((d) => days[d].open).map((d) => ({ weekday: d, start: days[d].start, end: days[d].end })) } });
+            await api('/pro/availability', { method: 'PUT', body: { staffId, rules: DAYS.filter((d) => days[d].open).map((d) => ({ weekday: d, start: days[d].start, end: days[d].end })) } });
             toast(t('toast.saved'));
             setTimeout(() => router.refresh(), 700);
             return true;
