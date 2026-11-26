@@ -106,7 +106,11 @@
       "rating": "Top rated",
       "price": "Lowest price",
       "new": "Newest"
-    }
+    },
+    "when": "When",
+    "price": "Price",
+    "sortBy": "Sort by",
+    "done": "Done"
   },
   "business": {
     "services": "Services",

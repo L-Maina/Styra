@@ -1,7 +1,7 @@
+import { Suspense } from 'react';
 import { keepCustomerSide } from '@/lib/v2/session';
 import { t } from '@/core/copy';
 import { BusinessCard } from '@/components/v2/business-card';
-import { CategoryRail } from '@/components/v2/category-rail';
 import { SearchCapsule } from '@/components/v2/search-capsule';
 import { FadeUp, Reveal, RisingWords } from '@/components/v2/motion';
 import { ButtonLink, EmptyState, Section } from '@/components/v2/ui';
@@ -24,12 +24,11 @@ export default async function Home() {
           <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-foreground/85 md:text-[20px]">{t('welcome.lead')}</p>
         </FadeUp>
         <FadeUp delay={0.7} className="mt-8 max-w-xl">
-          <SearchCapsule />
+          <Suspense fallback={<div className="h-14" />}>
+            <SearchCapsule />
+          </Suspense>
         </FadeUp>
       </section>
-      <FadeUp delay={0.85}>
-        <CategoryRail />
-      </FadeUp>
       <Section title={t('browse.title')}>
         {items.length ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

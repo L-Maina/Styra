@@ -1,10 +1,8 @@
 import { Suspense } from 'react';
-import { FilterBar } from '@/components/v2/filter-bar';
 import { keepCustomerSide } from '@/lib/v2/session';
 import { t } from '@/core/copy';
 import { businessListQuery } from '@/contracts/booking';
 import { BusinessCard } from '@/components/v2/business-card';
-import { CategoryRail } from '@/components/v2/category-rail';
 import { SearchCapsule } from '@/components/v2/search-capsule';
 import { Reveal } from '@/components/v2/motion';
 import { ButtonLink, EmptyState } from '@/components/v2/ui';
@@ -23,10 +21,8 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-6">
       <h1 className="sr-only">{t('nav.explore')}</h1>
-      <SearchCapsule defaultValue={q.q} />
-      <CategoryRail active={q.category} />
-      <Suspense fallback={null}>
-        <FilterBar />
+      <Suspense fallback={<div className="h-14" />}>
+        <SearchCapsule defaultValue={q.q} />
       </Suspense>
       <p className="text-[15px] text-muted-foreground" aria-live="polite">
         {t('browse.resultsCount', { count: items.length })}
