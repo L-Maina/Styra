@@ -722,5 +722,70 @@
     "remove": "Remove from saved",
     "emptyTitle": "Nothing saved yet",
     "emptyBody": "Tap the heart on a business to keep it here."
+  },
+  "help": {
+    "title": "Help",
+    "lead": "Answers to the questions people ask most.",
+    "nav": "Help",
+    "customers": "Booking and paying",
+    "business": "For businesses",
+    "safety": "Staying safe",
+    "q": [
+      {
+        "q": "How does paying work?",
+        "a": "You pay when you book. Styra holds the payment and only passes it to the business after you confirm the service, or 24 hours after they mark it done if you don't respond."
+      },
+      {
+        "q": "Can I cancel?",
+        "a": "Yes. Cancelling up to 24 hours before your appointment is free. Inside 24 hours, a cancellation fee of half the price applies and you get the other half back."
+      },
+      {
+        "q": "Something went wrong with my appointment. What do I do?",
+        "a": "Open the booking and choose Report a problem before you confirm. The payment stays held while Styra support looks at it."
+      },
+      {
+        "q": "Can I choose who serves me?",
+        "a": "When a business has more than one person taking bookings, pick a name under With when you choose a time, or leave it on Anyone."
+      },
+      {
+        "q": "How do I change or reset my password?",
+        "a": "Signed in: Profile, then Settings, then Sign-in and security. Signed out: choose Forgot password? on the sign-in screen and we'll email you a link."
+      }
+    ],
+    "b": [
+      {
+        "q": "How do I get verified?",
+        "a": "Open Verification from your dashboard. Upload both sides of your ID, add a business permit if you have one, and pin your location. Styra checks them before you go live."
+      },
+      {
+        "q": "When do I get paid?",
+        "a": "Once a customer confirms the service, or 24 hours after you mark it done, the money moves to your available balance. Request a payout to M-Pesa from Earnings. Payouts need a verified business."
+      },
+      {
+        "q": "How do I stop double bookings?",
+        "a": "Styra never lets two bookings overlap for the same team member. Block holidays and time off on the Team page, and those times disappear from booking."
+      },
+      {
+        "q": "Where do I mark an appointment done?",
+        "a": "On your dashboard, once the appointment has started it shows under Ready to mark as done. Tap Mark as done when you finish."
+      }
+    ],
+    "s": [
+      {
+        "q": "Look for the verified mark",
+        "a": "Businesses with the Styra verified mark have had their owner's ID and location checked."
+      },
+      {
+        "q": "Keep payments on Styra",
+        "a": "Paying through Styra is what keeps your money held until you confirm. Don't pay a business outside the app."
+      },
+      {
+        "q": "Report anything that feels wrong",
+        "a": "Use Report a problem on the booking, or message the business first if it's something you can sort out together."
+      }
+    ],
+    "legal": "Terms and privacy",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy"
   }
 }

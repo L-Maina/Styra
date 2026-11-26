@@ -2,8 +2,15 @@ import en from '../../copy/en.json';
 import type { BookingStatus } from './statuses';
 
 type Leaves<T, P extends string = ''> = {
-  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
+  // Arrays (lists such as help answers) are read with copyList, not t.
+  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : T[K] extends readonly unknown[] ? never : Leaves<T[K], `${P}${K}.`>;
 }[keyof T & string];
+
+/** A list from the catalogue (for example the help questions), in the current language. */
+export function copyList(key: 'help.q' | 'help.b' | 'help.s'): { q: string; a: string }[] {
+  const [a, b] = key.split('.') as ['help', 'q' | 'b' | 's'];
+  return en[a][b];
+}
 
 /** Every key in copy/en.json, typed, so a typo is a compile error. */
 export type CopyKey = Leaves<typeof en>;
