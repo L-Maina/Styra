@@ -1,4 +1,6 @@
 import { VerifiedMark } from '@/components/v2/verified-mark';
+import { FavouriteButton } from '@/components/v2/favourite-button';
+import { favouriteSlugs } from '@/server/services/favourites';
 import { BackLink } from '@/components/v2/back-link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -56,7 +58,10 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       <FadeUp delay={0.1}>
       <header className="relative space-y-2 pt-6">
         <BusinessAvatar name={b.name} category={b.category} logoUrl={b.logoUrl} className="-mt-16 mb-2 size-20 rounded-3xl shadow-lg ring-4 ring-background" />
-        <h1 className="font-[family-name:var(--font-syne)] text-[34px] font-bold uppercase leading-none tracking-[-0.015em] md:text-[48px]">{b.name}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="font-[family-name:var(--font-syne)] text-[34px] font-bold uppercase leading-none tracking-[-0.015em] md:text-[48px]">{b.name}</h1>
+          {(!user || user.role === 'CUSTOMER') && <FavouriteButton slug={b.slug} initial={user ? (await favouriteSlugs(getDb(), user)).has(b.slug) : false} signedIn={Boolean(user)} className="shrink-0" />}
+        </div>
         {b.verified && <VerifiedMark label className="text-[15px]" />}
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
           <span className="flex items-center gap-1 tabular-nums">

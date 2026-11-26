@@ -1,3 +1,4 @@
+import { FavouriteButton } from './favourite-button';
 import { VerifiedMark } from './verified-mark';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
@@ -20,8 +21,9 @@ export interface BusinessCardData {
 }
 
 /** Content layer: opaque, no glass. The whole card is one link with a clear accessible name. */
-export function BusinessCard({ b }: { b: BusinessCardData }) {
+export function BusinessCard({ b, save }: { b: BusinessCardData; save?: { saved: boolean; signedIn: boolean } }) {
   return (
+    <div className="relative">
     <Link
       href={`/b/${b.slug}`}
       className="lift press group block overflow-hidden rounded-3xl glass glass-bar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -45,5 +47,12 @@ export function BusinessCard({ b }: { b: BusinessCardData }) {
         {b.fromPriceMinor != null && <p className="pt-1 text-[15px] font-semibold tabular-nums">{t('browse.from', { price: formatMoney(BigInt(b.fromPriceMinor)) })}</p>}
       </div>
     </Link>
+    {save && (
+      // The glass style sets position: relative, so the corner placement lives on a wrapper.
+      <div className="absolute right-3 top-3 z-10">
+        <FavouriteButton slug={b.slug} initial={save.saved} signedIn={save.signedIn} />
+      </div>
+    )}
+    </div>
   );
 }

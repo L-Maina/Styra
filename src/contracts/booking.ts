@@ -36,6 +36,10 @@ export const businessListQuery = z.object({
   lat: z.coerce.number().min(-90).max(90).optional(),
   lng: z.coerce.number().min(-180).max(180).optional(),
   radiusKm: z.coerce.number().positive().max(200).optional(),
+  /** Filters: open right now (Nairobi time), cheapest service at most this (minor units), and order. */
+  open: z.enum(['1']).optional(),
+  maxPrice: z.coerce.number().int().min(0).max(100_000_000).optional(),
+  sort: z.enum(['rating', 'price', 'new']).optional(),
 });
 
 export const slotsQuery = z.object({

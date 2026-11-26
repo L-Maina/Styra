@@ -8,6 +8,12 @@ import { iso, n } from './common';
 /** Rating plus when the business joined, so "New" shows only in its first 30 days. */
 const rating = (r: { rating_avg: unknown; rating_count: unknown; created_at?: unknown }) => ({ avg: n(r.rating_avg), count: n(r.rating_count), since: iso(r.created_at) });
 
+const ORDER = {
+  rating: 'x.rating_avg desc, x.rating_count desc, x.name',
+  price: 'x.from_price asc nulls last, x.name',
+  new: 'x.created_at desc',
+} as const;
+
 export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery>) {
   const near = q.lat !== undefined && q.lng !== undefined;
   // Great-circle distance in km (haversine), computed in SQL so sorting and the radius stay in the database.
@@ -20,7 +26,12 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
               (select min(s.price_minor) from styra.services s where s.business_id = b.id and s.active) as from_price,
               (select p.url from styra.business_photos p where p.business_id = b.id and p.kind = 'COVER') as cover_url,
               (select p.url from styra.business_photos p where p.business_id = b.id and p.kind = 'LOGO') as logo_url,
-              ${distance} as distance_km
+              ${distance} as distance_km,
+              exists (select 1 from styra.availability_rules r join styra.staff st on st.id = r.staff_id
+                       where st.business_id = b.id and st.active
+                         and r.weekday = extract(dow from now() at time zone b.timezone)
+                         and (now() at time zone b.timezone)::time >= r.start_time
+                         and (now() at time zone b.timezone)::time < r.end_time) as open_now
          from styra.businesses b
         where b.status = 'ACTIVE'
           and ($1::text is null or b.name ilike '%' || $1 || '%' or b.description ilike '%' || $1 || '%' or b.category ilike $1 || '%' or b.city ilike $1 || '%')
@@ -29,9 +40,11 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
           ${near ? 'and b.lat is not null and b.lng is not null' : ''}
      ) x
      where ($8::float8 is null or x.distance_km <= $8)
-     order by ${near ? 'x.distance_km asc' : 'x.rating_avg desc, x.rating_count desc, x.name'}
+       and ($9::bigint is null or x.from_price <= $9)
+       and (not $10::boolean or x.open_now)
+     order by ${near ? 'x.distance_km asc' : ORDER[q.sort ?? 'rating']}
      limit $4 offset $5`,
-    [q.q || null, q.category || null, q.city || null, q.limit + 1, q.cursor, q.lat ?? null, q.lng ?? null, near ? (q.radiusKm ?? null) : null],
+    [q.q || null, q.category || null, q.city || null, q.limit + 1, q.cursor, q.lat ?? null, q.lng ?? null, near ? (q.radiusKm ?? null) : null, q.maxPrice ?? null, q.open === '1'],
   );
   const items = rows.slice(0, q.limit).map((r) => ({
     id: String(r.id),
@@ -47,6 +60,7 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
     coverUrl: r.cover_url == null ? null : String(r.cover_url),
     logoUrl: r.logo_url == null ? null : String(r.logo_url),
     distanceKm: r.distance_km == null ? null : Math.round(n(r.distance_km) * 10) / 10,
+    openNow: Boolean(r.open_now),
   }));
   return { items, nextCursor: rows.length > q.limit ? q.cursor + q.limit : null };
 }

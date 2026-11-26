@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { CalendarDays, ChevronRight, MessageCircle, Settings, Store } from 'lucide-react';
+import { CalendarDays, ChevronRight, Heart, MessageCircle, Settings, Store } from 'lucide-react';
 import { t } from '@/core/copy';
 import { CoverAvatar } from '@/components/v2/cover';
 import { currentUser } from '@/lib/v2/session';
@@ -8,11 +8,13 @@ import { SignOutButton } from './sign-out';
 
 export const dynamic = 'force-dynamic';
 
-const rows = [
-  { href: '/bookings', icon: CalendarDays, label: () => t('nav.bookings') },
-  { href: '/messages', icon: MessageCircle, label: () => t('nav.messages') },
-  { href: '/settings', icon: Settings, label: () => t('actions.settings') },
-  { href: '/pro', icon: Store, label: () => t('welcome.forBusinesses') },
+type Role = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
+const rows: { href: string; icon: typeof Settings; label: () => string; roles: Role[] }[] = [
+  { href: '/bookings', icon: CalendarDays, label: () => t('nav.bookings'), roles: ['CUSTOMER'] },
+  { href: '/saved', icon: Heart, label: () => t('nav.saved'), roles: ['CUSTOMER'] },
+  { href: '/messages', icon: MessageCircle, label: () => t('nav.messages'), roles: ['CUSTOMER', 'PROVIDER'] },
+  { href: '/settings', icon: Settings, label: () => t('actions.settings'), roles: ['CUSTOMER', 'PROVIDER', 'ADMIN'] },
+  { href: '/pro', icon: Store, label: () => t('welcome.forBusinesses'), roles: ['CUSTOMER'] },
 ];
 
 /** Account hub: who you are, then the places you go most, then sign out. */
@@ -30,7 +32,7 @@ export default async function Profile() {
       </header>
       <nav aria-label={t('settings.profileLink')} className="glass glass-bar overflow-hidden rounded-[28px]">
         <ul className="divide-y divide-[var(--hairline)]">
-          {rows.map((r) => (
+          {rows.filter((r) => r.roles.includes(user.role)).map((r) => (
             <li key={r.href}>
               <Link href={r.href} className="press flex min-h-14 items-center gap-3 px-5 text-[17px] font-semibold hover:bg-foreground/[0.04]">
                 <r.icon aria-hidden className="size-5 text-link" />

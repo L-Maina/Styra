@@ -918,9 +918,12 @@ html[data-launched] .launch-splash {
    Only the functional layer is glass (bars, sheets, menus, toasts). The blur lives on a ::before
    layer so a glass element never becomes the containing block of its fixed children.
    Never animate the blur; animate opacity and transform. */
-.glass {
-  position: relative;
-  z-index: 0;
+/* In the components layer so utilities like `absolute` or `fixed` on a glass element win. */
+@layer components {
+  .glass {
+    position: relative;
+    z-index: 0;
+  }
 }
 .glass::before {
   content: '';

@@ -25,7 +25,8 @@
     "reviews": "Reviews",
     "hours": "Hours",
     "more": "More",
-    "businessProfile": "Profile"
+    "businessProfile": "Profile",
+    "saved": "Saved"
   },
   "actions": {
     "browse": "Browse businesses",
@@ -97,7 +98,15 @@
     "emptyTitle": "Nothing matches.",
     "emptyBody": "Try fewer filters or a wider area.",
     "new": "New",
-    "noRatings": "No reviews yet"
+    "noRatings": "No reviews yet",
+    "filters": "Filters",
+    "openNow": "Open now",
+    "under": "Under {price}",
+    "sort": {
+      "rating": "Top rated",
+      "price": "Lowest price",
+      "new": "Newest"
+    }
   },
   "business": {
     "services": "Services",
@@ -701,5 +710,13 @@
     "savePin": "Save location",
     "idSection": "Identity documents",
     "pdf": "PDF document"
+  },
+  "saved": {
+    "title": "Saved",
+    "lead": "Businesses you've saved, ready to book again.",
+    "add": "Save this business",
+    "remove": "Remove from saved",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Tap the heart on a business to keep it here."
   }
 }
