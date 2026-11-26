@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Clock, Search, SlidersHorizontal, X } from 'lucide-react';
@@ -14,8 +15,9 @@ const SORTS = ['rating', 'price', 'new'] as const;
 
 /**
  * Search with its filters folded into it. The capsule holds the query and a filter button; the button
- * opens a glass panel (growing from the button) with category, open now, price and sort. Every choice
- * lives in the URL of /explore, so results are shareable. A count on the button shows what's on.
+ * opens a glass pop-up (growing from the button, above the page, so nothing jumps) with category, open
+ * now, price and sort. Every choice lives in the URL of /explore, so results are shareable. A clear-glass
+ * count on the button shows what's on.
  */
 export function SearchCapsule({ defaultValue }: { defaultValue?: string }) {
   const router = useRouter();
@@ -24,6 +26,8 @@ export function SearchCapsule({ defaultValue }: { defaultValue?: string }) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
 
   const category = sp.get('category');
   const openNow = sp.get('open') === '1';
@@ -34,17 +38,40 @@ export function SearchCapsule({ defaultValue }: { defaultValue?: string }) {
   // Apply a change: on Explore, replace in place; elsewhere, go to Explore with it.
   function apply(patch: Record<string, string | null>) {
     const next = new URLSearchParams(path === '/explore' ? sp.toString() : '');
-    for (const [k, v] of Object.entries(patch)) (v === null ? next.delete(k) : next.set(k, v));
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === null) next.delete(k);
+      else next.set(k, v);
+    }
     const url = `/explore${next.size ? `?${next}` : ''}`;
     if (path === '/explore') router.replace(url, { scroll: false });
     else router.push(url);
   }
 
+  // The pop-up is portalled to <body> (so no parent clips it) and follows the capsule as the page moves.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = wrap.current?.getBoundingClientRect();
+      if (r) setAnchor({ top: r.bottom + 8, left: r.left, width: r.width });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, { passive: true });
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place);
+    };
+  }, [open]);
+
   // Close on Escape and on a tap outside.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    const onDown = (e: PointerEvent) => wrap.current && !wrap.current.contains(e.target as Node) && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (wrap.current?.contains(target) || panel.current?.contains(target)) return;
+      setOpen(false);
+    };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
     return () => {
@@ -57,7 +84,7 @@ export function SearchCapsule({ defaultValue }: { defaultValue?: string }) {
     cn('press inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors', on ? 'bg-primary text-primary-foreground' : 'bg-foreground/[0.07] hover:bg-foreground/[0.12]');
 
   return (
-    <div ref={wrap}>
+    <div ref={wrap} className="relative">
       <form
         action="/explore"
         role="search"
@@ -94,7 +121,7 @@ export function SearchCapsule({ defaultValue }: { defaultValue?: string }) {
               {open ? <X aria-hidden className="size-5" /> : <SlidersHorizontal aria-hidden className="size-5" />}
             </motion.span>
             {count > 0 && !open && (
-              <span aria-hidden className="absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[11px] font-bold leading-[18px] text-background tabular-nums">
+              <span aria-hidden className="count-glass absolute -right-1 -top-1 grid min-w-[19px] place-items-center rounded-full px-1 text-[11px] font-bold leading-[19px] tabular-nums">
                 {count}
               </span>
             )}
@@ -102,19 +129,26 @@ export function SearchCapsule({ defaultValue }: { defaultValue?: string }) {
         </Glass>
       </form>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id={panelId}
-            key="panel"
-            className="overflow-hidden"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
-            transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-          >
-            <motion.div initial={{ scale: 0.97, y: -6 }} animate={{ scale: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }} style={{ transformOrigin: 'top right' }} className="pt-2">
-            <Glass className="space-y-5 rounded-[28px] p-4 sm:p-5">
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {open && anchor && (
+              <>
+                <motion.div key="dim" aria-hidden className="fixed inset-0 z-40 bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} />
+                <motion.div
+                  ref={panel}
+                  id={panelId}
+                  key="panel"
+                  role="dialog"
+                  aria-label={t('browse.filters')}
+                  className="fixed z-50 max-h-[calc(100dvh-var(--panel-top)-6.5rem)] overflow-y-auto overscroll-contain rounded-[28px] [scrollbar-width:none]"
+                  style={{ top: anchor.top, left: anchor.left, width: anchor.width, transformOrigin: 'top right', ['--panel-top' as string]: `${anchor.top}px` }}
+                  initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.16 } }}
+                  transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                >
+                  <Glass className="popover-glass space-y-5 rounded-[28px] p-4 sm:p-5">
               <fieldset>
                 <legend className="mb-2 text-[13px] font-semibold text-muted-foreground">{t('browse.categories')}</legend>
                 <div className="flex flex-wrap gap-2">
@@ -170,10 +204,12 @@ export function SearchCapsule({ defaultValue }: { defaultValue?: string }) {
                 </div>
               )}
             </Glass>
-            </motion.div>
-          </motion.div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </div>
   );
 }
