@@ -17,6 +17,7 @@ class Attention extends ChangeNotifier {
 
   /// Called with (title, body, link) when something new arrives.
   void Function(String title, String? body, String? link)? onAlert;
+
   /// The conversation on screen, so its own messages don't pop up.
   String? openConversation;
 
@@ -42,9 +43,21 @@ class Attention extends ChangeNotifier {
       final u = d['latestUpdate'] as Map?;
       final m = d['latestMessage'] as Map?;
       if (_primed) {
-        if (u != null && u['id'] != _seenUpdate) onAlert?.call('${u['title']}', u['body'] as String?, u['link'] as String?);
-        if (m != null && m['id'] != _seenMessage && m['conversationId'] != openConversation) {
-          onAlert?.call('${m['from']}', '${m['body']}', '/messages/${m['conversationId']}');
+        if (u != null && u['id'] != _seenUpdate) {
+          onAlert?.call(
+            '${u['title']}',
+            u['body'] as String?,
+            u['link'] as String?,
+          );
+        }
+        if (m != null &&
+            m['id'] != _seenMessage &&
+            m['conversationId'] != openConversation) {
+          onAlert?.call(
+            '${m['from']}',
+            '${m['body']}',
+            '/messages/${m['conversationId']}',
+          );
         }
       }
       _seenUpdate = u?['id'] as String?;

@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LocateFixed, Navigation, Star } from 'lucide-react';
+import { LocateFixed, MapPin, Star } from 'lucide-react';
 import { t } from '@/core/copy';
 import { formatMoney } from '@/core/money';
 import { formatRating } from '@/core/format';
@@ -155,7 +155,7 @@ export function NearClient() {
             <motion.div key="ask" className="pointer-events-auto w-full max-w-md" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: duration.slow, ease: ease.spring }}>
               <Glass className="glass-bar space-y-3 rounded-[28px] p-5 text-center">
                 <span className="mx-auto grid size-12 place-items-center rounded-full bg-[image:var(--styra-gradient)] text-primary-foreground">
-                  <Navigation className="size-5" />
+                  <MapPin className="size-5" />
                 </span>
                 <h2 className="text-[22px] font-semibold">{t('near.promptTitle')}</h2>
                 <p className="text-[15px]">{t('near.promptBody')}</p>

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import '../theme/glass.dart';
 import '../theme/tokens.dart';
@@ -100,7 +101,7 @@ class _FeedbackButtonState extends State<FeedbackButton> {
           key: const ValueKey('done'),
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_rounded, color: fg, size: 22),
+            Icon(LucideIcons.check, color: fg, size: 22),
             if (widget.doneLabel != null) ...[
               const SizedBox(width: 6),
               Text(

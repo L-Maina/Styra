@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
@@ -357,7 +358,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                               shown
                                                   ? Icons
                                                         .visibility_off_outlined
-                                                  : Icons.visibility_outlined,
+                                                  : LucideIcons.eye,
                                               key: ValueKey(shown),
                                               color: c.muted,
                                             ),
@@ -370,10 +371,21 @@ class _AuthScreenState extends State<AuthScreen> {
                                       _StrengthBar(strength: strength),
                                       const SizedBox(height: 8),
                                       Text(
-                                        strength == 0 ? t('auth.passwordHint') : t('auth.strength.$strength'),
+                                        strength == 0
+                                            ? t('auth.passwordHint')
+                                            : t('auth.strength.$strength'),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(color: strength == 0 ? c.muted : meter, fontSize: 13, height: 1.35, fontWeight: strength == 0 ? null : FontWeight.w700),
+                                        style: TextStyle(
+                                          color: strength == 0
+                                              ? c.muted
+                                              : meter,
+                                          fontSize: 13,
+                                          height: 1.35,
+                                          fontWeight: strength == 0
+                                              ? null
+                                              : FontWeight.w700,
+                                        ),
                                       ),
                                       const SizedBox(height: 10),
                                       Align(
@@ -386,16 +398,47 @@ class _AuthScreenState extends State<AuthScreen> {
                                               shown = true;
                                             });
                                             HapticFeedback.lightImpact();
-                                            showToast(context, t('auth.suggested'));
+                                            showToast(
+                                              context,
+                                              t('auth.suggested'),
+                                            );
                                           },
                                           child: Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                            decoration: BoxDecoration(color: c.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99), border: Border.all(color: c.primary.withValues(alpha: 0.35))),
-                                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                              Icon(Icons.key_rounded, size: 18, color: c.link),
-                                              const SizedBox(width: 8),
-                                              Text(t('auth.suggest'), style: TextStyle(color: c.link, fontSize: 14, fontWeight: FontWeight.w700)),
-                                            ]),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 10,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: c.primary.withValues(
+                                                alpha: 0.12,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(99),
+                                              border: Border.all(
+                                                color: c.primary.withValues(
+                                                  alpha: 0.35,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  LucideIcons.keyRound,
+                                                  size: 18,
+                                                  color: c.link,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  t('auth.suggest'),
+                                                  style: TextStyle(
+                                                    color: c.link,
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -413,18 +456,29 @@ class _AuthScreenState extends State<AuthScreen> {
                                       const SizedBox(height: 10),
                                       StyraCheck(
                                         value: agreed,
-                                        invalid: fieldErrors['acceptTerms'] != null,
-                                        semantic: t('consent.agreeLabel', {'terms': t('consent.terms'), 'privacy': t('consent.privacy')}),
+                                        invalid:
+                                            fieldErrors['acceptTerms'] != null,
+                                        semantic: t('consent.agreeLabel', {
+                                          'terms': t('consent.terms'),
+                                          'privacy': t('consent.privacy'),
+                                        }),
                                         onChanged: (v) => setState(() {
                                           agreed = v;
                                           fieldErrors.remove('acceptTerms');
                                         }),
-                                        label: _AgreeText(onOpen: (doc) => context.push('/legal/$doc')),
+                                        label: _AgreeText(
+                                          onOpen: (doc) =>
+                                              context.push('/legal/$doc'),
+                                        ),
                                       ),
                                       StyraCheck(
                                         value: marketing,
-                                        onChanged: (v) => setState(() => marketing = v),
-                                        label: Text(t('consent.marketing'), style: const TextStyle(fontSize: 15)),
+                                        onChanged: (v) =>
+                                            setState(() => marketing = v),
+                                        label: Text(
+                                          t('consent.marketing'),
+                                          style: const TextStyle(fontSize: 15),
+                                        ),
                                       ),
                                     ],
                                     if (!widget.signUp)
@@ -818,11 +872,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
           ),
         ] else ...[
           Center(
-            child: Icon(
-              Icons.mark_email_read_rounded,
-              size: 64,
-              color: c.primary,
-            ),
+            child: Icon(LucideIcons.mailCheck, size: 64, color: c.primary),
           ),
           const SizedBox(height: 20),
           FeedbackButton(
@@ -848,14 +898,25 @@ class _AgreeText extends StatelessWidget {
     final c = context.c;
     final raw = t('consent.agreeLabel');
     final i = raw.indexOf('{terms}'), j = raw.indexOf('{privacy}');
-    final link = TextStyle(color: c.link, fontWeight: FontWeight.w700, decoration: TextDecoration.underline, decorationColor: c.link);
-    Widget linkTo(String doc, String text) => GestureDetector(onTap: () => onOpen(doc), child: Text(text, style: link));
-    return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-      Text(raw.substring(0, i), style: const TextStyle(fontSize: 15)),
-      linkTo('terms', t('consent.terms')),
-      Text(raw.substring(i + 7, j), style: const TextStyle(fontSize: 15)),
-      linkTo('privacy', t('consent.privacy')),
-      Text(raw.substring(j + 9), style: const TextStyle(fontSize: 15)),
-    ]);
+    final link = TextStyle(
+      color: c.link,
+      fontWeight: FontWeight.w700,
+      decoration: TextDecoration.underline,
+      decorationColor: c.link,
+    );
+    Widget linkTo(String doc, String text) => GestureDetector(
+      onTap: () => onOpen(doc),
+      child: Text(text, style: link),
+    );
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(raw.substring(0, i), style: const TextStyle(fontSize: 15)),
+        linkTo('terms', t('consent.terms')),
+        Text(raw.substring(i + 7, j), style: const TextStyle(fontSize: 15)),
+        linkTo('privacy', t('consent.privacy')),
+        Text(raw.substring(j + 9), style: const TextStyle(fontSize: 15)),
+      ],
+    );
   }
 }

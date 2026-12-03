@@ -14,6 +14,9 @@ class Api {
 
   /// The simulator reaches the Mac's dev server at localhost; Android's emulator at 10.0.2.2.
   /// Override with --dart-define=STYRA_API=https://your-domain/api/v2
+  /// The website for this API (where business tools live).
+  static String get web => base.replaceFirst(RegExp(r'/api/v2/?$'), '');
+
   static final String base =
       const String.fromEnvironment('STYRA_API').isNotEmpty
       ? const String.fromEnvironment('STYRA_API')

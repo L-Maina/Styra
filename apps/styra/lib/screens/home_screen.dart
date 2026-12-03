@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
@@ -42,6 +44,19 @@ class _HomeScreenState extends State<HomeScreen> {
     load();
   }
 
+  /// The last known position, only if location was already allowed; otherwise nothing.
+  Future<Map<String, String>> _nearby() async {
+    if (sort != 'rating') return const {};
+    try {
+      final p = await Geolocator.checkPermission();
+      if (p != LocationPermission.whileInUse && p != LocationPermission.always) return const {};
+      final pos = await Geolocator.getLastKnownPosition().timeout(const Duration(seconds: 2), onTimeout: () => null);
+      return pos == null ? const {} : {'lat': '${pos.latitude}', 'lng': '${pos.longitude}'};
+    } catch (_) {
+      return const {};
+    }
+  }
+
   Future<void> load() async {
     setState(() => error = null);
     final params = {
@@ -51,6 +66,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (maxPrice != null) 'maxPrice': '$maxPrice',
       if (sort != 'rating') 'sort': sort,
       'limit': '30',
+      // Closest first when the person has already shared their location (Home never asks).
+      ...await _nearby(),
     };
     try {
       final d = await Api.instance.get(
@@ -69,51 +86,104 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, set) {
           final c = context.c;
           Widget heading(String text) => Padding(
-                padding: const EdgeInsets.only(top: 18, bottom: 10),
-                child: Text(text, style: TextStyle(color: c.muted, fontWeight: FontWeight.w700, fontSize: 13)),
-              );
-          Widget wrap(List<Widget> kids) => Wrap(spacing: 8, runSpacing: 8, children: kids);
+            padding: const EdgeInsets.only(top: 18, bottom: 10),
+            child: Text(
+              text,
+              style: TextStyle(
+                color: c.muted,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+          );
+          Widget wrap(List<Widget> kids) =>
+              Wrap(spacing: 8, runSpacing: 8, children: kids);
           void pick(VoidCallback f) {
             set(f);
             setState(() {});
             load();
           }
 
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('browse.filters'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-            heading(t('browse.categories')),
-            wrap([
-              for (final cat in _cats) ChoicePill(label: t('browse.category.$cat'), on: category == cat, onTap: () => pick(() => category = category == cat ? null : cat)),
-            ]),
-            heading(t('browse.when')),
-            wrap([ChoicePill(label: t('browse.openNow'), icon: Icons.schedule_rounded, on: openNow, onTap: () => pick(() => openNow = !openNow))]),
-            heading(t('browse.price')),
-            wrap([
-              for (final p in [100000, 200000, 500000]) ChoicePill(label: t('browse.under', {'price': money(p)}), on: maxPrice == p, onTap: () => pick(() => maxPrice = maxPrice == p ? null : p)),
-            ]),
-            heading(t('browse.sortBy')),
-            wrap([
-              for (final o in ['rating', 'price', 'new']) ChoicePill(label: t('browse.sort.$o'), on: sort == o, onTap: () => pick(() => sort = o)),
-            ]),
-            const SizedBox(height: 20),
-            Row(children: [
-              if (filterCount > 0)
-                TextButton(
-                  onPressed: () => pick(() {
-                    category = null;
-                    openNow = false;
-                    maxPrice = null;
-                    sort = 'rating';
-                  }),
-                  child: Text(t('actions.clearFilters'), style: TextStyle(color: c.link, fontWeight: FontWeight.w700)),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t('browse.filters'),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
                 ),
-              const Spacer(),
-              FeedbackButton(label: t('browse.done'), expand: false, onAction: () async {
-                Navigator.pop(context);
-                return false;
-              }),
-            ]),
-          ]);
+              ),
+              heading(t('browse.categories')),
+              wrap([
+                for (final cat in _cats)
+                  ChoicePill(
+                    label: t('browse.category.$cat'),
+                    on: category == cat,
+                    onTap: () =>
+                        pick(() => category = category == cat ? null : cat),
+                  ),
+              ]),
+              heading(t('browse.when')),
+              wrap([
+                ChoicePill(
+                  label: t('browse.openNow'),
+                  icon: LucideIcons.clock,
+                  on: openNow,
+                  onTap: () => pick(() => openNow = !openNow),
+                ),
+              ]),
+              heading(t('browse.price')),
+              wrap([
+                for (final p in [100000, 200000, 500000])
+                  ChoicePill(
+                    label: t('browse.under', {'price': money(p)}),
+                    on: maxPrice == p,
+                    onTap: () =>
+                        pick(() => maxPrice = maxPrice == p ? null : p),
+                  ),
+              ]),
+              heading(t('browse.sortBy')),
+              wrap([
+                for (final o in ['rating', 'price', 'new'])
+                  ChoicePill(
+                    label: t('browse.sort.$o'),
+                    on: sort == o,
+                    onTap: () => pick(() => sort = o),
+                  ),
+              ]),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  if (filterCount > 0)
+                    TextButton(
+                      onPressed: () => pick(() {
+                        category = null;
+                        openNow = false;
+                        maxPrice = null;
+                        sort = 'rating';
+                      }),
+                      child: Text(
+                        t('actions.clearFilters'),
+                        style: TextStyle(
+                          color: c.link,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  const Spacer(),
+                  FeedbackButton(
+                    label: t('browse.done'),
+                    expand: false,
+                    onAction: () async {
+                      Navigator.pop(context);
+                      return false;
+                    },
+                  ),
+                ],
+              ),
+            ],
+          );
         },
       ),
     );
@@ -166,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.only(left: 18, right: 6),
             child: Row(
               children: [
-                const Icon(Icons.search_rounded, size: 22),
+                const Icon(LucideIcons.search, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
@@ -193,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? c.onPrimary
                             : c.foreground,
                       ),
-                      icon: const Icon(Icons.tune_rounded),
+                      icon: const Icon(LucideIcons.slidersHorizontal),
                     ),
                     if (filterCount > 0)
                       Positioned(
@@ -272,97 +342,101 @@ class BusinessCard extends StatelessWidget {
     final c = context.c;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Stack(children: [
-        Pressable(
-        label: '${b['name']}',
-        onTap: () => context.push('/b/${b['slug']}'),
-        child: Glass(
-          clear: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              b['coverUrl'] != null
-                  ? Image.network(
-                      '${b['coverUrl']}',
-                      height: 160,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => TonalCover(
-                        name: '${b['name']}',
-                        category: '${b['category']}',
-                        radius: 0,
-                      ),
-                    )
-                  : TonalCover(
-                      name: '${b['name']}',
-                      category: '${b['category']}',
-                      radius: 0,
-                    ),
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  '${b['name']}',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              if (b['verified'] == true)
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 6),
-                                  child: Icon(
-                                    Icons.verified_rounded,
-                                    size: 18,
-                                    color: c.vip,
-                                  ),
-                                ),
-                            ],
+      child: Stack(
+        children: [
+          Pressable(
+            label: '${b['name']}',
+            onTap: () => context.push('/b/${b['slug']}'),
+            child: Glass(
+              clear: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  b['coverUrl'] != null
+                      ? Image.network(
+                          '${b['coverUrl']}',
+                          height: 160,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => TonalCover(
+                            name: '${b['name']}',
+                            category: '${b['category']}',
+                            radius: 0,
                           ),
+                        )
+                      : TonalCover(
+                          name: '${b['name']}',
+                          category: '${b['category']}',
+                          radius: 0,
                         ),
-                        const Icon(Icons.star_rounded, size: 16),
-                        const SizedBox(width: 3),
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      '${b['name']}',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  if (b['verified'] == true)
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 6),
+                                      child: Icon(
+                                        LucideIcons.badgeCheck,
+                                        size: 18,
+                                        color: c.vip,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.star_rounded, size: 16),
+                            const SizedBox(width: 3),
+                            Text(
+                              ratingLabel(b['rating'] as Map<String, dynamic>),
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
                         Text(
-                          ratingLabel(b['rating'] as Map<String, dynamic>),
-                          style: const TextStyle(fontSize: 14),
+                          '${t('browse.category.${b['category']}')} · ${b['address'] ?? b['city'] ?? ''}',
+                          style: TextStyle(color: c.muted, fontSize: 14),
                         ),
+                        if (b['fromPriceMinor'] != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              t('browse.from', {
+                                'price': money(b['fromPriceMinor'] as num),
+                              }),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${t('browse.category.${b['category']}')} · ${b['address'] ?? b['city'] ?? ''}',
-                      style: TextStyle(color: c.muted, fontSize: 14),
-                    ),
-                    if (b['fromPriceMinor'] != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          t('browse.from', {
-                            'price': money(b['fromPriceMinor'] as num),
-                          }),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          // Save from the list, like the web: a heart on the cover that every screen keeps in step.
+          Positioned(top: 10, right: 10, child: _Heart(slug: '${b['slug']}')),
+        ],
       ),
-        // Save from the list, like the web: a heart on the cover that every screen keeps in step.
-        Positioned(top: 10, right: 10, child: _Heart(slug: '${b['slug']}')),
-      ]),
     );
   }
 }
@@ -373,13 +447,15 @@ class _Heart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = Session.instance.role;
-    if (Session.instance.signedIn && role != 'CUSTOMER') return const SizedBox.shrink();
+    if (Session.instance.signedIn && role != 'CUSTOMER') {
+      return const SizedBox.shrink();
+    }
     return ListenableBuilder(
       listenable: Saved.instance,
       builder: (context, _) {
         final on = Saved.instance.has(slug);
         return GlassIcon(
-          icon: on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          icon: on ? Icons.favorite_rounded : LucideIcons.heart,
           color: on ? context.c.primary : null,
           onMedia: true,
           label: on ? t('saved.remove') : t('saved.add'),
@@ -389,7 +465,17 @@ class _Heart extends StatelessWidget {
               return;
             }
             final next = await Saved.instance.toggle(slug);
-            if (context.mounted) showToast(context, next == null ? t('errors.NETWORK') : next ? t('saved.add') : t('saved.remove'), error: next == null);
+            if (context.mounted) {
+              showToast(
+                context,
+                next == null
+                    ? t('errors.NETWORK')
+                    : next
+                    ? t('saved.add')
+                    : t('saved.remove'),
+                error: next == null,
+              );
+            }
           },
         );
       },

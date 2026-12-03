@@ -8,8 +8,15 @@ import { iso, n } from './common';
 /** Rating plus when the business joined, so "New" shows only in its first 30 days. */
 const rating = (r: { rating_avg: unknown; rating_count: unknown; created_at?: unknown }) => ({ avg: n(r.rating_avg), count: n(r.rating_count), since: iso(r.created_at) });
 
+/**
+ * "Best" is a confidence-weighted rating: each average is pulled toward a neutral 4.0 as if it had five
+ * extra 4-star reviews, so one perfect review can't outrank a long record of good ones, and a new
+ * business with no reviews sits at 4.0 rather than at the top or the bottom. Verified businesses win
+ * ties; then the more reviewed, then the newer.
+ */
+const BEST = `(x.rating_avg * x.rating_count + 4.0 * 5) / (x.rating_count + 5) desc, (x.verification_status = 'VERIFIED') desc, x.rating_count desc, x.created_at desc`;
 const ORDER = {
-  rating: 'x.rating_avg desc, x.rating_count desc, x.name',
+  rating: BEST,
   price: 'x.from_price asc nulls last, x.name',
   new: 'x.created_at desc',
 } as const;
@@ -42,7 +49,7 @@ export async function listBusinesses(db: Db, q: z.infer<typeof businessListQuery
      where ($8::float8 is null or x.distance_km <= $8)
        and ($9::bigint is null or x.from_price <= $9)
        and (not $10::boolean or x.open_now)
-     order by ${near ? 'x.distance_km asc' : ORDER[q.sort ?? 'rating']}
+     order by ${near && !q.sort ? `x.distance_km asc, ${BEST}` : ORDER[q.sort ?? 'rating']}
      limit $4 offset $5`,
     [q.q || null, q.category || null, q.city || null, q.limit + 1, q.cursor, q.lat ?? null, q.lng ?? null, near ? (q.radiusKm ?? null) : null, q.maxPrice ?? null, q.open === '1'],
   );

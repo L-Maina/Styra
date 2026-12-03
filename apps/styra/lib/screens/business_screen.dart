@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +38,8 @@ class _BusinessScreenState extends State<BusinessScreen> {
   final scroll = ScrollController();
   double offset = 0;
 
-  bool get isCustomer => !Session.instance.signedIn || Session.instance.role == 'CUSTOMER';
+  bool get isCustomer =>
+      !Session.instance.signedIn || Session.instance.role == 'CUSTOMER';
 
   @override
   void initState() {
@@ -77,7 +79,15 @@ class _BusinessScreenState extends State<BusinessScreen> {
     final next = await Saved.instance.toggle(widget.slug);
     if (!mounted) return;
     setState(() => saved = Saved.instance.has(widget.slug));
-    showToast(context, next == null ? t('errors.NETWORK') : next ? t('saved.add') : t('saved.remove'), error: next == null);
+    showToast(
+      context,
+      next == null
+          ? t('errors.NETWORK')
+          : next
+          ? t('saved.add')
+          : t('saved.remove'),
+      error: next == null,
+    );
   }
 
   Future<void> message() async {
@@ -86,14 +96,21 @@ class _BusinessScreenState extends State<BusinessScreen> {
       return;
     }
     try {
-      final d = await Api.instance.post('/conversations', {'businessSlug': widget.slug});
-      if (mounted) context.push('/messages/${(d['conversation'] as Map)['id']}');
+      final d = await Api.instance.post('/conversations', {
+        'businessSlug': widget.slug,
+      });
+      if (mounted) {
+        context.push('/messages/${(d['conversation'] as Map)['id']}');
+      }
     } on ApiFailure catch (e) {
       if (mounted) showToast(context, e.message, error: true);
     }
   }
 
-  Map<String, dynamic>? get service => (b?['services'] as List?)?.cast<Map<String, dynamic>>().where((s) => s['id'] == serviceId).firstOrNull;
+  Map<String, dynamic>? get service => (b?['services'] as List?)
+      ?.cast<Map<String, dynamic>>()
+      .where((s) => s['id'] == serviceId)
+      .firstOrNull;
 
   @override
   Widget build(BuildContext context) {
@@ -105,244 +122,558 @@ class _BusinessScreenState extends State<BusinessScreen> {
       top: top + 6,
       left: 12,
       right: 12,
-      child: Row(children: [
-        BackGlass(onMedia: onCover),
-        const Spacer(),
-        if (b != null && isCustomer) ...[
-          GlassIcon(icon: Icons.chat_bubble_outline_rounded, label: t('actions.messageBusiness'), onTap: message, onMedia: onCover),
-          const SizedBox(width: 8),
-          GlassIcon(icon: saved ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: saved ? c.primary : null, label: saved ? t('saved.remove') : t('saved.add'), onTap: toggleSave, onMedia: onCover),
+      child: Row(
+        children: [
+          BackGlass(onMedia: onCover),
+          const Spacer(),
+          if (b != null && isCustomer) ...[
+            GlassIcon(
+              icon: LucideIcons.messageCircle,
+              label: t('actions.messageBusiness'),
+              onTap: message,
+              onMedia: onCover,
+            ),
+            const SizedBox(width: 8),
+            GlassIcon(
+              icon: saved ? Icons.favorite_rounded : LucideIcons.heart,
+              color: saved ? c.primary : null,
+              label: saved ? t('saved.remove') : t('saved.add'),
+              onTap: toggleSave,
+              onMedia: onCover,
+            ),
+          ],
         ],
-      ]),
+      ),
     );
     if (b == null) {
       return Scaffold(
         body: Aurora(
-          child: Stack(children: [
-            if (error != null)
-              Center(child: Padding(padding: const EdgeInsets.all(24), child: EmptyNote(title: error!, body: '', action: TextButton(onPressed: load, child: Text(t('actions.tryAgain'))))))
-            else
-              ListView(padding: EdgeInsets.zero, physics: const NeverScrollableScrollPhysics(), children: [
-                const Skeleton(height: 300, radius: 0),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
-                    Skeleton(height: 30, width: 220),
-                    SizedBox(height: 10),
-                    Skeleton(height: 16, width: 160),
-                    SizedBox(height: 28),
-                    Skeleton(height: 200, radius: 24),
-                  ]),
+          child: Stack(
+            children: [
+              if (error != null)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: EmptyNote(
+                      title: error!,
+                      body: '',
+                      action: TextButton(
+                        onPressed: load,
+                        child: Text(t('actions.tryAgain')),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                ListView(
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    const Skeleton(height: 300, radius: 0),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Skeleton(height: 30, width: 220),
+                          SizedBox(height: 10),
+                          Skeleton(height: 16, width: 160),
+                          SizedBox(height: 28),
+                          Skeleton(height: 200, radius: 24),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            bar,
-          ]),
+              bar,
+            ],
+          ),
         ),
       );
     }
     final services = (b!['services'] as List).cast<Map<String, dynamic>>();
     final reviews = (b!['reviews'] as List).cast<Map<String, dynamic>>();
     final hours = (b!['hours'] as List).cast<Map<String, dynamic>>();
-    final staff = ((b!['staff'] as List?) ?? const []).cast<Map<String, dynamic>>();
-    final gallery = ((b!['gallery'] as List?) ?? const []).cast<Map<String, dynamic>>();
-    final today = DateTime.now().toUtc().add(const Duration(hours: 3)).weekday % 7;
+    final staff = ((b!['staff'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+    final gallery = ((b!['gallery'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+    final today =
+        DateTime.now().toUtc().add(const Duration(hours: 3)).weekday % 7;
     final pull = offset < 0 ? -offset : 0.0;
     final cover = b!['coverUrl'] != null
-        ? Image.network('${b!['coverUrl']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => TonalCover(name: '${b!['name']}', category: '${b!['category']}', height: 300, radius: 0, letterSize: 180))
-        : TonalCover(name: '${b!['name']}', category: '${b!['category']}', height: 300 + pull, radius: 0, letterSize: 180);
+        ? Image.network(
+            '${b!['coverUrl']}',
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => TonalCover(
+              name: '${b!['name']}',
+              category: '${b!['category']}',
+              height: 300,
+              radius: 0,
+              letterSize: 180,
+            ),
+          )
+        : TonalCover(
+            name: '${b!['name']}',
+            category: '${b!['category']}',
+            height: 300 + pull,
+            radius: 0,
+            letterSize: 180,
+          );
     // The status bar turns white over the dark cover, then follows the theme once it scrolls away.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: onCover ? SystemUiOverlayStyle.light : (Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark),
+      value: onCover
+          ? SystemUiOverlayStyle.light
+          : (Theme.of(context).brightness == Brightness.dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark),
       child: Scaffold(
-      body: Aurora(
-        child: Stack(children: [
-          ListView(
-            controller: scroll,
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-            padding: EdgeInsets.only(bottom: 150 + MediaQuery.viewPaddingOf(context).bottom),
+        body: Aurora(
+          child: Stack(
             children: [
-              // The cover stretches as you pull down and drifts slower than the page as you scroll.
-              Transform.translate(
-                offset: Offset(0, offset < 0 ? offset : offset * 0.35),
-                child: SizedBox(height: 300 + pull, width: double.infinity, child: cover),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${b!['name']}'.toUpperCase(), style: GoogleFonts.syne(fontSize: 30, fontWeight: FontWeight.w800, height: 1, letterSpacing: -0.5)),
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    if (b!['verified'] == true) StatusPill(t('verify.badge'), tone: c.vip),
-                    StatusPill(ratingLabel(b!['rating'] as Map<String, dynamic>), tone: c.primary),
-                    StatusPill(t('browse.category.${b!['category']}')),
-                  ]),
-                  if (b!['address'] != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Row(children: [
-                        Icon(Icons.place_outlined, size: 18, color: c.muted),
-                        const SizedBox(width: 6),
-                        Expanded(child: Text('${b!['address']}${b!['city'] != null ? ', ${b!['city']}' : ''}', style: TextStyle(color: c.muted))),
-                      ]),
+              ListView(
+                controller: scroll,
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: EdgeInsets.only(
+                  bottom: 150 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
+                children: [
+                  // The cover stretches as you pull down and drifts slower than the page as you scroll.
+                  Transform.translate(
+                    offset: Offset(0, offset < 0 ? offset : offset * 0.35),
+                    child: SizedBox(
+                      height: 300 + pull,
+                      width: double.infinity,
+                      child: cover,
                     ),
-                  if (b!['description'] != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text('${b!['description']}', style: const TextStyle(fontSize: 16, height: 1.45))),
-                  if (!isCustomer)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: Glass(clear: true, radius: 18, padding: const EdgeInsets.all(14), child: Text(t('business.customersOnly', {'role': Session.instance.role == 'ADMIN' ? t('business.roleAdmin') : t('business.roleProvider')}))),
-                    ),
-                  SectionTitle(t('business.services')),
-                  GroupCard(children: [
-                    for (final s in services) _ServiceRow(s: s, on: serviceId == s['id'], onTap: isCustomer ? () => setState(() => serviceId = serviceId == s['id'] ? null : s['id'] as String) : null),
-                  ]),
-                  if (staff.length > 1) ...[
-                    SectionTitle(t('nav.team')),
-                    SizedBox(
-                      height: 96,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: staff.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 14),
-                        itemBuilder: (_, i) {
-                          final n = '${staff[i]['name']}';
-                          return SizedBox(
-                            width: 72,
-                            child: Column(children: [
-                              Container(
-                                width: 60,
-                                height: 60,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(shape: BoxShape.circle, color: c.primary.withValues(alpha: 0.16), border: Border.all(color: c.primary.withValues(alpha: 0.35))),
-                                child: Text(n.isEmpty ? '?' : n[0].toUpperCase(), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: c.link)),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(n.split(' ').first, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                            ]),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                  if (gallery.isNotEmpty) ...[
-                    SectionTitle(t('nav.photos')),
-                    SizedBox(
-                      height: 150,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: gallery.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 10),
-                        itemBuilder: (_, i) => ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: Image.network('${gallery[i]['url']}', width: 150, height: 150, fit: BoxFit.cover, semanticLabel: gallery[i]['caption'] as String?, errorBuilder: (_, _, _) => const Skeleton(height: 150, width: 150, radius: 20)),
-                        ),
-                      ),
-                    ),
-                  ],
-                  SectionTitle(t('business.reviews')),
-                  if (reviews.isEmpty)
-                    Glass(clear: true, radius: 20, padding: const EdgeInsets.all(18), child: Center(child: Text(t('business.noReviews'), style: TextStyle(color: c.muted))))
-                  else ...[
-                    AnimatedSize(
-                      duration: Motion.base,
-                      curve: Motion.standard,
-                      alignment: Alignment.topCenter,
-                      child: GroupCard(children: [
-                        for (final r in reviews.take(allReviews ? reviews.length : 3))
-                          Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Row(children: [
-                                for (var i = 1; i <= 5; i++) Icon(i <= (r['rating'] as num) ? Icons.star_rounded : Icons.star_outline_rounded, size: 16, color: c.vip),
-                                const SizedBox(width: 8),
-                                Expanded(child: Text('${r['author']}', style: const TextStyle(fontWeight: FontWeight.w700))),
-                              ]),
-                              if (r['comment'] != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${r['comment']}', style: const TextStyle(height: 1.4))),
-                            ]),
-                          ),
-                      ]),
-                    ),
-                    if (reviews.length > 3)
-                      Center(
-                        child: TextButton(
-                          onPressed: () => setState(() => allReviews = !allReviews),
-                          child: Text(allReviews ? t('actions.close') : '${t('actions.view')} · ${reviews.length}', style: TextStyle(color: c.link, fontWeight: FontWeight.w700)),
-                        ),
-                      ),
-                  ],
-                  SectionTitle(t('business.hours')),
-                  Glass(
-                    clear: true,
-                    radius: 24,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(children: [
-                      for (final d in [1, 2, 3, 4, 5, 6, 0])
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                          child: Row(children: [
-                            Expanded(child: Text(t('business.weekday.$d'), style: TextStyle(fontWeight: d == today ? FontWeight.w800 : FontWeight.w500))),
-                            Text(() {
-                              final h = hours.where((x) => x['weekday'] == d).toList();
-                              return h.isEmpty ? t('business.closed') : h.map((x) => '${_hm(x['start'])} – ${_hm(x['end'])}').join(', ');
-                            }(), style: TextStyle(color: d == today ? c.foreground : c.muted, fontWeight: d == today ? FontWeight.w700 : null, fontFeatures: const [FontFeature.tabularFigures()])),
-                          ]),
-                        ),
-                    ]),
                   ),
-                ]),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${b!['name']}'.toUpperCase(),
+                          style: GoogleFonts.syne(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            height: 1,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (b!['verified'] == true)
+                              StatusPill(t('verify.badge'), tone: c.vip),
+                            StatusPill(
+                              ratingLabel(b!['rating'] as Map<String, dynamic>),
+                              tone: c.primary,
+                            ),
+                            StatusPill(t('browse.category.${b!['category']}')),
+                          ],
+                        ),
+                        if (b!['address'] != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  LucideIcons.mapPin,
+                                  size: 18,
+                                  color: c.muted,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    '${b!['address']}${b!['city'] != null ? ', ${b!['city']}' : ''}',
+                                    style: TextStyle(color: c.muted),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (b!['description'] != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Text(
+                              '${b!['description']}',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                        if (!isCustomer)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Glass(
+                              clear: true,
+                              radius: 18,
+                              padding: const EdgeInsets.all(14),
+                              child: Text(
+                                t('business.customersOnly', {
+                                  'role': Session.instance.role == 'ADMIN'
+                                      ? t('business.roleAdmin')
+                                      : t('business.roleProvider'),
+                                }),
+                              ),
+                            ),
+                          ),
+                        SectionTitle(t('business.services')),
+                        GroupCard(
+                          children: [
+                            for (final s in services)
+                              _ServiceRow(
+                                s: s,
+                                on: serviceId == s['id'],
+                                onTap: isCustomer
+                                    ? () => setState(
+                                        () => serviceId = serviceId == s['id']
+                                            ? null
+                                            : s['id'] as String,
+                                      )
+                                    : null,
+                              ),
+                          ],
+                        ),
+                        if (staff.length > 1) ...[
+                          SectionTitle(t('nav.team')),
+                          SizedBox(
+                            height: 96,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: staff.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 14),
+                              itemBuilder: (_, i) {
+                                final n = '${staff[i]['name']}';
+                                return SizedBox(
+                                  width: 72,
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 60,
+                                        height: 60,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: c.primary.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                          border: Border.all(
+                                            color: c.primary.withValues(
+                                              alpha: 0.35,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          n.isEmpty ? '?' : n[0].toUpperCase(),
+                                          style: TextStyle(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800,
+                                            color: c.link,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        n.split(' ').first,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                        if (gallery.isNotEmpty) ...[
+                          SectionTitle(t('nav.photos')),
+                          SizedBox(
+                            height: 150,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: gallery.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 10),
+                              itemBuilder: (_, i) => ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: Image.network(
+                                  '${gallery[i]['url']}',
+                                  width: 150,
+                                  height: 150,
+                                  fit: BoxFit.cover,
+                                  semanticLabel:
+                                      gallery[i]['caption'] as String?,
+                                  errorBuilder: (_, _, _) => const Skeleton(
+                                    height: 150,
+                                    width: 150,
+                                    radius: 20,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        SectionTitle(t('business.reviews')),
+                        if (reviews.isEmpty)
+                          Glass(
+                            clear: true,
+                            radius: 20,
+                            padding: const EdgeInsets.all(18),
+                            child: Center(
+                              child: Text(
+                                t('business.noReviews'),
+                                style: TextStyle(color: c.muted),
+                              ),
+                            ),
+                          )
+                        else ...[
+                          AnimatedSize(
+                            duration: Motion.base,
+                            curve: Motion.standard,
+                            alignment: Alignment.topCenter,
+                            child: GroupCard(
+                              children: [
+                                for (final r in reviews.take(
+                                  allReviews ? reviews.length : 3,
+                                ))
+                                  Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            for (var i = 1; i <= 5; i++)
+                                              Icon(
+                                                i <= (r['rating'] as num)
+                                                    ? Icons.star_rounded
+                                                    : Icons
+                                                          .star_outline_rounded,
+                                                size: 16,
+                                                color: c.vip,
+                                              ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                '${r['author']}',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        if (r['comment'] != null)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 6,
+                                            ),
+                                            child: Text(
+                                              '${r['comment']}',
+                                              style: const TextStyle(
+                                                height: 1.4,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (reviews.length > 3)
+                            Center(
+                              child: TextButton(
+                                onPressed: () =>
+                                    setState(() => allReviews = !allReviews),
+                                child: Text(
+                                  allReviews
+                                      ? t('actions.close')
+                                      : '${t('actions.view')} · ${reviews.length}',
+                                  style: TextStyle(
+                                    color: c.link,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                        SectionTitle(t('business.hours')),
+                        Glass(
+                          clear: true,
+                          radius: 24,
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            children: [
+                              for (final d in [1, 2, 3, 4, 5, 6, 0])
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 9,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          t('business.weekday.$d'),
+                                          style: TextStyle(
+                                            fontWeight: d == today
+                                                ? FontWeight.w800
+                                                : FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        () {
+                                          final h = hours
+                                              .where((x) => x['weekday'] == d)
+                                              .toList();
+                                          return h.isEmpty
+                                              ? t('business.closed')
+                                              : h
+                                                    .map(
+                                                      (x) =>
+                                                          '${_hm(x['start'])} – ${_hm(x['end'])}',
+                                                    )
+                                                    .join(', ');
+                                        }(),
+                                        style: TextStyle(
+                                          color: d == today
+                                              ? c.foreground
+                                              : c.muted,
+                                          fontWeight: d == today
+                                              ? FontWeight.w700
+                                              : null,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              // A soft glass fade under the top buttons once the cover has scrolled away.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: top + 60,
+                child: IgnorePointer(
+                  child: AnimatedOpacity(
+                    opacity: offset > 220 ? 1 : 0,
+                    duration: Motion.fast,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            c.background,
+                            c.background.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              bar,
+              AnimatedPositioned(
+                duration: Motion.slow,
+                curve: Motion.sheet,
+                left: 16,
+                right: 16,
+                bottom: service != null
+                    ? MediaQuery.viewPaddingOf(context).bottom + 12
+                    : -140,
+                child: service == null
+                    ? const SizedBox.shrink()
+                    : Glass(
+                        radius: 30,
+                        padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${service!['name']}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${formatDuration((service!['durationMin'] as num).toInt())} · ${money(service!['priceMinor'] as num)}',
+                                    style: TextStyle(
+                                      color: c.muted,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            FeedbackButton(
+                              label: t('actions.chooseTime'),
+                              expand: false,
+                              onAction: () async {
+                                if (!Session.instance.signedIn) {
+                                  context.push(
+                                    '/signin?next=/b/${widget.slug}',
+                                  );
+                                  return false;
+                                }
+                                showModalBottomSheet<void>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  useSafeArea: true,
+                                  backgroundColor: Colors.transparent,
+                                  barrierColor: Colors.black.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  builder: (_) => BookingSheet(
+                                    business: b!,
+                                    service: service!,
+                                    methods: methods,
+                                  ),
+                                );
+                                return false;
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ],
           ),
-          // A soft glass fade under the top buttons once the cover has scrolled away.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: top + 60,
-            child: IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: offset > 220 ? 1 : 0,
-                duration: Motion.fast,
-                child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.background, c.background.withValues(alpha: 0)]))),
-              ),
-            ),
-          ),
-          bar,
-          AnimatedPositioned(
-            duration: Motion.slow,
-            curve: Motion.sheet,
-            left: 16,
-            right: 16,
-            bottom: service != null ? MediaQuery.viewPaddingOf(context).bottom + 12 : -140,
-            child: service == null
-                ? const SizedBox.shrink()
-                : Glass(
-                    radius: 30,
-                    padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          Text('${service!['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                          Text('${formatDuration((service!['durationMin'] as num).toInt())} · ${money(service!['priceMinor'] as num)}', style: TextStyle(color: c.muted, fontSize: 13)),
-                        ]),
-                      ),
-                      FeedbackButton(
-                        label: t('actions.chooseTime'),
-                        expand: false,
-                        onAction: () async {
-                          if (!Session.instance.signedIn) {
-                            context.push('/signin?next=/b/${widget.slug}');
-                            return false;
-                          }
-                          showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, barrierColor: Colors.black.withValues(alpha: 0.35), builder: (_) => BookingSheet(business: b!, service: service!, methods: methods));
-                          return false;
-                        },
-                      ),
-                    ]),
-                  ),
-          ),
-        ]),
+        ),
       ),
-    ),
     );
   }
 }
@@ -362,25 +693,55 @@ class _ServiceRow extends StatelessWidget {
         duration: Motion.fast,
         color: on ? c.primary.withValues(alpha: 0.10) : Colors.transparent,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${s['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
-              Text(formatDuration((s['durationMin'] as num).toInt()), style: TextStyle(color: c.muted, fontSize: 14)),
-            ]),
-          ),
-          Text(money(s['priceMinor'] as num), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
-          const SizedBox(width: 12),
-          AnimatedContainer(
-            duration: Motion.fast,
-            curve: Motion.spring,
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: on ? c.primary : Colors.transparent, border: Border.all(color: on ? c.primary : c.foreground.withValues(alpha: 0.3), width: 1.5)),
-            child: on ? Icon(Icons.check_rounded, size: 17, color: c.onPrimary) : null,
-          ),
-        ]),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${s['name']}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    formatDuration((s['durationMin'] as num).toInt()),
+                    style: TextStyle(color: c.muted, fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              money(s['priceMinor'] as num),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(width: 12),
+            AnimatedContainer(
+              duration: Motion.fast,
+              curve: Motion.spring,
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: on ? c.primary : Colors.transparent,
+                border: Border.all(
+                  color: on ? c.primary : c.foreground.withValues(alpha: 0.3),
+                  width: 1.5,
+                ),
+              ),
+              child: on
+                  ? Icon(LucideIcons.check, size: 17, color: c.onPrimary)
+                  : null,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -563,7 +924,9 @@ class _BookingSheetState extends State<BookingSheet> {
       child: Glass(
         radius: 32,
         clear: true,
-        tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
+        tint: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xB31E1C1A)
+            : const Color(0x9EFFFFFF),
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
         child: SafeArea(
           top: false,
@@ -582,7 +945,7 @@ class _BookingSheetState extends State<BookingSheet> {
                         builder: (_, v, _) => Transform.scale(
                           scale: v,
                           child: Icon(
-                            Icons.check_circle_rounded,
+                            LucideIcons.circleCheck,
                             size: 72,
                             color: c.success,
                           ),
@@ -699,11 +1062,15 @@ class _BookingSheetState extends State<BookingSheet> {
                             itemCount: days.length,
                             itemBuilder: (_, i) => Padding(
                               padding: const EdgeInsets.only(right: 8),
-                              child: _DayTile(date: days[i], on: day == i, onTap: () {
-                                autoDay = false;
-                                setState(() => day = i);
-                                loadSlots();
-                              }),
+                              child: _DayTile(
+                                date: days[i],
+                                on: day == i,
+                                onTap: () {
+                                  autoDay = false;
+                                  setState(() => day = i);
+                                  loadSlots();
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -829,12 +1196,40 @@ class _DayTile extends StatelessWidget {
         duration: Motion.fast,
         curve: Motion.standard,
         width: 58,
-        decoration: BoxDecoration(color: on ? c.primary : c.foreground.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(18)),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(parts[0], style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg.withValues(alpha: on ? 1 : 0.7))),
-          Text(parts.length > 1 ? parts[1] : '', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: fg, fontFeatures: const [FontFeature.tabularFigures()])),
-          Text(parts.length > 2 ? parts[2] : '', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg.withValues(alpha: on ? 1 : 0.6))),
-        ]),
+        decoration: BoxDecoration(
+          color: on ? c.primary : c.foreground.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              parts[0],
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: fg.withValues(alpha: on ? 1 : 0.7),
+              ),
+            ),
+            Text(
+              parts.length > 1 ? parts[1] : '',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: fg,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            Text(
+              parts.length > 2 ? parts[2] : '',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: fg.withValues(alpha: on ? 1 : 0.6),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

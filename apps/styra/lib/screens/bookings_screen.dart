@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
@@ -43,7 +44,11 @@ class _BookingsScreenState extends State<BookingsScreen> {
     if (!Session.instance.signedIn) return;
     try {
       final d = await Api.instance.get('/bookings');
-      if (mounted) setState(() => items = (d['items'] as List).cast<Map<String, dynamic>>());
+      if (mounted) {
+        setState(
+          () => items = (d['items'] as List).cast<Map<String, dynamic>>(),
+        );
+      }
       await Api.instance.post('/notifications/read', {});
     } on ApiFailure catch (e) {
       if (mounted && items == null) setState(() => error = e.message);
@@ -60,37 +65,68 @@ class _BookingsScreenState extends State<BookingsScreen> {
         EmptyNote(
           title: t('auth.signInToBook'),
           body: t('empty.bookingsBody'),
-          action: FeedbackButton(label: t('actions.signIn'), expand: false, onAction: () async {
-            context.push('/signin?next=/bookings');
-            return false;
-          }),
+          action: FeedbackButton(
+            label: t('actions.signIn'),
+            expand: false,
+            onAction: () async {
+              context.push('/signin?next=/bookings');
+              return false;
+            },
+          ),
         ),
       ]);
     } else {
-      final upcoming = items?.where((b) => _live.contains(b['status'])).toList().reversed.toList() ?? [];
-      final done = items?.where((b) => !_live.contains(b['status'])).toList() ?? [];
+      final upcoming =
+          items
+              ?.where((b) => _live.contains(b['status']))
+              .toList()
+              .reversed
+              .toList() ??
+          [];
+      final done =
+          items?.where((b) => !_live.contains(b['status'])).toList() ?? [];
       final shown = past ? done : upcoming;
       list.addAll([
         const SizedBox(height: 12),
         Segmented<bool>(
           values: const [false, true],
-          labels: ['${t('pro.upcoming')}${upcoming.isEmpty ? '' : ' · ${upcoming.length}'}', t('pro.past')],
+          labels: [
+            '${t('pro.upcoming')}${upcoming.isEmpty ? '' : ' · ${upcoming.length}'}',
+            t('pro.past'),
+          ],
           value: past,
           onChanged: (v) => setState(() => past = v),
         ),
         const SizedBox(height: 16),
         if (error != null)
-          EmptyNote(title: error!, body: '', action: TextButton(onPressed: load, child: Text(t('actions.tryAgain'))))
+          EmptyNote(
+            title: error!,
+            body: '',
+            action: TextButton(
+              onPressed: load,
+              child: Text(t('actions.tryAgain')),
+            ),
+          )
         else if (items == null)
-          for (var i = 0; i < 3; i++) const Padding(padding: EdgeInsets.only(bottom: 12), child: Skeleton(height: 104, radius: 24))
+          for (var i = 0; i < 3; i++)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Skeleton(height: 104, radius: 24),
+            )
         else if (shown.isEmpty)
           EmptyNote(
             title: t('empty.bookingsTitle'),
             body: t('empty.bookingsBody'),
-            action: past ? null : FeedbackButton(label: t('actions.browse'), expand: false, onAction: () async {
-              context.go('/');
-              return false;
-            }),
+            action: past
+                ? null
+                : FeedbackButton(
+                    label: t('actions.browse'),
+                    expand: false,
+                    onAction: () async {
+                      context.go('/');
+                      return false;
+                    },
+                  ),
           )
         else
           for (final (i, b) in shown.indexed)
@@ -99,7 +135,13 @@ class _BookingsScreenState extends State<BookingsScreen> {
               tween: Tween(begin: 0, end: 1),
               duration: Motion.slow + Motion.rowStagger * i,
               curve: Motion.standard,
-              builder: (context, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child)),
+              builder: (context, v, child) => Opacity(
+                opacity: v,
+                child: Transform.translate(
+                  offset: Offset(0, 10 * (1 - v)),
+                  child: child,
+                ),
+              ),
               child: _Row(b: b, onBack: load),
             ),
       ]);
@@ -109,7 +151,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
       color: context.c.primary,
       edgeOffset: top,
       child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
         padding: EdgeInsets.fromLTRB(16, top, 16, 130),
         children: list,
       ),
@@ -138,23 +182,64 @@ class _Row extends StatelessWidget {
           clear: true,
           radius: 24,
           padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            SizedBox(width: 64, height: 64, child: TonalCover(name: '${biz['name']}', category: '${biz['category'] ?? 'OTHER'}', height: 64, radius: 16, letterSize: 40)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text('${biz['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
-                  Text(money(b['priceMinor'] as num), style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
-                ]),
-                const SizedBox(height: 2),
-                Text('${(b['service'] as Map)['name']} · ${formatDateTime(start)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted, fontSize: 14)),
-                const SizedBox(height: 8),
-                StatusPill(t('status.customer.${b['status']}'), tone: _tone(context, '${b['status']}')),
-              ]),
-            ),
-            Icon(Icons.chevron_right_rounded, color: c.muted),
-          ]),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: TonalCover(
+                  name: '${biz['name']}',
+                  category: '${biz['category'] ?? 'OTHER'}',
+                  height: 64,
+                  radius: 16,
+                  letterSize: 40,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${biz['name']}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          money(b['priceMinor'] as num),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${(b['service'] as Map)['name']} · ${formatDateTime(start)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: c.muted, fontSize: 14),
+                    ),
+                    const SizedBox(height: 8),
+                    StatusPill(
+                      t('status.customer.${b['status']}'),
+                      tone: _tone(context, '${b['status']}'),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(LucideIcons.chevronRight, color: c.muted),
+            ],
+          ),
         ),
       ),
     );
@@ -221,7 +306,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         child: Glass(
           radius: 32,
           clear: true,
-          tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
+          tint: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xB31E1C1A)
+              : const Color(0x9EFFFFFF),
           padding: const EdgeInsets.all(20),
           child: SafeArea(
             top: false,
@@ -258,10 +345,14 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   },
                 ),
                 const SizedBox(height: 8),
-                FeedbackButton(label: t('actions.keepBooking'), tone: ButtonTone.secondary, onAction: () async {
-                  Navigator.pop(ctx);
-                  return false;
-                }),
+                FeedbackButton(
+                  label: t('actions.keepBooking'),
+                  tone: ButtonTone.secondary,
+                  onAction: () async {
+                    Navigator.pop(ctx);
+                    return false;
+                  },
+                ),
               ],
             ),
           ),
@@ -288,7 +379,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           child: Glass(
             radius: 32,
             clear: true,
-            tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
+            tint: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xB31E1C1A)
+                : const Color(0x9EFFFFFF),
             padding: const EdgeInsets.all(20),
             child: SafeArea(
               top: false,
@@ -352,10 +445,14 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       return ok;
                     },
                   ),
-                  FeedbackButton(label: t('actions.notNow'), tone: ButtonTone.secondary, onAction: () async {
-                  Navigator.pop(ctx);
-                  return false;
-                }),
+                  FeedbackButton(
+                    label: t('actions.notNow'),
+                    tone: ButtonTone.secondary,
+                    onAction: () async {
+                      Navigator.pop(ctx);
+                      return false;
+                    },
+                  ),
                 ],
               ),
             ),
@@ -466,7 +563,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               FeedbackButton(
                 label: t('actions.cancelBooking'),
                 tone: ButtonTone.danger,
-                icon: Icons.event_busy_rounded,
+                icon: LucideIcons.calendarX2,
                 onAction: () async {
                   cancel();
                   return false;

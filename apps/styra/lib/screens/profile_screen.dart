@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
 import '../core/copy.dart';
@@ -68,12 +70,12 @@ class ProfileScreen extends StatelessWidget {
               GroupCard(
                 children: [
                   NavRow(
-                    icon: Icons.palette_outlined,
+                    icon: LucideIcons.palette,
                     label: t('settings.appearance'),
                     onTap: () => context.push('/settings'),
                   ),
                   NavRow(
-                    icon: Icons.help_outline_rounded,
+                    icon: LucideIcons.circleHelp,
                     label: t('help.nav'),
                     onTap: () => context.push('/help'),
                   ),
@@ -140,22 +142,29 @@ class ProfileScreen extends StatelessWidget {
               GroupCard(
                 children: [
                   NavRow(
-                    icon: Icons.favorite_border_rounded,
+                    icon: LucideIcons.heart,
                     label: t('nav.saved'),
                     onTap: () => context.push('/saved'),
                   ),
+                  // Business tools live on the website, like the web Profile's row for customers.
+                  if (s.role == 'CUSTOMER')
+                    NavRow(
+                      icon: LucideIcons.store,
+                      label: t('welcome.forBusinesses'),
+                      onTap: () => launchUrl(Uri.parse('${Api.web}/pro'), mode: LaunchMode.externalApplication),
+                    ),
                 ],
               ),
               const SizedBox(height: 16),
               GroupCard(
                 children: [
                   NavRow(
-                    icon: Icons.tune_rounded,
+                    icon: LucideIcons.settings,
                     label: t('settings.title'),
                     onTap: () => context.push('/settings'),
                   ),
                   NavRow(
-                    icon: Icons.help_outline_rounded,
+                    icon: LucideIcons.circleHelp,
                     label: t('help.nav'),
                     onTap: () => context.push('/help'),
                   ),
@@ -165,7 +174,7 @@ class ProfileScreen extends StatelessWidget {
               FeedbackButton(
                 label: t('actions.signOut'),
                 tone: ButtonTone.secondary,
-                icon: Icons.logout_rounded,
+                icon: LucideIcons.logOut,
                 onAction: () async {
                   await s.signOut();
                   if (context.mounted) context.go('/');
@@ -197,9 +206,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     if (s.signedIn) {
-      Api.instance.get('/me/consents').then((d) {
-        if (mounted) setState(() => consents = d['consents'] as Map<String, dynamic>);
-      }).catchError((Object _) {});
+      Api.instance
+          .get('/me/consents')
+          .then((d) {
+            if (mounted) {
+              setState(() => consents = d['consents'] as Map<String, dynamic>);
+            }
+          })
+          .catchError((Object _) {});
     }
   }
 
@@ -207,8 +221,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final before = consents?['marketing'] == true;
     setState(() => consents = {...?consents, 'marketing': on});
     try {
-      final d = await Api.instance.post('/me/consents', {'marketing': on, 'source': 'APP'});
-      if (mounted) setState(() => consents = d['consents'] as Map<String, dynamic>);
+      final d = await Api.instance.post('/me/consents', {
+        'marketing': on,
+        'source': 'APP',
+      });
+      if (mounted) {
+        setState(() => consents = d['consents'] as Map<String, dynamic>);
+      }
     } on ApiFailure catch (e) {
       if (!mounted) return;
       setState(() => consents = {...?consents, 'marketing': before});
@@ -220,16 +239,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<bool> exportData(BuildContext buttonContext) async {
     // Where the share sheet points from on iPad: measured before the request, while the context is live.
     final box = buttonContext.findRenderObject() as RenderBox?;
-    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
     try {
       final d = await Api.instance.get('/me/export');
       final day = '${d['exportedAt'] ?? ''}'.split('T').first;
       final bytes = utf8.encode(const JsonEncoder.withIndent('  ').convert(d));
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile.fromData(bytes, name: 'styra-my-data-$day.json', mimeType: 'application/json')],
-        fileNameOverrides: ['styra-my-data-$day.json'],
-        sharePositionOrigin: origin,
-      ));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              bytes,
+              name: 'styra-my-data-$day.json',
+              mimeType: 'application/json',
+            ),
+          ],
+          fileNameOverrides: ['styra-my-data-$day.json'],
+          sharePositionOrigin: origin,
+        ),
+      );
       return true;
     } on ApiFailure catch (e) {
       if (mounted) showToast(context, e.message, error: true);
@@ -459,7 +488,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           GroupCard(
             children: [
               NavRow(
-                icon: Icons.password_rounded,
+                icon: LucideIcons.keyRound,
                 label: t('settings.changePassword'),
                 onTap: changePassword,
               ),
@@ -470,42 +499,93 @@ class _SettingsScreenState extends State<SettingsScreen> {
             clear: true,
             radius: 24,
             padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(
-                consents == null
-                    ? t('data.lead')
-                    : consents!['needsAgreement'] == true
-                        ? t('data.notAgreed')
-                        : t('data.agreedTo', {'date': _date('${(consents!['terms'] as Map?)?['at'] ?? ''}')}),
-                style: TextStyle(color: c.muted, height: 1.4),
-              ),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t('data.marketing'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                    Text(t('data.marketingLead'), style: TextStyle(color: c.muted, fontSize: 13)),
-                  ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  consents == null
+                      ? t('data.lead')
+                      : consents!['needsAgreement'] == true
+                      ? t('data.notAgreed')
+                      : t('data.agreedTo', {
+                          'date': _date(
+                            '${(consents!['terms'] as Map?)?['at'] ?? ''}',
+                          ),
+                        }),
+                  style: TextStyle(color: c.muted, height: 1.4),
                 ),
-                Switch.adaptive(value: consents?['marketing'] == true, activeTrackColor: c.primary, onChanged: consents == null ? null : setMarketing),
-              ]),
-              Divider(height: 28, color: c.hairline),
-              Text(t('data.download'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              Text(t('data.downloadLead'), style: TextStyle(color: c.muted, fontSize: 13)),
-              const SizedBox(height: 10),
-              Builder(builder: (bc) => FeedbackButton(label: t('data.download'), icon: Icons.download_rounded, tone: ButtonTone.secondary, onAction: () => exportData(bc))),
-            ]),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            t('data.marketing'),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            t('data.marketingLead'),
+                            style: TextStyle(color: c.muted, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch.adaptive(
+                      value: consents?['marketing'] == true,
+                      activeTrackColor: c.primary,
+                      onChanged: consents == null ? null : setMarketing,
+                    ),
+                  ],
+                ),
+                Divider(height: 28, color: c.hairline),
+                Text(
+                  t('data.download'),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  t('data.downloadLead'),
+                  style: TextStyle(color: c.muted, fontSize: 13),
+                ),
+                const SizedBox(height: 10),
+                Builder(
+                  builder: (bc) => FeedbackButton(
+                    label: t('data.download'),
+                    icon: LucideIcons.download,
+                    tone: ButtonTone.secondary,
+                    onAction: () => exportData(bc),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          GroupCard(children: [
-            NavRow(icon: Icons.description_outlined, label: t('legal.termsTitle'), onTap: () => context.push('/legal/terms')),
-            NavRow(icon: Icons.privacy_tip_outlined, label: t('legal.privacyTitle'), onTap: () => context.push('/legal/privacy')),
-          ]),
+          GroupCard(
+            children: [
+              NavRow(
+                icon: LucideIcons.scrollText,
+                label: t('legal.termsTitle'),
+                onTap: () => context.push('/legal/terms'),
+              ),
+              NavRow(
+                icon: LucideIcons.shieldCheck,
+                label: t('legal.privacyTitle'),
+                onTap: () => context.push('/legal/privacy'),
+              ),
+            ],
+          ),
           heading(t('settings.account')),
           GroupCard(
             children: [
               NavRow(
-                icon: Icons.logout_rounded,
+                icon: LucideIcons.logOut,
                 label: t('settings.signOut'),
                 onTap: () async {
                   await s.signOut();
@@ -513,7 +593,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               NavRow(
-                icon: Icons.delete_outline_rounded,
+                icon: LucideIcons.trash2,
                 label: t('settings.deleteAccount'),
                 tone: c.danger,
                 onTap: deleteAccount,

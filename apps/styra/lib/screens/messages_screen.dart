@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
 import '../core/attention.dart';
@@ -32,7 +33,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
     if (!Session.instance.signedIn) return;
     try {
       final d = await Api.instance.get('/conversations');
-      if (mounted) setState(() => items = (d['items'] as List).cast<Map<String, dynamic>>());
+      if (mounted) {
+        setState(
+          () => items = (d['items'] as List).cast<Map<String, dynamic>>(),
+        );
+      }
     } on ApiFailure catch (e) {
       if (mounted && items == null) setState(() => error = e.message);
     }
@@ -47,7 +52,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
       color: c.primary,
       edgeOffset: top,
       child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
         padding: EdgeInsets.fromLTRB(16, top, 16, 130),
         children: [
           LargeTitle(t('messages.title')),
@@ -56,21 +63,41 @@ class _MessagesScreenState extends State<MessagesScreen> {
             EmptyNote(
               title: t('messages.emptyTitle'),
               body: t('auth.signInToBook'),
-              action: FeedbackButton(label: t('actions.signIn'), expand: false, onAction: () async {
-                context.push('/signin?next=/messages');
-                return false;
-              }),
+              action: FeedbackButton(
+                label: t('actions.signIn'),
+                expand: false,
+                onAction: () async {
+                  context.push('/signin?next=/messages');
+                  return false;
+                },
+              ),
             )
           else if (error != null)
-            EmptyNote(title: error!, body: '', action: TextButton(onPressed: load, child: Text(t('actions.tryAgain'))))
+            EmptyNote(
+              title: error!,
+              body: '',
+              action: TextButton(
+                onPressed: load,
+                child: Text(t('actions.tryAgain')),
+              ),
+            )
           else if (items == null)
-            for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: 10), child: Skeleton(height: 72, radius: 22))
+            for (var i = 0; i < 4; i++)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 10),
+                child: Skeleton(height: 72, radius: 22),
+              )
           else if (items!.isEmpty)
-            EmptyNote(title: t('messages.emptyTitle'), body: t('messages.emptyBody'))
+            EmptyNote(
+              title: t('messages.emptyTitle'),
+              body: t('messages.emptyBody'),
+            )
           else
-            GroupCard(children: [
-              for (final cv in items!) _ConvoRow(cv: cv, onBack: load),
-            ]),
+            GroupCard(
+              children: [
+                for (final cv in items!) _ConvoRow(cv: cv, onBack: load),
+              ],
+            ),
         ],
       ),
     );
@@ -96,29 +123,88 @@ class _ConvoRow extends StatelessWidget {
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(children: [
-          Container(
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [c.primary.withValues(alpha: 0.85), c.vip.withValues(alpha: 0.85)], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-            child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: TextStyle(color: c.onPrimary, fontWeight: FontWeight.w800, fontSize: 18)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: unread > 0 ? FontWeight.w800 : FontWeight.w700))),
-                if (at != null) Text(formatTime(at), style: TextStyle(color: unread > 0 ? c.link : c.muted, fontSize: 13, fontWeight: unread > 0 ? FontWeight.w700 : null)),
-              ]),
-              const SizedBox(height: 2),
-              Row(children: [
-                Expanded(child: Text(last == null ? '' : '${last['body']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: unread > 0 ? c.foreground : c.muted, fontWeight: unread > 0 ? FontWeight.w600 : null))),
-                if (unread > 0) ...[const SizedBox(width: 8), CountBadge(unread)],
-              ]),
-            ]),
-          ),
-        ]),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [
+                    c.primary.withValues(alpha: 0.85),
+                    c.vip.withValues(alpha: 0.85),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Text(
+                name.isEmpty ? '?' : name[0].toUpperCase(),
+                style: TextStyle(
+                  color: c.onPrimary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 18,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: unread > 0
+                                ? FontWeight.w800
+                                : FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (at != null)
+                        Text(
+                          formatTime(at),
+                          style: TextStyle(
+                            color: unread > 0 ? c.link : c.muted,
+                            fontSize: 13,
+                            fontWeight: unread > 0 ? FontWeight.w700 : null,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          last == null ? '' : '${last['body']}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: unread > 0 ? c.foreground : c.muted,
+                            fontWeight: unread > 0 ? FontWeight.w600 : null,
+                          ),
+                        ),
+                      ),
+                      if (unread > 0) ...[
+                        const SizedBox(width: 8),
+                        CountBadge(unread),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -150,7 +236,9 @@ class _ThreadScreenState extends State<ThreadScreen> {
 
   @override
   void dispose() {
-    if (Attention.instance.openConversation == widget.id) Attention.instance.openConversation = null;
+    if (Attention.instance.openConversation == widget.id) {
+      Attention.instance.openConversation = null;
+    }
     Attention.instance.poll();
     poll?.cancel();
     super.dispose();
@@ -165,14 +253,21 @@ class _ThreadScreenState extends State<ThreadScreen> {
         '/conversations/${widget.id}/messages$last',
       );
       if (!mounted) return;
+      // The thread endpoint returns only the messages; the business's name comes from the list.
+      if (convo == null) {
+        try {
+          final list = ((await Api.instance.get('/conversations'))['items'] as List).cast<Map<String, dynamic>>();
+          convo = list.where((c) => c['id'] == widget.id).firstOrNull;
+        } catch (_) {}
+      }
+      final incoming = ((d['messages'] as List?) ?? const []).cast<Map<String, dynamic>>();
+      if (!mounted) return;
       setState(() {
-        convo ??= d['conversation'] as Map<String, dynamic>?;
-        final incoming = (d['items'] as List).cast<Map<String, dynamic>>();
         for (final m in incoming) {
           if (!messages.any((x) => x['id'] == m['id'])) messages.add(m);
         }
       });
-      if (!after || (d['items'] as List).isNotEmpty) _toBottom();
+      if (!after || incoming.isNotEmpty) _toBottom();
     } catch (_) {}
   }
 
@@ -309,7 +404,7 @@ class _ThreadScreenState extends State<ThreadScreen> {
                           backgroundColor: c.primary,
                           foregroundColor: c.onPrimary,
                         ),
-                        icon: const Icon(Icons.arrow_upward_rounded),
+                        icon: const Icon(LucideIcons.arrowUp),
                       ),
                     ],
                   ),

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -106,7 +108,10 @@ final _router = GoRouter(
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/saved', builder: (_, _) => const SavedScreen()),
     GoRoute(path: '/forgot', builder: (_, _) => const ForgotScreen()),
-    GoRoute(path: '/legal/:doc', builder: (_, s) => LegalScreen(doc: s.pathParameters['doc']!)),
+    GoRoute(
+      path: '/legal/:doc',
+      builder: (_, s) => LegalScreen(doc: s.pathParameters['doc']!),
+    ),
   ],
 );
 
@@ -162,29 +167,56 @@ class _Shell extends StatefulWidget {
 
 class _ShellState extends State<_Shell> {
   static const _tabs = [
-    ('/', Icons.home_outlined, Icons.home_rounded, 'nav.home'),
-    ('/near', Icons.near_me_outlined, Icons.near_me_rounded, 'nav.near'),
-    ('/bookings', Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'nav.bookings'),
-    ('/messages', Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'nav.messages'),
-    ('/profile', Icons.person_outline_rounded, Icons.person_rounded, 'nav.profile'),
+    ('/', LucideIcons.house, LucideIcons600.house, 'nav.home'),
+    ('/near', LucideIcons.mapPin, LucideIcons600.mapPin, 'nav.near'),
+    (
+      '/bookings',
+      LucideIcons.calendarDays,
+      LucideIcons600.calendarDays,
+      'nav.bookings',
+    ),
+    (
+      '/messages',
+      LucideIcons.messageCircle,
+      LucideIcons600.messageCircle,
+      'nav.messages',
+    ),
+    (
+      '/profile',
+      LucideIcons.userRound,
+      LucideIcons600.userRound,
+      'nav.profile',
+    ),
   ];
 
   final _content = GlobalKey();
   final _bar = GlobalKey();
   Timer? _timer;
   bool _sampling = false;
+
   /// Null until the first sample: then the theme decides.
   bool? _darkUnder;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(milliseconds: 350), (_) => _sample());
+    _timer = Timer.periodic(
+      const Duration(milliseconds: 350),
+      (_) => _sample(),
+    );
     // Attention: badges on Bookings and Messages, and a glass pop-up for what's new (no bell).
     final a = Attention.instance;
     a.onAlert = (title, body, link) {
       if (!mounted) return;
-      showToast(context, title, body: body, icon: link != null && link.startsWith('/messages') ? Icons.chat_bubble_rounded : Icons.event_available_rounded, onTap: link == null ? null : () => context.push(link));
+      showToast(
+        context,
+        title,
+        body: body,
+        icon: link != null && link.startsWith('/messages')
+            ? LucideIcons.messageCircle
+            : LucideIcons.calendarCheck2,
+        onTap: link == null ? null : () => context.push(link),
+      );
     };
     a.addListener(_refresh);
     Session.instance.addListener(_session);
@@ -196,21 +228,39 @@ class _ShellState extends State<_Shell> {
   }
 
   void _session() {
-    Session.instance.signedIn ? Attention.instance.start() : Attention.instance.stop();
+    Session.instance.signedIn
+        ? Attention.instance.start()
+        : Attention.instance.stop();
     Saved.instance.load();
     _checkConsent();
   }
 
   bool _asking = false;
+
+  /// Set once this person has agreed to the current version, so the check stops.
+  bool _consentOk = false;
+
   /// Accounts from before consent records, or after the policies change, agree once before carrying on.
+  /// Asked on the tab shell (after sign-in has finished navigating), and again on the next tab change
+  /// if a navigation closed the prompt before they agreed.
   Future<void> _checkConsent() async {
-    if (!Session.instance.signedIn || _asking) return;
+    if (!Session.instance.signedIn) {
+      _consentOk = false;
+      return;
+    }
+    if (_asking || _consentOk) return;
     try {
       final d = await Api.instance.get('/me/consents');
-      if ((d['consents'] as Map)['needsAgreement'] != true || !mounted) return;
+      if ((d['consents'] as Map)['needsAgreement'] != true) {
+        _consentOk = true;
+        return;
+      }
+      if (!mounted) return;
     } catch (_) {
       return;
     }
+    // Let any route above the shell (the sign-in screen and its welcome) finish first.
+    if (ModalRoute.of(context)?.isCurrent == false) return;
     _asking = true;
     await showGeneralDialog<void>(
       context: context,
@@ -225,7 +275,13 @@ class _ShellState extends State<_Shell> {
   void didUpdateWidget(covariant _Shell old) {
     super.didUpdateWidget(old);
     // Opening Bookings or Messages marks things read on the server; refresh the badges soon after.
-    if (old.location != widget.location) Future.delayed(const Duration(milliseconds: 1500), Attention.instance.poll);
+    if (old.location != widget.location) {
+      Future.delayed(
+        const Duration(milliseconds: 1500),
+        Attention.instance.poll,
+      );
+      _checkConsent();
+    }
   }
 
   @override
@@ -239,7 +295,8 @@ class _ShellState extends State<_Shell> {
   /// Average luminance of the content behind the bar, from a capture at 8% scale.
   Future<void> _sample() async {
     if (_sampling || !mounted) return;
-    final boundary = _content.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    final boundary =
+        _content.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     final bar = _bar.currentContext?.findRenderObject() as RenderBox?;
     if (boundary == null || bar == null || !boundary.hasSize) return;
     _sampling = true;
@@ -250,21 +307,32 @@ class _ShellState extends State<_Shell> {
       final w = image.width, h = image.height;
       image.dispose();
       if (data == null) return;
-      final origin = bar.localToGlobal(Offset.zero, ancestor: boundary);
-      final x0 = (origin.dx * scale).floor().clamp(0, w - 1), x1 = ((origin.dx + bar.size.width) * scale).ceil().clamp(0, w);
-      final y0 = (origin.dy * scale).floor().clamp(0, h - 1), y1 = ((origin.dy + bar.size.height) * scale).ceil().clamp(0, h);
+      // The bar isn't inside the captured layer, so place it by screen position relative to the layer.
+      final origin = bar.localToGlobal(Offset.zero) - boundary.localToGlobal(Offset.zero);
+      final x0 = (origin.dx * scale).floor().clamp(0, w - 1),
+          x1 = ((origin.dx + bar.size.width) * scale).ceil().clamp(0, w);
+      final y0 = (origin.dy * scale).floor().clamp(0, h - 1),
+          y1 = ((origin.dy + bar.size.height) * scale).ceil().clamp(0, h);
       var sum = 0.0, n = 0;
       for (var y = y0; y < y1; y++) {
         for (var x = x0; x < x1; x++) {
           final o = (y * w + x) * 4;
-          sum += (0.2126 * data.getUint8(o) + 0.7152 * data.getUint8(o + 1) + 0.0722 * data.getUint8(o + 2)) / 255;
+          sum +=
+              (0.2126 * data.getUint8(o) +
+                  0.7152 * data.getUint8(o + 1) +
+                  0.0722 * data.getUint8(o + 2)) /
+              255;
           n++;
         }
       }
       if (n == 0 || !mounted) return;
       final l = sum / n;
       // Hysteresis, so the bar doesn't flicker over mid-tones.
-      final next = l < 0.42 ? true : l > 0.58 ? false : _darkUnder;
+      final next = l < 0.42
+          ? true
+          : l > 0.58
+          ? false
+          : _darkUnder;
       if (next != _darkUnder) setState(() => _darkUnder = next);
     } catch (_) {
       // A frame that can't be captured just keeps the current look.
@@ -278,9 +346,13 @@ class _ShellState extends State<_Shell> {
     final themeDark = Theme.of(context).brightness == Brightness.dark;
     final darkUnder = _darkUnder ?? themeDark;
     final ink = darkUnder ? const Color(0xFFF5F3EF) : const Color(0xFF1A1918);
-    final accent = darkUnder ? StyraColors.dark.primary : StyraColors.light.link;
+    final accent = darkUnder
+        ? StyraColors.dark.primary
+        : StyraColors.light.link;
     final location = widget.location;
-    final index = _tabs.indexWhere((x) => x.$1 == location).clamp(0, _tabs.length - 1);
+    final index = _tabs
+        .indexWhere((x) => x.$1 == location)
+        .clamp(0, _tabs.length - 1);
     return PopScope(
       canPop: location == '/',
       onPopInvokedWithResult: (didPop, _) {
@@ -289,35 +361,49 @@ class _ShellState extends State<_Shell> {
       // Every tab sets the status bar for its theme, so a screen that changed it (the business cover)
       // never leaves it behind.
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: themeDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        value: themeDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         child: Scaffold(
           extendBody: true,
-          body: Stack(children: [
-            RepaintBoundary(key: _content, child: Aurora(child: widget.child)),
-            // Scroll-edge fade under the status bar, so content never runs into the clock.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: MediaQuery.viewPaddingOf(context).top + 10,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [context.c.background.withValues(alpha: 0.92), context.c.background.withValues(alpha: 0)],
+          body: Stack(
+            children: [
+              RepaintBoundary(
+                key: _content,
+                child: Aurora(child: widget.child),
+              ),
+              // Scroll-edge fade under the status bar, so content never runs into the clock.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: MediaQuery.viewPaddingOf(context).top + 10,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          context.c.background.withValues(alpha: 0.92),
+                          context.c.background.withValues(alpha: 0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
           bottomNavigationBar: SafeArea(
             minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
             child: TweenAnimationBuilder<Color?>(
               // Clear glass, just a breath of tint toward what's underneath.
-              tween: ColorTween(end: darkUnder ? Colors.black.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.30)),
+              tween: ColorTween(
+                end: darkUnder
+                    ? Colors.black.withValues(alpha: 0.22)
+                    : Colors.white.withValues(alpha: 0.30),
+              ),
               duration: Motion.slow,
               curve: Motion.standard,
               builder: (context, tint, _) => Glass(
@@ -327,53 +413,107 @@ class _ShellState extends State<_Shell> {
                 tint: tint,
                 child: SizedBox(
                   height: 66,
-                  child: Row(children: [
-                    for (final (i, (path, icon, iconOn, key)) in _tabs.indexed)
-                      Expanded(
-                        child: Semantics(
-                          selected: i == index,
-                          button: true,
-                          label: () {
-                            final n = path == '/bookings' ? Attention.instance.updates : path == '/messages' ? Attention.instance.messages : 0;
-                            return n > 0 ? '${t(key)}, $n' : t(key);
-                          }(),
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              if (i == index) return;
-                              HapticFeedback.selectionClick();
-                              context.go(path);
-                            },
-                            child: ExcludeSemantics(
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                AnimatedSwitcher(
-                                  duration: Motion.fast,
-                                  transitionBuilder: (w, a) => ScaleTransition(scale: Tween(begin: 0.7, end: 1.0).animate(CurvedAnimation(parent: a, curve: Motion.spring)), child: FadeTransition(opacity: a, child: w)),
-                                  child: TweenAnimationBuilder<Color?>(
-                                    key: ValueKey(i == index),
-                                    tween: ColorTween(end: i == index ? accent : ink.withValues(alpha: 0.78)),
-                                    duration: Motion.base,
-                                    builder: (_, col, _) {
-                                      final count = path == '/bookings' ? Attention.instance.updates : path == '/messages' ? Attention.instance.messages : 0;
-                                      return Stack(clipBehavior: Clip.none, children: [
-                                        Icon(i == index ? iconOn : icon, size: 24, color: col),
-                                        if (count > 0) Positioned(right: -10, top: -6, child: CountBadge(count)),
-                                      ]);
-                                    },
-                                  ),
+                  child: Row(
+                    children: [
+                      for (final (i, (path, icon, iconOn, key))
+                          in _tabs.indexed)
+                        Expanded(
+                          child: Semantics(
+                            selected: i == index,
+                            button: true,
+                            label: () {
+                              final n = path == '/bookings'
+                                  ? Attention.instance.updates
+                                  : path == '/messages'
+                                  ? Attention.instance.messages
+                                  : 0;
+                              return n > 0 ? '${t(key)}, $n' : t(key);
+                            }(),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                if (i == index) return;
+                                HapticFeedback.selectionClick();
+                                context.go(path);
+                              },
+                              child: ExcludeSemantics(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    AnimatedSwitcher(
+                                      duration: Motion.fast,
+                                      transitionBuilder: (w, a) =>
+                                          ScaleTransition(
+                                            scale: Tween(begin: 0.7, end: 1.0)
+                                                .animate(
+                                                  CurvedAnimation(
+                                                    parent: a,
+                                                    curve: Motion.spring,
+                                                  ),
+                                                ),
+                                            child: FadeTransition(
+                                              opacity: a,
+                                              child: w,
+                                            ),
+                                          ),
+                                      child: TweenAnimationBuilder<Color?>(
+                                        key: ValueKey(i == index),
+                                        tween: ColorTween(
+                                          end: i == index
+                                              ? accent
+                                              : ink.withValues(alpha: 0.78),
+                                        ),
+                                        duration: Motion.base,
+                                        builder: (_, col, _) {
+                                          final count = path == '/bookings'
+                                              ? Attention.instance.updates
+                                              : path == '/messages'
+                                              ? Attention.instance.messages
+                                              : 0;
+                                          return Stack(
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              Icon(
+                                                i == index ? iconOn : icon,
+                                                size: 24,
+                                                color: col,
+                                              ),
+                                              if (count > 0)
+                                                Positioned(
+                                                  right: -10,
+                                                  top: -6,
+                                                  child: CountBadge(count),
+                                                ),
+                                            ],
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    AnimatedDefaultTextStyle(
+                                      duration: Motion.base,
+                                      style: TextStyle(
+                                        fontFamily: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium?.fontFamily,
+                                        fontSize: 10.5,
+                                        fontWeight: i == index
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                        color: i == index
+                                            ? accent
+                                            : ink.withValues(alpha: 0.78),
+                                      ),
+                                      child: Text(t(key), maxLines: 1),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 2),
-                                AnimatedDefaultTextStyle(
-                                  duration: Motion.base,
-                                  style: TextStyle(fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily, fontSize: 10.5, fontWeight: i == index ? FontWeight.w800 : FontWeight.w600, color: i == index ? accent : ink.withValues(alpha: 0.78)),
-                                  child: Text(t(key), maxLines: 1),
-                                ),
-                              ]),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ]),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -400,43 +540,87 @@ class _ConsentGate extends StatelessWidget {
             child: Glass(
               radius: 32,
               clear: true,
-              tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
+              tint: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xB31E1C1A)
+                  : const Color(0x9EFFFFFF),
               padding: const EdgeInsets.all(22),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Center(
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: c.primary.withValues(alpha: 0.16)),
-                    child: Icon(Icons.description_outlined, color: c.link),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c.primary.withValues(alpha: 0.16),
+                      ),
+                      child: Icon(LucideIcons.scrollText, color: c.link),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Text(t('consent.updatedTitle'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                Text(t('consent.updatedBody'), textAlign: TextAlign.center, style: TextStyle(color: c.muted, height: 1.4)),
-                const SizedBox(height: 12),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  TextButton(onPressed: () => context.push('/legal/terms'), child: Text(t('consent.terms'), style: TextStyle(color: c.link, fontWeight: FontWeight.w700))),
-                  Text('·', style: TextStyle(color: c.muted)),
-                  TextButton(onPressed: () => context.push('/legal/privacy'), child: Text(t('consent.privacy'), style: TextStyle(color: c.link, fontWeight: FontWeight.w700))),
-                ]),
-                const SizedBox(height: 8),
-                FeedbackButton(
-                  label: t('consent.agree'),
-                  onAction: () async {
-                    try {
-                      await Api.instance.post('/me/consents', {'agree': true, 'source': 'APP'});
-                      Future.delayed(const Duration(milliseconds: 900), () {
-                        if (context.mounted) Navigator.of(context).pop();
-                      });
-                      return true;
-                    } catch (_) {
-                      return false;
-                    }
-                  },
-                ),
-              ]),
+                  const SizedBox(height: 14),
+                  Text(
+                    t('consent.updatedTitle'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    t('consent.updatedBody'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: c.muted, height: 1.4),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      TextButton(
+                        onPressed: () => context.push('/legal/terms'),
+                        child: Text(
+                          t('consent.terms'),
+                          style: TextStyle(
+                            color: c.link,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text('·', style: TextStyle(color: c.muted)),
+                      TextButton(
+                        onPressed: () => context.push('/legal/privacy'),
+                        child: Text(
+                          t('consent.privacy'),
+                          style: TextStyle(
+                            color: c.link,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  FeedbackButton(
+                    label: t('consent.agree'),
+                    onAction: () async {
+                      try {
+                        await Api.instance.post('/me/consents', {
+                          'agree': true,
+                          'source': 'APP',
+                        });
+                        Future.delayed(const Duration(milliseconds: 900), () {
+                          if (context.mounted) Navigator.of(context).pop();
+                        });
+                        return true;
+                      } catch (_) {
+                        return false;
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

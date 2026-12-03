@@ -1,4 +1,6 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_drawing/path_drawing.dart';
@@ -57,7 +59,14 @@ class _PressableState extends State<Pressable> {
 /// A round clear-glass icon button (back, close, share, heart). Over photos or cover art ([onMedia])
 /// it turns to dark tinted glass with a white icon, as iOS does, so it stays visible in either theme.
 class GlassIcon extends StatelessWidget {
-  const GlassIcon({super.key, required this.icon, required this.onTap, required this.label, this.color, this.onMedia = false});
+  const GlassIcon({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    required this.label,
+    this.color,
+    this.onMedia = false,
+  });
   final IconData icon;
   final VoidCallback onTap;
   final String label;
@@ -65,22 +74,30 @@ class GlassIcon extends StatelessWidget {
   final bool onMedia;
   @override
   Widget build(BuildContext context) => Tooltip(
-        message: label,
-        child: Pressable(
-          label: label,
-          onTap: onTap,
-          child: AnimatedSwitcher(
-            duration: Motion.base,
-            child: Glass(
-              key: ValueKey(onMedia),
-              radius: 99,
-              clear: true,
-              tint: onMedia ? Colors.black.withValues(alpha: 0.38) : null,
-              child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: color ?? (onMedia ? Colors.white : context.c.foreground))),
+    message: label,
+    child: Pressable(
+      label: label,
+      onTap: onTap,
+      child: AnimatedSwitcher(
+        duration: Motion.base,
+        child: Glass(
+          key: ValueKey(onMedia),
+          radius: 99,
+          clear: true,
+          tint: onMedia ? Colors.black.withValues(alpha: 0.38) : null,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              icon,
+              size: 22,
+              color: color ?? (onMedia ? Colors.white : context.c.foreground),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Back for every inner page: pops if it can, otherwise goes home (deep links, cold starts).
@@ -89,12 +106,16 @@ class BackGlass extends StatelessWidget {
   final bool close, onMedia;
   @override
   Widget build(BuildContext context) => GlassIcon(
-        // iOS shows a chevron, Android an arrow, as each platform expects.
-        icon: close ? Icons.close_rounded : Theme.of(context).platform == TargetPlatform.iOS ? Icons.chevron_left_rounded : Icons.arrow_back_rounded,
-        label: close ? t('actions.close') : t('actions.back'),
-        onMedia: onMedia,
-        onTap: () => context.canPop() ? context.pop() : context.go('/'),
-      );
+    // iOS shows a chevron, Android an arrow, as each platform expects.
+    icon: close
+        ? LucideIcons.x
+        : Theme.of(context).platform == TargetPlatform.iOS
+        ? LucideIcons.chevronLeft
+        : LucideIcons.arrowLeft,
+    label: close ? t('actions.close') : t('actions.back'),
+    onMedia: onMedia,
+    onTap: () => context.canPop() ? context.pop() : context.go('/'),
+  );
 }
 
 /// An inner page: the warm backdrop, a floating back button, a large title that the glass bar picks up
@@ -450,7 +471,7 @@ class _StyraFieldState extends State<StyraField> {
                         Padding(
                           padding: const EdgeInsets.only(right: 6, top: 1),
                           child: Icon(
-                            Icons.error_outline_rounded,
+                            LucideIcons.circleAlert,
                             size: 16,
                             color: c.danger,
                           ),
@@ -551,7 +572,7 @@ class NavRow extends StatelessWidget {
             if (badge > 0) CountBadge(badge),
             if (value != null) Text(value!, style: TextStyle(color: c.muted)),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, color: c.muted),
+            Icon(LucideIcons.chevronRight, color: c.muted),
           ],
         ),
       ),
@@ -559,28 +580,44 @@ class NavRow extends StatelessWidget {
   }
 }
 
+/// A count in liquid glass: the page blurs through an accent-tinted pill with a bright top rim, like
+/// the web's clear-glass count. Readable on light and dark because the tint carries the contrast.
 class CountBadge extends StatelessWidget {
   const CountBadge(this.count, {super.key});
   final int count;
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minWidth: 20),
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-    decoration: BoxDecoration(
-      color: context.c.primary,
-      borderRadius: BorderRadius.circular(99),
-    ),
-    child: Text(
-      count > 99 ? '99+' : '$count',
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        color: context.c.onPrimary,
-        fontFeatures: const [FontFeature.tabularFigures()],
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final shape = BorderRadius.circular(99);
+    return Container(
+      decoration: BoxDecoration(borderRadius: shape, boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 2))]),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: shape,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 0.8),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color.alphaBlend(Colors.white.withValues(alpha: 0.28), c.primary.withValues(alpha: 0.82)), c.primary.withValues(alpha: 0.82)],
+              ),
+            ),
+            child: Text(
+              count > 99 ? '99+' : '$count',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, height: 1.2, color: c.onPrimary, fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A selectable pill (filters, days, staff).
@@ -616,7 +653,7 @@ class ChoicePill extends StatelessWidget {
           children: [
             if (icon != null || on) ...[
               Icon(
-                on ? Icons.check_rounded : icon,
+                on ? LucideIcons.check : icon,
                 size: 16,
                 color: on ? c.onPrimary : c.foreground,
               ),
@@ -749,7 +786,9 @@ class _SkeletonState extends State<Skeleton>
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final base = context.c.foreground.withValues(alpha: dark ? 0.07 : 0.10);
-    final shine = dark ? context.c.foreground.withValues(alpha: 0.13) : Colors.white.withValues(alpha: 0.85);
+    final shine = dark
+        ? context.c.foreground.withValues(alpha: 0.13)
+        : Colors.white.withValues(alpha: 0.85);
     final still = MediaQuery.of(context).disableAnimations;
     return AnimatedBuilder(
       animation: a,
@@ -764,11 +803,7 @@ class _SkeletonState extends State<Skeleton>
               : LinearGradient(
                   begin: Alignment(-1.5 + a.value * 3, 0),
                   end: Alignment(-0.5 + a.value * 3, 0),
-                  colors: [
-                    base,
-                    Color.alphaBlend(shine, base),
-                    base,
-                  ],
+                  colors: [base, Color.alphaBlend(shine, base), base],
                 ),
         ),
       ),
@@ -797,7 +832,9 @@ Future<T?> showGlassSheet<T>(
       child: Glass(
         radius: 36,
         clear: true,
-        tint: Theme.of(ctx).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
+        tint: Theme.of(ctx).brightness == Brightness.dark
+            ? const Color(0xB31E1C1A)
+            : const Color(0x9EFFFFFF),
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -828,12 +865,25 @@ Future<T?> showGlassSheet<T>(
 }
 
 /// A brief glass toast at the top (saved, sent, copied). Replaces the Material snackbar.
-void showToast(BuildContext context, String message, {bool error = false, String? body, VoidCallback? onTap, IconData? icon}) {
+void showToast(
+  BuildContext context,
+  String message, {
+  bool error = false,
+  String? body,
+  VoidCallback? onTap,
+  IconData? icon,
+}) {
   final overlay = Overlay.of(context, rootOverlay: true);
   late OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (ctx) =>
-        _Toast(message: message, body: body, icon: icon, onTap: onTap, error: error, onDone: () => entry.remove()),
+    builder: (ctx) => _Toast(
+      message: message,
+      body: body,
+      icon: icon,
+      onTap: onTap,
+      error: error,
+      onDone: () => entry.remove(),
+    ),
   );
   overlay.insert(entry);
   HapticFeedback.lightImpact();
@@ -866,11 +916,14 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(milliseconds: widget.onTap != null ? 5000 : 2600), () async {
-      if (!mounted) return;
-      await a.reverse();
-      widget.onDone();
-    });
+    Future.delayed(
+      Duration(milliseconds: widget.onTap != null ? 5000 : 2600),
+      () async {
+        if (!mounted) return;
+        await a.reverse();
+        widget.onDone();
+      },
+    );
   }
 
   @override
@@ -917,17 +970,47 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                           await a.reverse();
                           widget.onDone();
                         },
-                  child: Row(children: [
-                    Icon(widget.icon ?? (widget.error ? Icons.error_outline_rounded : Icons.check_circle_rounded), color: widget.error ? c.danger : widget.icon != null ? c.link : c.success),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text(widget.message, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        if (widget.body != null) Text(widget.body!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted, fontSize: 13)),
-                      ]),
-                    ),
-                    if (widget.onTap != null) Icon(Icons.chevron_right_rounded, color: c.muted),
-                  ]),
+                  child: Row(
+                    children: [
+                      Icon(
+                        widget.icon ??
+                            (widget.error
+                                ? LucideIcons.circleAlert
+                                : LucideIcons.circleCheck),
+                        color: widget.error
+                            ? c.danger
+                            : widget.icon != null
+                            ? c.link
+                            : c.success,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              widget.message,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (widget.body != null)
+                              Text(
+                                widget.body!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: c.muted, fontSize: 13),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (widget.onTap != null)
+                        Icon(LucideIcons.chevronRight, color: c.muted),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1007,7 +1090,14 @@ class _LogoPainter extends CustomPainter {
 /// A checkbox row: the box fills with the accent and the tick draws in. The whole row is the target,
 /// and it reads as a checkbox to VoiceOver and TalkBack. [label] can hold links.
 class StyraCheck extends StatelessWidget {
-  const StyraCheck({super.key, required this.value, required this.onChanged, required this.label, this.semantic, this.invalid = false});
+  const StyraCheck({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    this.semantic,
+    this.invalid = false,
+  });
   final bool value;
   final ValueChanged<bool> onChanged;
   final Widget label;
@@ -1027,26 +1117,51 @@ class StyraCheck extends StatelessWidget {
         },
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            AnimatedContainer(
-              duration: Motion.fast,
-              curve: Motion.standard,
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: value ? c.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(7),
-                border: Border.all(color: invalid ? c.danger : value ? c.primary : c.foreground.withValues(alpha: 0.4), width: 1.6),
-              ),
-              child: AnimatedSwitcher(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              AnimatedContainer(
                 duration: Motion.fast,
-                transitionBuilder: (w, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Motion.spring), child: w),
-                child: value ? Icon(Icons.check_rounded, key: const ValueKey(true), size: 18, color: c.onPrimary) : const SizedBox.shrink(key: ValueKey(false)),
+                curve: Motion.standard,
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: value ? c.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                    color: invalid
+                        ? c.danger
+                        : value
+                        ? c.primary
+                        : c.foreground.withValues(alpha: 0.4),
+                    width: 1.6,
+                  ),
+                ),
+                child: AnimatedSwitcher(
+                  duration: Motion.fast,
+                  transitionBuilder: (w, a) => ScaleTransition(
+                    scale: CurvedAnimation(parent: a, curve: Motion.spring),
+                    child: w,
+                  ),
+                  child: value
+                      ? Icon(
+                          LucideIcons.check,
+                          key: const ValueKey(true),
+                          size: 18,
+                          color: c.onPrimary,
+                        )
+                      : const SizedBox.shrink(key: ValueKey(false)),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: ExcludeSemantics(excluding: semantic != null, child: label)),
-          ]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ExcludeSemantics(
+                  excluding: semantic != null,
+                  child: label,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

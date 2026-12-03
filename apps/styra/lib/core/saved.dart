@@ -28,7 +28,9 @@ class Saved extends ChangeNotifier {
     next ? slugs.add(slug) : slugs.remove(slug);
     notifyListeners();
     try {
-      next ? await Api.instance.put('/favourites/$slug') : await Api.instance.delete('/favourites/$slug');
+      next
+          ? await Api.instance.put('/favourites/$slug')
+          : await Api.instance.delete('/favourites/$slug');
       return next;
     } catch (_) {
       next ? slugs.remove(slug) : slugs.add(slug);
