@@ -37,7 +37,24 @@ class _BookingsScreenState extends State<BookingsScreen> {
   @override
   void initState() {
     super.initState();
+    // Signing in or out from another tab refreshes this one.
+    Session.instance.addListener(_onSession);
     load();
+  }
+
+  void _onSession() {
+    if (!mounted) return;
+    setState(() {
+      items = null;
+      error = null;
+    });
+    load();
+  }
+
+  @override
+  void dispose() {
+    Session.instance.removeListener(_onSession);
+    super.dispose();
   }
 
   Future<void> load() async {

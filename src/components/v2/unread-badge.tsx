@@ -68,7 +68,7 @@ export function UnreadBadge({ count, className = 'right-1 top-1' }: { count: num
         <motion.span
           key={count}
           aria-hidden
-          className={`absolute ${className} grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-[18px] text-primary-foreground tabular-nums shadow-[0_0_0_2px_var(--background)]`}
+          className={`absolute ${className} grid min-w-[18px] place-items-center badge-glass rounded-full px-1 text-[11px] font-bold leading-[18px] tabular-nums`}
           initial={{ scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.4, opacity: 0, transition: { duration: 0.14 } }}

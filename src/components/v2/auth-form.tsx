@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { t } from '@/core/copy';
+import { safeNext } from '@/core/redirect';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { duration, ease } from '@/lib/motion';
 import { api, ApiFailure } from '@/lib/v2/api';
@@ -24,7 +25,7 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
   const [shake, setShake] = useState(0);
   const [who, setWho] = useState({ email: '', name: '' });
   const [welcome, setWelcome] = useState<string | null>(null);
-  const target = next.startsWith('/') ? next : '/';
+  const target = safeNext(next);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

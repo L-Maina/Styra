@@ -580,17 +580,24 @@ class NavRow extends StatelessWidget {
   }
 }
 
-/// A count in liquid glass: the page blurs through an accent-tinted pill with a bright top rim, like
-/// the web's clear-glass count. Readable on light and dark because the tint carries the contrast.
+/// A count in clear liquid glass, the same as the web's badge: mostly see-through with a faint accent
+/// wash and a bright rim; the number is terracotta on light and white on dark so it reads on any bar.
 class CountBadge extends StatelessWidget {
   const CountBadge(this.count, {super.key});
   final int count;
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final solid = MediaQuery.of(context).highContrast;
     final shape = BorderRadius.circular(99);
+    final fill = solid
+        ? c.primary
+        : dark
+            ? c.primary.withValues(alpha: 0.26)
+            : Color.alphaBlend(c.primary.withValues(alpha: 0.18), Colors.white.withValues(alpha: 0.35));
     return Container(
-      decoration: BoxDecoration(borderRadius: shape, boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 2))]),
+      decoration: BoxDecoration(borderRadius: shape, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.22 : 0.12), blurRadius: 6, offset: const Offset(0, 2))]),
       child: ClipRRect(
         borderRadius: shape,
         child: BackdropFilter(
@@ -601,17 +608,20 @@ class CountBadge extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: shape,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 0.8),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color.alphaBlend(Colors.white.withValues(alpha: 0.28), c.primary.withValues(alpha: 0.82)), c.primary.withValues(alpha: 0.82)],
-              ),
+              color: fill,
+              border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.45 : 0.85), width: 1),
             ),
             child: Text(
               count > 99 ? '99+' : '$count',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, height: 1.2, color: c.onPrimary, fontFeatures: const [FontFeature.tabularFigures()]),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+                color: solid ? c.onPrimary : dark ? Colors.white : c.link,
+                shadows: dark && !solid ? [Shadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 1, offset: const Offset(0, 1))] : null,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),

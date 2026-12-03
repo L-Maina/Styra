@@ -533,7 +533,7 @@
     "INSUFFICIENT_BALANCE": "That's more than your available balance.",
     "BELOW_MINIMUM": "Payouts start at KSh 100.",
     "SERVER_ERROR": "Something went wrong on our side. Try again in a minute. If it keeps happening, quote ref {ref}.",
-    "NETWORK": "You seem to be offline. Check your connection and try again.",
+    "NETWORK": "Can't reach Styra right now. Check your connection, then try again.",
     "phoneInvalid": "Enter a Kenyan phone number, like 0712 345 678.",
     "details": "Details: {ref}",
     "TOO_EARLY": "You can mark this once the appointment has started.",
