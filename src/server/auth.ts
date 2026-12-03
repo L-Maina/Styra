@@ -94,6 +94,8 @@ const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /** Cookie-authenticated writes must come from our own origin (CSRF). Bearer requests carry no ambient credential. */
 function assertSameOrigin(req: Request) {
+  // Browsers label every request; a cross-site one is refused even when it has no Origin header.
+  if (req.headers.get('sec-fetch-site') === 'cross-site') throw new AppError('FORBIDDEN_ORIGIN', 'request came from another site', 403);
   const origin = req.headers.get('origin');
   if (!origin) return;
   const allowed = new Set([new URL(req.url).origin, process.env.APP_URL].filter(Boolean) as string[]);

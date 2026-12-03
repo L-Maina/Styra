@@ -554,7 +554,8 @@
     "ADMIN_ONLY": "That's for Styra admins.",
     "DOCUMENT_TYPE": "That file isn't a photo or PDF. Use JPEG, PNG, WebP or PDF.",
     "VERIFICATION_INCOMPLETE": "Add both sides of your ID and pin your location first.",
-    "VERIFICATION_REQUIRED": "Verify your business before requesting a payout."
+    "VERIFICATION_REQUIRED": "Verify your business before requesting a payout.",
+    "TOO_MANY_HOLDS": "You have a few bookings waiting for payment. Pay for one or let it expire, then book again."
   },
   "notify": {
     "smsConfirmed": "Booking confirmed: {business}, {time}. See you there.",

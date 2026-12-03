@@ -2,7 +2,7 @@ import { deleteAccountInput, updateProfileInput } from '@/contracts/auth';
 import { clearedSessionCookie, requireUser } from '@/server/auth';
 import { getDb } from '@/server/db-pool';
 import { ok, readJson, route } from '@/server/http';
-import { deleteAccount, getAccount, updateProfile } from '@/server/services/account';
+import { deleteAccount, getAccount, updateProfile, rateLimit } from '@/server/services/account';
 
 export const GET = route(async (req) => {
   const db = getDb();
@@ -13,6 +13,7 @@ export const GET = route(async (req) => {
 export const PATCH = route(async (req) => {
   const db = getDb();
   const user = await requireUser(db, req);
+  await rateLimit(db, `profile:${user.id}`, 30, 3600);
   return ok({ account: await updateProfile(db, user, await readJson(req, updateProfileInput)) });
 });
 

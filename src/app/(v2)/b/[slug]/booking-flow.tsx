@@ -134,7 +134,13 @@ export function BookingFlow({
   }, [business.slug, serviceId, date, staffChoice, days]);
 
   useEffect(() => {
-    if (open && step === 'time') void loadSlots();
+    if (!(open && step === 'time')) return;
+    // Load after the effect has run (not inside it), and skip it if the sheet closed meanwhile.
+    let live = true;
+    void Promise.resolve().then(() => live && loadSlots());
+    return () => {
+      live = false;
+    };
   }, [open, step, loadSlots]);
 
   const close = useCallback(() => {

@@ -1,3 +1,4 @@
+import { rateLimit } from '@/server/services/account';
 import { sendMessageInput } from '@/contracts/booking';
 import { requireUser } from '@/server/auth';
 import { getDb } from '@/server/db-pool';
@@ -18,6 +19,7 @@ export const POST = route<Ctx>(async (req, { params }) => {
   const { id } = await params;
   const db = getDb();
   const user = await requireUser(db, req, ['CUSTOMER', 'PROVIDER']);
+  await rateLimit(db, `message:${user.id}`, 60, 600);
   const { body } = await readJson(req, sendMessageInput);
   return ok({ message: await sendMessage(db, user, id, body) }, 201);
 });

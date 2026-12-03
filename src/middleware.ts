@@ -53,7 +53,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
-  response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
+  response.headers.set('Content-Security-Policy', contentSecurityPolicy(pathname));
 
   // ── Set CSRF cookie only when needed ──
   // Re-use existing token to avoid breaking multi-tab sessions and to allow
@@ -71,7 +71,8 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     // Only allow specific origins
     const allowedOrigins = [
       process.env.NEXT_PUBLIC_APP_URL || 'https://styra-silk.vercel.app',
-      'http://localhost:3000',
+      // A local page is only trusted while developing, never on the live site.
+      process.env.NODE_ENV !== 'production' ? 'http://localhost:3000' : '',
     ].filter(Boolean);
 
     if (origin && allowedOrigins.includes(origin)) {
@@ -87,6 +88,31 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   }
 
   return response;
+}
+
+/**
+ * Content Security Policy. v2 pages: scripts, styles and fonts from this site only (Next.js's inline
+ * bootstrap needs 'unsafe-inline'; dev also needs 'unsafe-eval' for fast refresh), connections to this
+ * site and Supabase, images from any https source (map tiles, photos), no plugins, no <base>, forms
+ * post only here, never framed. Legacy v1 pages keep the framing rule only, so nothing there breaks.
+ */
+function contentSecurityPolicy(pathname: string): string {
+  if (pathname.startsWith('/legacy')) return "frame-ancestors 'none'";
+  const dev = process.env.NODE_ENV !== 'production';
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${dev ? ' ws: http://localhost:*' : ''}`,
+    "media-src 'self' blob: https:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ');
 }
 
 export const config = {

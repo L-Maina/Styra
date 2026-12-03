@@ -6,6 +6,8 @@ export type PayMethod = 'MPESA' | 'PAYSTACK' | 'FAKE';
 
 /** The fake provider confirms instantly. It never runs in production unless explicitly enabled. */
 export function fakePaymentsEnabled(): boolean {
+  // Never on the live site, whatever the flags say: a test payment there would confirm unpaid bookings.
+  if (process.env.VERCEL_ENV === 'production') return false;
   if (process.env.STYRA_FAKE_PAYMENTS === '1') return true;
   return process.env.NODE_ENV !== 'production' && process.env.VERCEL_ENV !== 'production';
 }

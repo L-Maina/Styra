@@ -1,3 +1,4 @@
+import { rateLimit } from '@/server/services/account';
 import { z } from 'zod';
 import { AppError } from '@/core/errors';
 import { requireUser } from '@/server/auth';
@@ -17,6 +18,7 @@ export const GET = route(async (req) => {
 export const POST = route(async (req) => {
   const db = getDb();
   const user = await requireUser(db, req, ['PROVIDER']);
+  await rateLimit(db, `upload:${user.id}`, 30, 3600);
   const form = await req.formData().catch(() => null);
   const file = form?.get('file');
   if (!form || !(file instanceof File)) throw new AppError('VALIDATION', 'attach a photo', 422);

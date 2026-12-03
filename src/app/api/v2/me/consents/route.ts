@@ -1,3 +1,4 @@
+import { rateLimit } from '@/server/services/account';
 import { consentInput } from '@/contracts/auth';
 import { requireUser } from '@/server/auth';
 import { getDb } from '@/server/db-pool';
@@ -14,6 +15,7 @@ export const GET = route(async (req) => {
 export const POST = route(async (req) => {
   const db = getDb();
   const user = await requireUser(db, req);
+  await rateLimit(db, `consent:${user.id}`, 30, 3600);
   const input = await readJson(req, consentInput);
   const ua = req.headers.get('user-agent');
   const consents = 'agree' in input ? await agree(db, user, input.source, ua) : await setMarketing(db, user, input.marketing, input.source, ua);

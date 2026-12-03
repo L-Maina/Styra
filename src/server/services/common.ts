@@ -13,5 +13,6 @@ export const iso = (d: unknown) => (d ? new Date(d as string).toISOString() : nu
 
 /** The caller's IP for rate limits (Vercel sets x-forwarded-for; the first entry is the client). */
 export function clientIp(req: Request): string {
-  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
+  // Vercel sets these itself (and overwrites any x-forwarded-for a client sends), so they can be trusted there.
+  return req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
 }

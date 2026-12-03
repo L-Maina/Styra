@@ -92,7 +92,17 @@ export async function listProviderBookings(db: Db, user: SessionUser) {
   return rows.map((r) => toDto(r, 'PROVIDER'));
 }
 
+/** How many unpaid holds one customer may have at a time. */
+export const MAX_OPEN_HOLDS = 3;
+
 export async function createBooking(db: Db, user: SessionUser, input: { serviceId: string; staffId?: string; startAt: string; notes?: string }, now: Date) {
+  // A held slot blocks it for everyone else until it's paid or the hold runs out, so one person can hold
+  // only a few at once (stops anyone from emptying a business's calendar with unpaid holds).
+  const [{ n }] = await db.query<{ n: unknown }>(
+    `select count(*) as n from styra.bookings where customer_id = $1 and status = 'PENDING' and expires_at > $2`,
+    [user.id, now],
+  );
+  if (Number(n) >= MAX_OPEN_HOLDS) throw new AppError('TOO_MANY_HOLDS', 'too many unpaid bookings held at once', 429);
   const b = await createEngine(db).createBooking({ customerId: user.id, serviceId: input.serviceId, staffId: input.staffId, startAt: new Date(input.startAt), notes: input.notes }, now);
   return getBooking(db, user, b.code);
 }
