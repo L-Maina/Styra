@@ -30,13 +30,15 @@ class Glass extends StatelessWidget {
     final opaque = media.highContrast;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final shape = BorderRadius.circular(radius);
+    // A box with a gradient ignores its colour, so the fill is carried inside the gradient: the specular
+    // sheen at the top-left blended over the fill, fading to the plain fill.
+    final fill = tint ?? (clear ? c.glassBarFill : c.glassFill);
+    final sheen = Colors.white.withValues(alpha: dark ? 0.10 : 0.35);
     final body = Container(
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: shape,
-        color: opaque
-            ? c.surface
-            : (tint ?? (clear ? c.glassBarFill : c.glassFill)),
+        color: opaque ? c.surface : null,
         border: Border.all(
           color: opaque
               ? c.foreground.withValues(alpha: 0.4)
@@ -49,10 +51,7 @@ class Glass extends StatelessWidget {
             : LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: dark ? 0.10 : 0.35),
-                  Colors.white.withValues(alpha: 0),
-                ],
+                colors: [Color.alphaBlend(sheen, fill), fill],
                 stops: const [0, 0.45],
               ),
       ),

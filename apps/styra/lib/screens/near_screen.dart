@@ -221,7 +221,7 @@ class _NearScreenState extends State<NearScreen> with TickerProviderStateMixin {
               Align(
                 alignment: Alignment.bottomLeft,
                 child: Padding(
-                  padding: EdgeInsets.only(left: 12, bottom: MediaQuery.viewPaddingOf(context).bottom + (phase == _Phase.ready ? 172 : 86)),
+                  padding: EdgeInsets.only(left: 12, bottom: MediaQuery.viewPaddingOf(context).bottom + (phase == _Phase.ready ? 172 : 82)),
                   child: Text('Esri, HERE, Garmin, © OpenStreetMap contributors', style: TextStyle(fontSize: 10, color: c.foreground.withValues(alpha: 0.6))),
                 ),
               ),

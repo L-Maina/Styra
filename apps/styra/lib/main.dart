@@ -162,7 +162,11 @@ class _Shell extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) context.go('/');
       },
-      child: Scaffold(
+      // Every tab sets the status bar for its theme, so a screen that changed it (the business cover)
+      // never leaves it behind.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: Scaffold(
         extendBody: true,
         body: Aurora(child: child),
         bottomNavigationBar: SafeArea(
@@ -210,6 +214,7 @@ class _Shell extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
