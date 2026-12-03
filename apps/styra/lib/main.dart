@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'core/attention.dart';
 import 'core/copy.dart';
 import 'core/prefs.dart';
 import 'core/session.dart';
@@ -20,6 +21,7 @@ import 'screens/near_screen.dart';
 import 'screens/profile_screen.dart';
 import 'theme/glass.dart';
 import 'theme/tokens.dart';
+import 'widgets/kit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -173,11 +175,35 @@ class _ShellState extends State<_Shell> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(milliseconds: 350), (_) => _sample());
+    // Attention: badges on Bookings and Messages, and a glass pop-up for what's new (no bell).
+    final a = Attention.instance;
+    a.onAlert = (title, body, link) {
+      if (!mounted) return;
+      showToast(context, title, body: body, icon: link != null && link.startsWith('/messages') ? Icons.chat_bubble_rounded : Icons.event_available_rounded, onTap: link == null ? null : () => context.push(link));
+    };
+    a.addListener(_refresh);
+    Session.instance.addListener(_session);
+    _session();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  void _session() => Session.instance.signedIn ? Attention.instance.start() : Attention.instance.stop();
+
+  @override
+  void didUpdateWidget(covariant _Shell old) {
+    super.didUpdateWidget(old);
+    // Opening Bookings or Messages marks things read on the server; refresh the badges soon after.
+    if (old.location != widget.location) Future.delayed(const Duration(milliseconds: 1500), Attention.instance.poll);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    Attention.instance.removeListener(_refresh);
+    Session.instance.removeListener(_session);
     super.dispose();
   }
 
@@ -278,7 +304,10 @@ class _ShellState extends State<_Shell> {
                         child: Semantics(
                           selected: i == index,
                           button: true,
-                          label: t(key),
+                          label: () {
+                            final n = path == '/bookings' ? Attention.instance.updates : path == '/messages' ? Attention.instance.messages : 0;
+                            return n > 0 ? '${t(key)}, $n' : t(key);
+                          }(),
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
@@ -295,7 +324,13 @@ class _ShellState extends State<_Shell> {
                                     key: ValueKey(i == index),
                                     tween: ColorTween(end: i == index ? accent : ink.withValues(alpha: 0.78)),
                                     duration: Motion.base,
-                                    builder: (_, col, _) => Icon(i == index ? iconOn : icon, size: 24, color: col),
+                                    builder: (_, col, _) {
+                                      final count = path == '/bookings' ? Attention.instance.updates : path == '/messages' ? Attention.instance.messages : 0;
+                                      return Stack(clipBehavior: Clip.none, children: [
+                                        Icon(i == index ? iconOn : icon, size: 24, color: col),
+                                        if (count > 0) Positioned(right: -10, top: -6, child: CountBadge(count)),
+                                      ]);
+                                    },
                                   ),
                                 ),
                                 const SizedBox(height: 2),

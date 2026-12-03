@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
+import '../core/attention.dart';
 import '../core/copy.dart';
 import '../core/format.dart';
 import '../core/session.dart';
@@ -142,12 +143,15 @@ class _ThreadScreenState extends State<ThreadScreen> {
   @override
   void initState() {
     super.initState();
+    Attention.instance.openConversation = widget.id;
     load();
     poll = Timer.periodic(const Duration(seconds: 4), (_) => load(after: true));
   }
 
   @override
   void dispose() {
+    if (Attention.instance.openConversation == widget.id) Attention.instance.openConversation = null;
+    Attention.instance.poll();
     poll?.cancel();
     super.dispose();
   }

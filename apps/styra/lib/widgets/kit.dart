@@ -747,7 +747,9 @@ class _SkeletonState extends State<Skeleton>
 
   @override
   Widget build(BuildContext context) {
-    final base = context.c.foreground.withValues(alpha: 0.07);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = context.c.foreground.withValues(alpha: dark ? 0.07 : 0.10);
+    final shine = dark ? context.c.foreground.withValues(alpha: 0.13) : Colors.white.withValues(alpha: 0.85);
     final still = MediaQuery.of(context).disableAnimations;
     return AnimatedBuilder(
       animation: a,
@@ -764,7 +766,7 @@ class _SkeletonState extends State<Skeleton>
                   end: Alignment(-0.5 + a.value * 3, 0),
                   colors: [
                     base,
-                    context.c.foreground.withValues(alpha: 0.13),
+                    Color.alphaBlend(shine, base),
                     base,
                   ],
                 ),
@@ -826,12 +828,12 @@ Future<T?> showGlassSheet<T>(
 }
 
 /// A brief glass toast at the top (saved, sent, copied). Replaces the Material snackbar.
-void showToast(BuildContext context, String message, {bool error = false}) {
+void showToast(BuildContext context, String message, {bool error = false, String? body, VoidCallback? onTap, IconData? icon}) {
   final overlay = Overlay.of(context, rootOverlay: true);
   late OverlayEntry entry;
   entry = OverlayEntry(
     builder: (ctx) =>
-        _Toast(message: message, error: error, onDone: () => entry.remove()),
+        _Toast(message: message, body: body, icon: icon, onTap: onTap, error: error, onDone: () => entry.remove()),
   );
   overlay.insert(entry);
   HapticFeedback.lightImpact();
@@ -842,8 +844,14 @@ class _Toast extends StatefulWidget {
     required this.message,
     required this.error,
     required this.onDone,
+    this.body,
+    this.onTap,
+    this.icon,
   });
   final String message;
+  final String? body;
+  final VoidCallback? onTap;
+  final IconData? icon;
   final bool error;
   final VoidCallback onDone;
   @override
@@ -858,7 +866,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 2600), () async {
+    Future.delayed(Duration(milliseconds: widget.onTap != null ? 5000 : 2600), () async {
       if (!mounted) return;
       await a.reverse();
       widget.onDone();
@@ -900,22 +908,26 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                   horizontal: 16,
                   vertical: 14,
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      widget.error
-                          ? Icons.error_outline_rounded
-                          : Icons.check_circle_rounded,
-                      color: widget.error ? c.danger : c.success,
-                    ),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onTap == null
+                      ? null
+                      : () async {
+                          widget.onTap!();
+                          await a.reverse();
+                          widget.onDone();
+                        },
+                  child: Row(children: [
+                    Icon(widget.icon ?? (widget.error ? Icons.error_outline_rounded : Icons.check_circle_rounded), color: widget.error ? c.danger : widget.icon != null ? c.link : c.success),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        widget.message,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text(widget.message, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        if (widget.body != null) Text(widget.body!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted, fontSize: 13)),
+                      ]),
                     ),
-                  ],
+                    if (widget.onTap != null) Icon(Icons.chevron_right_rounded, color: c.muted),
+                  ]),
                 ),
               ),
             ),
