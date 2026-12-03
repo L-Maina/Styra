@@ -33,7 +33,7 @@ describe.skipIf(!reachable)('auth API (real Postgres)', () => {
     if (db) await db.drop();
   }, 30_000);
 
-  const creds = { email: 'Amina@Example.test', password: 'correct horse 42', name: 'Amina Wanjiru' };
+  const creds = { email: 'Amina@Example.test', password: 'correct horse 42', name: 'Amina Wanjiru', acceptTerms: true };
 
   test('register creates a customer and a session cookie', async () => {
     const { res, json } = await call(routes.register.POST, { method: 'POST', body: creds });

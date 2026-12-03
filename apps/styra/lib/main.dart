@@ -8,7 +8,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/attention.dart';
+import 'core/api.dart';
 import 'core/copy.dart';
+import 'core/saved.dart';
 import 'core/prefs.dart';
 import 'core/session.dart';
 import 'screens/auth_screen.dart';
@@ -16,11 +18,13 @@ import 'screens/bookings_screen.dart';
 import 'screens/business_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/launch_screen.dart';
+import 'screens/legal_screen.dart';
 import 'screens/messages_screen.dart';
 import 'screens/near_screen.dart';
 import 'screens/profile_screen.dart';
 import 'theme/glass.dart';
 import 'theme/tokens.dart';
+import 'widgets/feedback_button.dart';
 import 'widgets/kit.dart';
 
 Future<void> main() async {
@@ -102,6 +106,7 @@ final _router = GoRouter(
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/saved', builder: (_, _) => const SavedScreen()),
     GoRoute(path: '/forgot', builder: (_, _) => const ForgotScreen()),
+    GoRoute(path: '/legal/:doc', builder: (_, s) => LegalScreen(doc: s.pathParameters['doc']!)),
   ],
 );
 
@@ -190,7 +195,31 @@ class _ShellState extends State<_Shell> {
     if (mounted) setState(() {});
   }
 
-  void _session() => Session.instance.signedIn ? Attention.instance.start() : Attention.instance.stop();
+  void _session() {
+    Session.instance.signedIn ? Attention.instance.start() : Attention.instance.stop();
+    Saved.instance.load();
+    _checkConsent();
+  }
+
+  bool _asking = false;
+  /// Accounts from before consent records, or after the policies change, agree once before carrying on.
+  Future<void> _checkConsent() async {
+    if (!Session.instance.signedIn || _asking) return;
+    try {
+      final d = await Api.instance.get('/me/consents');
+      if ((d['consents'] as Map)['needsAgreement'] != true || !mounted) return;
+    } catch (_) {
+      return;
+    }
+    _asking = true;
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      pageBuilder: (ctx, _, _) => const _ConsentGate(),
+    );
+    _asking = false;
+  }
 
   @override
   void didUpdateWidget(covariant _Shell old) {
@@ -347,6 +376,67 @@ class _ShellState extends State<_Shell> {
                   ]),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "We've updated our terms": read them, then agree. Can't be dismissed without agreeing.
+class _ConsentGate extends StatelessWidget {
+  const _ConsentGate();
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return PopScope(
+      canPop: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Glass(
+              radius: 32,
+              clear: true,
+              tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
+              padding: const EdgeInsets.all(22),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: c.primary.withValues(alpha: 0.16)),
+                    child: Icon(Icons.description_outlined, color: c.link),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(t('consent.updatedTitle'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 6),
+                Text(t('consent.updatedBody'), textAlign: TextAlign.center, style: TextStyle(color: c.muted, height: 1.4)),
+                const SizedBox(height: 12),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  TextButton(onPressed: () => context.push('/legal/terms'), child: Text(t('consent.terms'), style: TextStyle(color: c.link, fontWeight: FontWeight.w700))),
+                  Text('·', style: TextStyle(color: c.muted)),
+                  TextButton(onPressed: () => context.push('/legal/privacy'), child: Text(t('consent.privacy'), style: TextStyle(color: c.link, fontWeight: FontWeight.w700))),
+                ]),
+                const SizedBox(height: 8),
+                FeedbackButton(
+                  label: t('consent.agree'),
+                  onAction: () async {
+                    try {
+                      await Api.instance.post('/me/consents', {'agree': true, 'source': 'APP'});
+                      Future.delayed(const Duration(milliseconds: 900), () {
+                        if (context.mounted) Navigator.of(context).pop();
+                      });
+                      return true;
+                    } catch (_) {
+                      return false;
+                    }
+                  },
+                ),
+              ]),
             ),
           ),
         ),

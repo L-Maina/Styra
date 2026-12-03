@@ -29,7 +29,7 @@ describe.skipIf(!reachable)('provider management (real Postgres)', () => {
       page: await load('businesses/[slug]'),
       slots: await load('businesses/[slug]/slots'),
     });
-    for (const who of ['owner', 'other', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@pm.test`, password: 'correct horse 42', name: who } })).data.token;
+    for (const who of ['owner', 'other', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@pm.test`, password: 'correct horse 42', acceptTerms: true, name: who } })).data.token;
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@pm.test'`;
     const biz = (await call(r.business.POST, { token: tk.owner, body: { name: 'Crown Cuts', category: 'BARBER', city: 'Nairobi' } })).data.business;
     await call(r.approve.POST, { token: tk.admin, body: {}, params: { id: biz.id } });

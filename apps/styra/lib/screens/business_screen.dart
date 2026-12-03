@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../core/api.dart';
 import '../core/copy.dart';
 import '../core/format.dart';
+import '../core/saved.dart';
 import '../core/session.dart';
 import '../theme/glass.dart';
 import '../theme/tokens.dart';
@@ -60,10 +61,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
         methods = ((d['paymentMethods'] as List?) ?? const []).cast<String>();
         error = null;
       });
-      if (Session.instance.signedIn && Session.instance.role == 'CUSTOMER') {
-        final f = await Api.instance.get('/favourites');
-        if (mounted) setState(() => saved = (f['items'] as List).any((x) => (x as Map)['slug'] == widget.slug));
-      }
+      if (mounted) setState(() => saved = Saved.instance.has(widget.slug));
     } on ApiFailure catch (e) {
       if (mounted) setState(() => error = e.message);
     }
@@ -74,18 +72,12 @@ class _BusinessScreenState extends State<BusinessScreen> {
       context.push('/signin?next=/b/${widget.slug}');
       return;
     }
-    final next = !saved;
-    setState(() => saved = next);
+    setState(() => saved = !saved);
     HapticFeedback.lightImpact();
-    try {
-      next ? await Api.instance.put('/favourites/${widget.slug}') : await Api.instance.delete('/favourites/${widget.slug}');
-      if (mounted) showToast(context, next ? t('saved.add') : t('saved.remove'));
-    } on ApiFailure catch (e) {
-      if (mounted) {
-        setState(() => saved = !next);
-        showToast(context, e.message, error: true);
-      }
-    }
+    final next = await Saved.instance.toggle(widget.slug);
+    if (!mounted) return;
+    setState(() => saved = Saved.instance.has(widget.slug));
+    showToast(context, next == null ? t('errors.NETWORK') : next ? t('saved.add') : t('saved.remove'), error: next == null);
   }
 
   Future<void> message() async {

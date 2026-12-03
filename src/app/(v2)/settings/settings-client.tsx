@@ -2,7 +2,9 @@
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, LogOut, Monitor, Palette, ShieldCheck, Smartphone, Trash2, UserRound } from 'lucide-react';
+import Link from 'next/link';
+import { Bell, Download, FileLock2, LogOut, Monitor, Palette, ShieldCheck, Smartphone, Trash2, UserRound } from 'lucide-react';
+import { CookieSettingsButton } from '@/components/v2/cookie-consent';
 import { toast } from 'sonner';
 import { t } from '@/core/copy';
 import { formatDate } from '@/core/format';
@@ -32,7 +34,8 @@ function Group({ icon: Icon, title, children }: { icon: typeof UserRound; title:
   );
 }
 
-export function SettingsClient({ account, sessions: initialSessions }: { account: Account; sessions: Device[] }) {
+export function SettingsClient({ account, sessions: initialSessions, consents }: { account: Account; sessions: Device[]; consents: { agreedAt: string | null; marketing: boolean } }) {
+  const [marketing, setMarketing] = useState(consents.marketing);
   const router = useRouter();
   const [prefs, setPrefs] = useState(account.notifications);
   const [devices, setDevices] = useState(initialSessions);
@@ -201,6 +204,66 @@ export function SettingsClient({ account, sessions: initialSessions }: { account
               {t('settings.signOutOthers')}
             </FeedbackButton>
           )}
+        </div>
+      </Group>
+
+      <Group icon={FileLock2} title={t('data.title')}>
+        <p className="mb-4 text-[15px] text-muted-foreground">
+          {consents.agreedAt ? t('data.agreedTo', { date: formatDate(new Date(consents.agreedAt)) }) : t('data.notAgreed')}
+        </p>
+        <div className="flex items-center gap-3 border-y border-[var(--hairline)] py-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[16px] font-semibold">{t('data.marketing')}</p>
+            <p className="text-[13px] text-muted-foreground">{t('data.marketingLead')}</p>
+          </div>
+          <Switch
+            checked={marketing}
+            label={t('data.marketing')}
+            onChange={async (next) => {
+              setMarketing(next);
+              try {
+                await api('/me/consents', { body: { marketing: next, source: 'WEB' } });
+                setPrefs((p) => ({ ...p, promotions: next }));
+              } catch (e) {
+                setMarketing(!next);
+                toast.error((e as ApiFailure).message);
+              }
+            }}
+          />
+        </div>
+        <div className="py-4">
+          <p className="text-[16px] font-semibold">{t('data.download')}</p>
+          <p className="mb-3 text-[13px] text-muted-foreground">{t('data.downloadLead')}</p>
+          <FeedbackButton
+            tone="secondary"
+            className="min-h-12 w-full sm:w-auto sm:px-6"
+            onAction={async () => {
+              const res = await fetch('/api/v2/me/export', { credentials: 'same-origin' });
+              if (!res.ok) {
+                const j = await res.json().catch(() => null);
+                toast.error(j?.error ? new ApiFailure(j.error.code).message : t('errors.SERVER_ERROR'));
+                return false;
+              }
+              const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'styra-my-data.json';
+              const url = URL.createObjectURL(await res.blob());
+              const a = Object.assign(document.createElement('a'), { href: url, download: name });
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 2000);
+              toast(t('data.downloaded'));
+              return true;
+            }}
+          >
+            <Download aria-hidden className="size-4" />
+            {t('data.download')}
+          </FeedbackButton>
+        </div>
+        <div className="flex flex-wrap gap-2 border-t border-[var(--hairline)] pt-4">
+          <CookieSettingsButton />
+          {(['terms', 'privacy', 'cookies'] as const).map((k) => (
+            <Link key={k} href={`/legal/${k}`} className="glass press inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--input)]">
+              {t(`legal.${k}Title` as 'legal.termsTitle')}
+            </Link>
+          ))}
         </div>
       </Group>
 

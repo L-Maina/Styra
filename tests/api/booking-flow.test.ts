@@ -37,7 +37,7 @@ describe.skipIf(!reachable)('scripted API run: browse, book, pay, complete, conf
       tick: await load('cron/tick'),
     });
     for (const [who, email] of [['owner', 'owner@kinyozi.test'], ['customer', 'amina@example.test'], ['other', 'otieno@example.test'], ['admin', 'admin@styra.test']]) {
-      const res = await call(r.register.POST, { body: { email, password: 'correct horse 42', name: who } });
+      const res = await call(r.register.POST, { body: { email, password: 'correct horse 42', acceptTerms: true, name: who } });
       t[who] = res.data.token;
     }
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@styra.test'`;

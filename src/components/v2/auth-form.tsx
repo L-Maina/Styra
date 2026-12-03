@@ -31,6 +31,12 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
     if (state !== 'idle') return;
     const form = new FormData(e.currentTarget);
     const get = (k: string) => String(form.get(k) ?? '').trim();
+    if (mode === 'signup' && form.get('acceptTerms') !== 'on') {
+      setError(t('consent.required'));
+      setFields({ acceptTerms: 'REQUIRED' });
+      setShake((s) => s + 1);
+      return;
+    }
     setState('busy');
     setError(null);
     setFields({});
@@ -39,7 +45,15 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
         body:
           mode === 'signin'
             ? { email: get('email'), password: String(form.get('password') ?? ''), remember: form.get('remember') === 'on' }
-            : { email: get('email'), password: String(form.get('password') ?? ''), name: get('name'), phone: get('phone') || undefined },
+            : {
+                email: get('email'),
+                password: String(form.get('password') ?? ''),
+                name: get('name'),
+                phone: get('phone') || undefined,
+                acceptTerms: form.get('acceptTerms') === 'on',
+                marketing: form.get('marketing') === 'on',
+                source: 'WEB',
+              },
       });
       setState('done');
       const first = res.user.name.split(' ')[0];
@@ -124,6 +138,12 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
                   <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t('auth.phonePlaceholder')} className="field font-normal tabular-nums" aria-invalid={Boolean(fields.phone) || undefined} />
                 </label>
               )}
+              {mode === 'signup' && (
+                <div className="space-y-1 pt-1">
+                  <Checkbox name="acceptTerms" required aria-invalid={Boolean(fields.acceptTerms) || undefined} label={<AgreeLabel />} />
+                  <Checkbox name="marketing" label={t('consent.marketing')} />
+                </div>
+              )}
               {mode === 'signin' && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Checkbox name="remember" defaultChecked label={t('auth.remember')} />
@@ -147,6 +167,22 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** "I agree to the Terms of use and Privacy policy", with both names as links that open in a new tab. */
+function AgreeLabel() {
+  const [before, rest] = t('consent.agreeLabel').split('{terms}');
+  const [middle, after] = (rest ?? '').split('{privacy}');
+  const link = 'font-semibold text-link underline underline-offset-4';
+  return (
+    <>
+      {before}
+      <a href="/legal/terms" target="_blank" rel="noopener" className={link}>{t('consent.terms')}</a>
+      {middle}
+      <a href="/legal/privacy" target="_blank" rel="noopener" className={link}>{t('consent.privacy')}</a>
+      {after}
+    </>
   );
 }
 

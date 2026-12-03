@@ -37,7 +37,7 @@ describe.skipIf(!reachable)('earnings, payouts, refunds and disputes (real Postg
       action: await load('bookings/[code]/[action]'),
       view: await load('bookings/[code]'),
     });
-    for (const who of ['owner', 'customer', 'admin']) t[who] = (await call(r.register.POST, { body: { email: `${who}@m.test`, password: 'correct horse 42', name: who } })).data.token;
+    for (const who of ['owner', 'customer', 'admin']) t[who] = (await call(r.register.POST, { body: { email: `${who}@m.test`, password: 'correct horse 42', acceptTerms: true, name: who } })).data.token;
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@m.test'`;
     const biz = (await call(r.proBusiness.POST, { token: t.owner, body: { name: 'Fade House', category: 'BARBER', city: 'Nairobi' } })).data.business;
     service = (await call(r.proServices.POST, { token: t.owner, body: { name: 'Skin fade', category: 'BARBER', durationMin: 30, priceMinor: 150000 } })).data.service;

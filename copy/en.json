@@ -787,5 +787,189 @@
     "legal": "Terms and privacy",
     "terms": "Terms of use",
     "privacy": "Privacy policy"
+  },
+  "legal": {
+    "updated": "Last updated 3 December 2026",
+    "contact": "privacy@styra.app",
+    "nav": "Legal",
+    "termsTitle": "Terms of use",
+    "privacyTitle": "Privacy policy",
+    "cookiesTitle": "Cookie policy",
+    "termsLead": "The agreement between you and Styra when you use the app or the website.",
+    "privacyLead": "What we collect, why, who sees it, and how you stay in control of it.",
+    "cookiesLead": "The small files and on-device storage the Styra website uses, and the choices you have.",
+    "summary": "In short",
+    "termsSummary": "Book and pay through Styra. Your payment is held until you confirm the service. Cancel free up to 24 hours before; inside 24 hours, half the price is kept as a fee. Be honest and respectful, and keep payments on Styra.",
+    "privacySummary": "We use your details to run your bookings and payments, keep accounts safe and meet the law. We never sell your data. You can see, download, correct or delete it from Settings.",
+    "cookiesSummary": "Only the cookies that keep you signed in and secure are always on. Anything else waits for your choice, and you can change it at any time.",
+    "terms": [
+      {
+        "q": "1. About these terms",
+        "a": "Styra is a marketplace in Kenya that connects people who want grooming services with the businesses that provide them: barbers, braiders, salons, nail technicians, spas and others. These terms apply whenever you use the Styra app or website. By creating an account you agree to them and to our Privacy policy. If you don't agree, don't use Styra."
+      },
+      {
+        "q": "2. Your account",
+        "a": "You need to be 18 or older to have an account, or to use Styra with a parent or guardian's permission. Give accurate details and keep them up to date. Keep your password to yourself; you're responsible for what happens on your account. One person, one account. We may suspend or close accounts that break these terms or put other people at risk."
+      },
+      {
+        "q": "3. How Styra works",
+        "a": "Businesses list their services, prices, team and opening hours. When you book, you're making an agreement with that business for the service. Styra runs the booking, holds the payment and helps when something goes wrong, but the business provides the service and is responsible for its quality and safety."
+      },
+      {
+        "q": "4. Paying",
+        "a": "You pay when you book, through the payment methods shown at checkout (such as M-Pesa). Styra holds the payment. It's passed to the business after you confirm the service, or 24 hours after the business marks it done if you don't respond. Styra keeps a commission from the business's share. Prices are in Kenyan shillings and include anything shown at checkout. Pay only through Styra: payments made outside the app aren't covered by these terms."
+      },
+      {
+        "q": "5. Cancelling",
+        "a": "You can cancel up to 24 hours before the appointment for free, and you get the full amount back. Inside 24 hours, a cancellation fee of half the price applies and you get the other half back. If the business declines or cancels your booking, you get the full amount back. A booking that isn't paid for in time is released and nothing is charged."
+      },
+      {
+        "q": "6. When something goes wrong",
+        "a": "If the service wasn't what you booked, use Report a problem on the booking before you confirm it. The payment stays held while Styra support looks at what happened, and may ask both sides for details. Styra then decides whether the payment goes to the business, back to you, or is split between you. Nothing in these terms takes away your rights under Kenyan consumer protection law."
+      },
+      {
+        "q": "7. Reviews and messages",
+        "a": "Reviews must be honest and about a visit you actually made. Messages are for arranging and discussing your bookings. Don't post anything unlawful, abusive, misleading or private about someone else. We may remove content that breaks these rules."
+      },
+      {
+        "q": "8. For businesses",
+        "a": "If you list a business, you agree to: keep your listing, prices and hours accurate; hold any licences your work needs; honour the bookings you accept; treat every customer with respect and without discrimination; and take payment only through Styra. Before payouts start, we verify the owner's ID, any business permit and the business location. Styra's commission is shown in your dashboard. Payouts follow the rules in section 4."
+      },
+      {
+        "q": "9. What's not allowed",
+        "a": "• Breaking the law or helping someone else to\n• Fake bookings, fake reviews or fake accounts\n• Taking or asking for payment outside Styra\n• Harassing, threatening or discriminating against anyone\n• Copying, scraping or overloading the service, or trying to get into accounts or systems that aren't yours\n• Pretending to be someone else"
+      },
+      {
+        "q": "10. Our responsibility",
+        "a": "We work to keep Styra available and accurate, but we can't promise it will always be uninterrupted or error-free. As far as the law allows, Styra isn't responsible for indirect loss, or for the service a business provides. Nothing here limits any responsibility the law doesn't let us limit."
+      },
+      {
+        "q": "11. Ending your account",
+        "a": "You can delete your account at any time in Settings. We remove your personal details; bookings and payments stay on record, without your name, because the law requires financial records to be kept. We may suspend or close an account that breaks these terms, and we'll tell you why unless the law or someone's safety prevents it."
+      },
+      {
+        "q": "12. Changes to these terms",
+        "a": "If we change these terms in a way that matters, we'll tell you in the app and ask you to agree to the new version before you carry on. The date at the top shows which version is in force."
+      },
+      {
+        "q": "13. Law",
+        "a": "These terms are governed by the laws of Kenya, and the courts of Kenya can hear any dispute about them."
+      },
+      {
+        "q": "14. Contact",
+        "a": "For questions about these terms, use Help in the app or write to privacy@styra.app."
+      }
+    ],
+    "privacy": [
+      {
+        "q": "1. Who we are",
+        "a": "Styra is the data controller for the personal data described here, under Kenya's Data Protection Act, 2019. You can reach us at privacy@styra.app."
+      },
+      {
+        "q": "2. What we collect",
+        "a": "• Account: your name, email, phone number and a protected (hashed) version of your password, never the password itself.\n• Bookings: the business, service, time, price, status and any notes you add.\n• Payments: the M-Pesa number you pay with and payment references. We don't store card numbers.\n• Messages and reviews you write.\n• Saved businesses and your notification and privacy choices.\n• Location: only when you choose to share it on Near me, used to show what's close while you browse. We don't keep a history of where you've been.\n• For businesses: the owner's ID and business permit for verification, stored privately and seen only by the owner and Styra's reviewers, plus the business's location and photos.\n• Devices: which devices are signed in, and basic technical details such as the browser, so you can see and sign out of them."
+      },
+      {
+        "q": "3. Why we use it",
+        "a": "• To provide Styra: run bookings and payments, show your history and connect you with businesses (our contract with you).\n• To meet the law: keep financial records and respond to lawful requests.\n• To keep Styra safe: prevent fraud and abuse, secure accounts and resolve problems (our legitimate interests).\n• With your consent: send news and offers, use optional cookies and use your location. You can withdraw consent at any time."
+      },
+      {
+        "q": "4. Who we share it with",
+        "a": "• The business you book with sees your name, the service, the time and the messages you send them.\n• Payment providers such as Safaricom (M-Pesa) process your payments.\n• Service providers that run Styra for us, such as hosting, database and email delivery. They may only use the data to provide their service to us.\n• Authorities, when the law requires it.\nWe never sell your personal data."
+      },
+      {
+        "q": "5. Where it's kept",
+        "a": "Some of our service providers store data outside Kenya. When they do, we use providers and contract terms that give your data the protection the Data Protection Act requires."
+      },
+      {
+        "q": "6. How long we keep it",
+        "a": "We keep your data while your account is open. When you delete your account, your personal details are removed straight away. Records of bookings and payments are kept, without your name, for as long as tax and financial laws require. Business verification documents are kept while the business is listed and then deleted."
+      },
+      {
+        "q": "7. Your rights",
+        "a": "Under the Data Protection Act you can:\n• See the data we hold and get a copy (Settings, Privacy and data, Download my data)\n• Correct it (Settings, Personal details)\n• Delete it (Settings, Delete account)\n• Withdraw consent and object to optional uses (Settings, Privacy and data)\n• Move it to another service, using the download\nYou can also complain to the Office of the Data Protection Commissioner (ODPC) in Kenya. For anything else, write to privacy@styra.app."
+      },
+      {
+        "q": "8. Keeping it safe",
+        "a": "Passwords are hashed, verification documents are stored privately, connections are encrypted, and you can sign out of other devices at any time. If a breach puts you at risk, we'll tell you and the ODPC as the law requires."
+      },
+      {
+        "q": "9. Children",
+        "a": "Styra is for people 18 and over. Younger people may only use it with a parent or guardian's permission. If you think a child has given us their data without that, write to us and we'll remove it."
+      },
+      {
+        "q": "10. Changes",
+        "a": "If we change this policy in a way that matters, we'll tell you in the app and ask you to agree to the new version. The date at the top shows which version is in force."
+      }
+    ],
+    "cookies": [
+      {
+        "q": "What cookies are",
+        "a": "Cookies are small files a website stores in your browser. Similar on-device storage (local storage) works the same way. This policy covers both, on the Styra website. The app doesn't use cookies."
+      },
+      {
+        "q": "Essential (always on)",
+        "a": "These make the website work and keep it secure, so they can't be switched off:\n• styra_session: keeps you signed in. It can't be read by scripts on the page.\n• styra_cookies: remembers the choice you make here."
+      },
+      {
+        "q": "Preferences (your choice)",
+        "a": "These remember how you like the website:\n• theme: Automatic, Light or Dark appearance\n• styra.v2.seen: that you've seen the opening animation, so it doesn't play every time\nIf you turn these off, your choices last only until you close the tab."
+      },
+      {
+        "q": "Analytics (your choice)",
+        "a": "Styra doesn't use analytics cookies today. If we add them, they stay off unless you turn them on here."
+      },
+      {
+        "q": "Advertising",
+        "a": "Styra doesn't use advertising or tracking cookies, and doesn't let others place them."
+      },
+      {
+        "q": "Changing your mind",
+        "a": "Open Cookie settings at the bottom of any page, or in Settings, Privacy and data. Your choice is kept for this browser until the policy changes, when we'll ask again."
+      }
+    ]
+  },
+  "consent": {
+    "agreeLabel": "I agree to the {terms} and {privacy}",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "marketing": "Send me news and offers (optional)",
+    "required": "Agree to the Terms of use and Privacy policy to create an account.",
+    "updatedTitle": "We've updated our terms",
+    "updatedBody": "Read and agree to the new Terms of use and Privacy policy to keep using Styra.",
+    "agree": "I agree",
+    "read": "Read them",
+    "agreed": "Thanks. You're all set."
+  },
+  "cookies": {
+    "title": "Cookies on Styra",
+    "body": "We use essential cookies to keep you signed in and secure. With your OK, we'll also remember your appearance and other preferences.",
+    "acceptAll": "Accept all",
+    "essentialOnly": "Essential only",
+    "manage": "Choose",
+    "save": "Save choices",
+    "settings": "Cookie settings",
+    "essential": "Essential",
+    "essentialLead": "Signing in and security. Always on.",
+    "preferences": "Preferences",
+    "preferencesLead": "Remember your appearance and that you've seen the opening animation.",
+    "analytics": "Analytics",
+    "analyticsLead": "Not used today. If we add it, it stays off unless you turn it on.",
+    "alwaysOn": "Always on",
+    "saved": "Cookie choices saved",
+    "policy": "Cookie policy"
+  },
+  "data": {
+    "title": "Privacy and data",
+    "lead": "See what you agreed to, download your data, and choose what's optional.",
+    "agreedTo": "You agreed to the Terms and Privacy policy on {date}.",
+    "notAgreed": "You haven't agreed to the current Terms yet.",
+    "download": "Download my data",
+    "downloadLead": "A copy of your account, bookings, reviews, messages and choices, as a file.",
+    "downloaded": "Your data is ready",
+    "marketing": "News and offers",
+    "marketingLead": "Occasional emails about new features and offers. Off unless you turn it on.",
+    "legal": "Terms, privacy and cookies",
+    "deleteLead": "Removes your profile and sign-in. Bookings and payments stay on record without your name."
   }
 }

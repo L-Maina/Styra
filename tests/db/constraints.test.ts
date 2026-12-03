@@ -204,6 +204,7 @@ describe.skipIf(!reachable)('database money rules (real Postgres)', () => {
       ['ledger_accounts_kind_check', S.ACCOUNT_KINDS], ['journals_kind_check', S.JOURNAL_KINDS],
       ['refunds_status_check', S.REFUND_STATUSES], ['payouts_status_check', S.PAYOUT_STATUSES], ['payouts_method_check', S.PAYOUT_METHODS],
       ['disputes_status_check', S.DISPUTE_STATUSES], ['disputes_outcome_check', S.DISPUTE_OUTCOMES],
+      ['consents_kind_check', S.CONSENT_KINDS], ['consents_source_check', S.CONSENT_SOURCES],
     ];
     for (const [name, list] of checks) {
       const [row] = await sql`select pg_get_constraintdef(c.oid) as def from pg_constraint c join pg_namespace n on n.oid = c.connamespace where n.nspname = 'styra' and c.conname = ${name}`;

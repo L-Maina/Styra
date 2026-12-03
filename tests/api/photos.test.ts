@@ -46,7 +46,7 @@ describe.skipIf(!reachable)('business photos (real Postgres, local storage)', ()
       business: await load('businesses/[slug]'),
       list: await load('businesses'),
     });
-    for (const who of ['owner', 'other', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@p.test`, password: 'correct horse 42', name: who } })).data.token;
+    for (const who of ['owner', 'other', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@p.test`, password: 'correct horse 42', acceptTerms: true, name: who } })).data.token;
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@p.test'`;
     const biz = (await call(r.proBusiness.POST, { token: tk.owner, body: { name: 'Glow Nails', category: 'NAILS', city: 'Nairobi' } })).data.business;
     await call(r.approve.POST, { token: tk.admin, body: {}, params: { id: biz.id } });

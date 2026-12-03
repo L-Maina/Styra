@@ -1003,3 +1003,52 @@ class _LogoPainter extends CustomPainter {
   bool shouldRepaint(_LogoPainter old) =>
       old.ink != ink || old.accent != accent || old.symbol != symbol;
 }
+
+/// A checkbox row: the box fills with the accent and the tick draws in. The whole row is the target,
+/// and it reads as a checkbox to VoiceOver and TalkBack. [label] can hold links.
+class StyraCheck extends StatelessWidget {
+  const StyraCheck({super.key, required this.value, required this.onChanged, required this.label, this.semantic, this.invalid = false});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final Widget label;
+  final String? semantic;
+  final bool invalid;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Semantics(
+      checked: value,
+      label: semantic,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onChanged(!value);
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            AnimatedContainer(
+              duration: Motion.fast,
+              curve: Motion.standard,
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: value ? c.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(color: invalid ? c.danger : value ? c.primary : c.foreground.withValues(alpha: 0.4), width: 1.6),
+              ),
+              child: AnimatedSwitcher(
+                duration: Motion.fast,
+                transitionBuilder: (w, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Motion.spring), child: w),
+                child: value ? Icon(Icons.check_rounded, key: const ValueKey(true), size: 18, color: c.onPrimary) : const SizedBox.shrink(key: ValueKey(false)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: ExcludeSemantics(excluding: semantic != null, child: label)),
+          ]),
+        ),
+      ),
+    );
+  }
+}

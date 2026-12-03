@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
 import '../core/copy.dart';
+import '../core/saved.dart';
+import '../core/session.dart';
 import '../theme/glass.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
@@ -270,7 +272,8 @@ class BusinessCard extends StatelessWidget {
     final c = context.c;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Pressable(
+      child: Stack(children: [
+        Pressable(
         label: '${b['name']}',
         onTap: () => context.push('/b/${b['slug']}'),
         child: Glass(
@@ -357,6 +360,39 @@ class BusinessCard extends StatelessWidget {
           ),
         ),
       ),
+        // Save from the list, like the web: a heart on the cover that every screen keeps in step.
+        Positioned(top: 10, right: 10, child: _Heart(slug: '${b['slug']}')),
+      ]),
+    );
+  }
+}
+
+class _Heart extends StatelessWidget {
+  const _Heart({required this.slug});
+  final String slug;
+  @override
+  Widget build(BuildContext context) {
+    final role = Session.instance.role;
+    if (Session.instance.signedIn && role != 'CUSTOMER') return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: Saved.instance,
+      builder: (context, _) {
+        final on = Saved.instance.has(slug);
+        return GlassIcon(
+          icon: on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          color: on ? context.c.primary : null,
+          onMedia: true,
+          label: on ? t('saved.remove') : t('saved.add'),
+          onTap: () async {
+            if (!Session.instance.signedIn) {
+              context.push('/signin?next=/b/$slug');
+              return;
+            }
+            final next = await Saved.instance.toggle(slug);
+            if (context.mounted) showToast(context, next == null ? t('errors.NETWORK') : next ? t('saved.add') : t('saved.remove'), error: next == null);
+          },
+        );
+      },
     );
   }
 }

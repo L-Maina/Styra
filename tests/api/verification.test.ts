@@ -38,7 +38,7 @@ describe.skipIf(!reachable)('business verification (real Postgres)', () => {
       decide: await load('admin/businesses/[id]/verify'),
       payouts: await load('pro/payouts'),
     });
-    for (const who of ['owner', 'stranger', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@v.test`, password: 'correct horse 42', name: who } })).data.token;
+    for (const who of ['owner', 'stranger', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@v.test`, password: 'correct horse 42', acceptTerms: true, name: who } })).data.token;
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@v.test'`;
     bizId = (await call(r.business.POST, { token: tk.owner, body: { name: 'Glow Studio', category: 'NAILS', city: 'Nairobi' } })).data.business.id;
   }, 30_000);

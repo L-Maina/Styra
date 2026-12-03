@@ -103,16 +103,17 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
   }
   return {
     home: '/',
+    // The same five places as the app: Home (search and filters live there, so Explore is the results
+    // page rather than a tab), Near me, Bookings, Messages, Profile.
     top: [
-      { href: '/explore', label: t('nav.explore'), icon: Compass },
       { href: '/near', label: t('nav.near'), icon: MapPin },
       { href: '/bookings', label: t('nav.bookings'), icon: CalendarDays },
     ],
     tabs: [
       { href: '/', label: t('nav.home'), icon: Home, exact: true },
-      { href: '/explore', label: t('nav.explore'), icon: Compass },
       { href: '/near', label: t('nav.near'), icon: MapPin },
       { href: '/bookings', label: t('nav.bookings'), icon: CalendarDays },
+      { href: '/messages', label: t('nav.messages'), icon: MessageCircle },
     ],
     messages: role === 'CUSTOMER',
   };

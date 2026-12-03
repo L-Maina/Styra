@@ -7,9 +7,10 @@ type Leaves<T, P extends string = ''> = {
 }[keyof T & string];
 
 /** A list from the catalogue (for example the help questions), in the current language. */
-export function copyList(key: 'help.q' | 'help.b' | 'help.s'): { q: string; a: string }[] {
-  const [a, b] = key.split('.') as ['help', 'q' | 'b' | 's'];
-  return en[a][b];
+export type ListKey = 'help.q' | 'help.b' | 'help.s' | 'legal.terms' | 'legal.privacy' | 'legal.cookies';
+export function copyList(key: ListKey): { q: string; a: string }[] {
+  const [a, b] = key.split('.') as [string, string];
+  return (en as unknown as Record<string, Record<string, { q: string; a: string }[]>>)[a][b];
 }
 
 /** Every key in copy/en.json, typed, so a typo is a compile error. */

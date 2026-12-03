@@ -5,6 +5,11 @@ export const registerInput = z.object({
   password: z.string().min(10).max(200),
   name: z.string().trim().min(1).max(120),
   phone: z.string().trim().max(20).optional(),
+  /** Agreeing to the Terms and the Privacy notice is required to have an account. */
+  acceptTerms: z.literal(true),
+  /** Optional: news and offers. Off unless chosen. */
+  marketing: z.boolean().optional(),
+  source: z.enum(['WEB', 'APP']).default('WEB'),
 });
 export type RegisterInput = z.infer<typeof registerInput>;
 
@@ -40,3 +45,8 @@ export const notificationPrefsInput = z
 export const deleteAccountInput = z.object({ confirm: z.literal('DELETE') });
 export const forgotInput = z.object({ email: z.string().trim().toLowerCase().email() });
 export const resetInput = z.object({ token: z.string().min(20).max(200), password: z.string().min(10).max(200) });
+
+export const consentInput = z.union([
+  z.object({ agree: z.literal(true), source: z.enum(['WEB', 'APP']).default('WEB') }),
+  z.object({ marketing: z.boolean(), source: z.enum(['WEB', 'APP']).default('WEB') }),
+]);

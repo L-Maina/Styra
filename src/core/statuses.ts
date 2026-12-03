@@ -55,3 +55,9 @@ export function escrowStateFor(result: { to: BookingStatus; effect: { kind: stri
       return ALLOWED[result.to][0];
   }
 }
+
+/** What someone can agree to. TERMS and PRIVACY are required to have an account; MARKETING is optional. */
+export const CONSENT_KINDS = ['TERMS', 'PRIVACY', 'MARKETING'] as const;
+export type ConsentKind = (typeof CONSENT_KINDS)[number];
+export const CONSENT_SOURCES = ['WEB', 'APP'] as const;
+export type ConsentSource = (typeof CONSENT_SOURCES)[number];

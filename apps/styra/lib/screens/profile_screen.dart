@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:go_router/go_router.dart';
 import '../core/api.dart';
 import '../core/copy.dart';
+import '../core/format.dart';
 import '../core/prefs.dart';
 import '../core/session.dart';
 import '../theme/glass.dart';
@@ -137,19 +140,9 @@ class ProfileScreen extends StatelessWidget {
               GroupCard(
                 children: [
                   NavRow(
-                    icon: Icons.calendar_month_rounded,
-                    label: t('nav.bookings'),
-                    onTap: () => context.go('/bookings'),
-                  ),
-                  NavRow(
                     icon: Icons.favorite_border_rounded,
                     label: t('nav.saved'),
                     onTap: () => context.push('/saved'),
-                  ),
-                  NavRow(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    label: t('nav.messages'),
-                    onTap: () => context.go('/messages'),
                   ),
                 ],
               ),
@@ -198,6 +191,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final s = Session.instance;
   late final name = TextEditingController(text: '${s.user?['name'] ?? ''}');
   late final phone = TextEditingController(text: '${s.user?['phone'] ?? ''}');
+  Map<String, dynamic>? consents;
+
+  @override
+  void initState() {
+    super.initState();
+    if (s.signedIn) {
+      Api.instance.get('/me/consents').then((d) {
+        if (mounted) setState(() => consents = d['consents'] as Map<String, dynamic>);
+      }).catchError((Object _) {});
+    }
+  }
+
+  Future<void> setMarketing(bool on) async {
+    final before = consents?['marketing'] == true;
+    setState(() => consents = {...?consents, 'marketing': on});
+    try {
+      final d = await Api.instance.post('/me/consents', {'marketing': on, 'source': 'APP'});
+      if (mounted) setState(() => consents = d['consents'] as Map<String, dynamic>);
+    } on ApiFailure catch (e) {
+      if (!mounted) return;
+      setState(() => consents = {...?consents, 'marketing': before});
+      showToast(context, e.message, error: true);
+    }
+  }
+
+  /// Download my data: the server's export, handed to the share sheet (save to Files, AirDrop, email).
+  Future<bool> exportData(BuildContext buttonContext) async {
+    // Where the share sheet points from on iPad: measured before the request, while the context is live.
+    final box = buttonContext.findRenderObject() as RenderBox?;
+    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    try {
+      final d = await Api.instance.get('/me/export');
+      final day = '${d['exportedAt'] ?? ''}'.split('T').first;
+      final bytes = utf8.encode(const JsonEncoder.withIndent('  ').convert(d));
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile.fromData(bytes, name: 'styra-my-data-$day.json', mimeType: 'application/json')],
+        fileNameOverrides: ['styra-my-data-$day.json'],
+        sharePositionOrigin: origin,
+      ));
+      return true;
+    } on ApiFailure catch (e) {
+      if (mounted) showToast(context, e.message, error: true);
+      return false;
+    }
+  }
 
   Future<bool> saveDetails() async {
     try {
@@ -427,6 +465,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
+          heading(t('data.title')),
+          Glass(
+            clear: true,
+            radius: 24,
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(
+                consents == null
+                    ? t('data.lead')
+                    : consents!['needsAgreement'] == true
+                        ? t('data.notAgreed')
+                        : t('data.agreedTo', {'date': _date('${(consents!['terms'] as Map?)?['at'] ?? ''}')}),
+                style: TextStyle(color: c.muted, height: 1.4),
+              ),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t('data.marketing'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text(t('data.marketingLead'), style: TextStyle(color: c.muted, fontSize: 13)),
+                  ]),
+                ),
+                Switch.adaptive(value: consents?['marketing'] == true, activeTrackColor: c.primary, onChanged: consents == null ? null : setMarketing),
+              ]),
+              Divider(height: 28, color: c.hairline),
+              Text(t('data.download'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(t('data.downloadLead'), style: TextStyle(color: c.muted, fontSize: 13)),
+              const SizedBox(height: 10),
+              Builder(builder: (bc) => FeedbackButton(label: t('data.download'), icon: Icons.download_rounded, tone: ButtonTone.secondary, onAction: () => exportData(bc))),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          GroupCard(children: [
+            NavRow(icon: Icons.description_outlined, label: t('legal.termsTitle'), onTap: () => context.push('/legal/terms')),
+            NavRow(icon: Icons.privacy_tip_outlined, label: t('legal.privacyTitle'), onTap: () => context.push('/legal/privacy')),
+          ]),
           heading(t('settings.account')),
           GroupCard(
             children: [
@@ -554,4 +628,9 @@ class HelpScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+String _date(String iso) {
+  final d = DateTime.tryParse(iso);
+  return d == null ? '' : formatDate(d);
 }

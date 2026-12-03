@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
-import { Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { t } from '@/core/copy';
 import { passwordIssues, passwordStrength, suggestPassword } from '@/core/password';
 import { duration, ease } from '@/lib/motion';
@@ -184,13 +184,14 @@ export function PasswordField({
           </AnimatePresence>
         </button>
       </motion.div>
-      <div className="mt-1.5 flex min-h-5 items-start justify-between gap-3">
+      {/* The hint gets the full width (two lines at most); Suggest sits on its own line as a pill. */}
+      <div className="mt-1.5 min-h-5 space-y-2.5">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.p
             key={hint}
             id={hintId}
             aria-live="polite"
-            className="text-[13px] text-muted-foreground"
+            className="line-clamp-2 text-[13px] leading-snug text-muted-foreground"
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4, transition: { duration: duration.fast * 0.8 } }}
@@ -200,8 +201,12 @@ export function PasswordField({
           </motion.p>
         </AnimatePresence>
         {mode === 'new' && (
-          <button type="button" onClick={suggest} className="press inline-flex shrink-0 items-center gap-1.5 rounded-full text-[13px] font-semibold text-link underline-offset-4 hover:underline">
-            <Sparkles aria-hidden className="size-3.5" strokeWidth={2.4} />
+          <button
+            type="button"
+            onClick={suggest}
+            className="press inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/35 bg-primary/12 px-4 text-[14px] font-semibold text-link"
+          >
+            <KeyRound aria-hidden className="size-4" strokeWidth={2.2} />
             {t('auth.suggest')}
           </button>
         )}

@@ -21,7 +21,7 @@ describe.skipIf(!reachable)('messaging (real Postgres)', () => {
       convos: await load('conversations'),
       thread: await load('conversations/[id]/messages'),
     });
-    for (const who of ['owner', 'amina', 'otieno', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@c.test`, password: 'correct horse 42', name: `${who[0].toUpperCase()}${who.slice(1)} Test` } })).data.token;
+    for (const who of ['owner', 'amina', 'otieno', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@c.test`, password: 'correct horse 42', acceptTerms: true, name: `${who[0].toUpperCase()}${who.slice(1)} Test` } })).data.token;
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@c.test'`;
     const biz = (await call(r.proBusiness.POST, { token: tk.owner, body: { name: 'Line Up Lab', category: 'BARBER', city: 'Nairobi' } })).data.business;
     await call(r.approve.POST, { token: tk.admin, body: {}, params: { id: biz.id } });

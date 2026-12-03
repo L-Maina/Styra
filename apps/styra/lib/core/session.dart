@@ -37,13 +37,18 @@ class Session extends ChangeNotifier {
     String name,
     String email,
     String password,
-    String? phone,
-  ) async {
+    String? phone, {
+    required bool acceptTerms,
+    bool marketing = false,
+  }) async {
     final d = await Api.instance.post('/auth/register', {
       'name': name,
       'email': email,
       'password': password,
       if (phone != null && phone.isNotEmpty) 'phone': phone,
+      'acceptTerms': acceptTerms,
+      'marketing': marketing,
+      'source': 'APP',
     });
     await Api.instance.saveToken('${d['token']}');
     user = d['user'] as Map<String, dynamic>;

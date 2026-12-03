@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { CalendarDays, ChevronRight, CircleHelp, Heart, MessageCircle, Settings, Store } from 'lucide-react';
+import { ChevronRight, CircleHelp, Heart, Settings, Store } from 'lucide-react';
 import { t } from '@/core/copy';
 import { CoverAvatar } from '@/components/v2/cover';
 import { currentUser } from '@/lib/v2/session';
@@ -9,10 +9,9 @@ import { SignOutButton } from './sign-out';
 export const dynamic = 'force-dynamic';
 
 type Role = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
+// Bookings and Messages are tabs, so they aren't repeated here.
 const rows: { href: string; icon: typeof Settings; label: () => string; roles: Role[] }[] = [
-  { href: '/bookings', icon: CalendarDays, label: () => t('nav.bookings'), roles: ['CUSTOMER'] },
   { href: '/saved', icon: Heart, label: () => t('nav.saved'), roles: ['CUSTOMER'] },
-  { href: '/messages', icon: MessageCircle, label: () => t('nav.messages'), roles: ['CUSTOMER', 'PROVIDER'] },
   { href: '/settings', icon: Settings, label: () => t('actions.settings'), roles: ['CUSTOMER', 'PROVIDER', 'ADMIN'] },
   { href: '/help', icon: CircleHelp, label: () => t('help.nav'), roles: ['CUSTOMER', 'PROVIDER'] },
   { href: '/pro', icon: Store, label: () => t('welcome.forBusinesses'), roles: ['CUSTOMER'] },

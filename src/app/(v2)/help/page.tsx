@@ -44,8 +44,8 @@ export default function HelpPage() {
       <section className="space-y-3">
         <h2 className="font-sans text-[20px] font-semibold normal-case">{t('help.legal')}</h2>
         <div className="flex flex-wrap gap-2">
-          <Link href="/terms" className="glass press inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--input)]">{t('help.terms')}</Link>
-          <Link href="/privacy" className="glass press inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--input)]">{t('help.privacy')}</Link>
+          <Link href="/legal/terms" className="glass press inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--input)]">{t('help.terms')}</Link>
+          <Link href="/legal/privacy" className="glass press inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--input)]">{t('help.privacy')}</Link>
         </div>
       </section>
     </div>

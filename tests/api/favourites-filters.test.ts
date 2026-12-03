@@ -23,7 +23,7 @@ describe.skipIf(!reachable)('favourites and search filters (real Postgres)', () 
       favs: await load('favourites'),
       fav: await load('favourites/[slug]'),
     });
-    for (const who of ['cheap', 'dear', 'cust', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@f.test`, password: 'correct horse 42', name: who } })).data.token;
+    for (const who of ['cheap', 'dear', 'cust', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@f.test`, password: 'correct horse 42', acceptTerms: true, name: who } })).data.token;
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@f.test'`;
     for (const [who, name, price] of [['cheap', 'Budget Cuts', 50000], ['dear', 'Luxe Spa', 350000]] as const) {
       const b = (await call(r.business.POST, { token: tk[who], body: { name, category: 'BARBER', city: 'Nairobi' } })).data.business;

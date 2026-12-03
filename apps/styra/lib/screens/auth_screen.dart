@@ -90,11 +90,22 @@ class _AuthScreenState extends State<AuthScreen> {
   String? error;
   Map<String, String> fieldErrors = {};
   bool shown = false;
+  bool agreed = false;
+  bool marketing = false;
   bool pwFocus = false;
   String? welcome;
   int shake = 0;
 
   Future<bool> submit() async {
+    if (widget.signUp && !agreed) {
+      setState(() {
+        error = t('consent.required');
+        fieldErrors = {'acceptTerms': t('consent.required')};
+        shake++;
+      });
+      HapticFeedback.heavyImpact();
+      return false;
+    }
     setState(() {
       error = null;
       fieldErrors = {};
@@ -106,6 +117,8 @@ class _AuthScreenState extends State<AuthScreen> {
           email.text.trim(),
           password.text,
           phone.text.trim(),
+          acceptTerms: agreed,
+          marketing: marketing,
         );
       } else {
         await Session.instance.signIn(email.text.trim(), password.text);
@@ -396,6 +409,22 @@ class _AuthScreenState extends State<AuthScreen> {
                                           AutofillHints.telephoneNumber,
                                         ],
                                         error: fieldErrors['phone'],
+                                      ),
+                                      const SizedBox(height: 10),
+                                      StyraCheck(
+                                        value: agreed,
+                                        invalid: fieldErrors['acceptTerms'] != null,
+                                        semantic: t('consent.agreeLabel', {'terms': t('consent.terms'), 'privacy': t('consent.privacy')}),
+                                        onChanged: (v) => setState(() {
+                                          agreed = v;
+                                          fieldErrors.remove('acceptTerms');
+                                        }),
+                                        label: _AgreeText(onOpen: (doc) => context.push('/legal/$doc')),
+                                      ),
+                                      StyraCheck(
+                                        value: marketing,
+                                        onChanged: (v) => setState(() => marketing = v),
+                                        label: Text(t('consent.marketing'), style: const TextStyle(fontSize: 15)),
                                       ),
                                     ],
                                     if (!widget.signUp)
@@ -807,5 +836,26 @@ class _ForgotScreenState extends State<ForgotScreen> {
         ],
       ],
     );
+  }
+}
+
+/// "I agree to the Terms of use and Privacy policy", with the two names as tappable links.
+class _AgreeText extends StatelessWidget {
+  const _AgreeText({required this.onOpen});
+  final void Function(String doc) onOpen;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final raw = t('consent.agreeLabel');
+    final i = raw.indexOf('{terms}'), j = raw.indexOf('{privacy}');
+    final link = TextStyle(color: c.link, fontWeight: FontWeight.w700, decoration: TextDecoration.underline, decorationColor: c.link);
+    Widget linkTo(String doc, String text) => GestureDetector(onTap: () => onOpen(doc), child: Text(text, style: link));
+    return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+      Text(raw.substring(0, i), style: const TextStyle(fontSize: 15)),
+      linkTo('terms', t('consent.terms')),
+      Text(raw.substring(i + 7, j), style: const TextStyle(fontSize: 15)),
+      linkTo('privacy', t('consent.privacy')),
+      Text(raw.substring(j + 9), style: const TextStyle(fontSize: 15)),
+    ]);
   }
 }
