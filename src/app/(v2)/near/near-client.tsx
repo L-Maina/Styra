@@ -74,11 +74,44 @@ export function NearClient() {
     );
   }
 
-  // Selecting a pin scrolls its card into view.
+  // Centring a card is one deliberate move. While the list glides, hover is ignored, so the card that
+  // slides under a resting pointer can't select itself and start the next scroll (which used to run
+  // the list to the end).
+  const gliding = useRef(false);
+  function centre(el: HTMLElement) {
+    const list = listRef.current;
+    if (!list) return;
+    gliding.current = true;
+    const done = () => {
+      gliding.current = false;
+    };
+    list.addEventListener('scrollend', done, { once: true });
+    window.setTimeout(done, 900); // browsers without scrollend
+    el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  // A pin picked on the map brings its card to the middle of the list.
+  const fromMap = useRef(false);
   useEffect(() => {
-    if (!selected) return;
-    listRef.current?.querySelector<HTMLElement>(`[data-slug="${selected}"]`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (!selected || !fromMap.current) return;
+    fromMap.current = false;
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-slug="${selected}"]`);
+    if (el) centre(el);
   }, [selected]);
+  const pickFromMap = (slug: string) => {
+    fromMap.current = true;
+    setSelected(slug);
+  };
+
+  // Hover or focus highlights the card and its pin. A card cut off at the edge eases to the middle once.
+  function hover(slug: string, el: HTMLElement) {
+    if (gliding.current) return;
+    setSelected(slug);
+    const list = listRef.current;
+    if (!list) return;
+    const a = el.getBoundingClientRect(), b = list.getBoundingClientRect();
+    if (a.left < b.left + 8 || a.right > b.right - 8) centre(el);
+  }
 
   const located = useMemo(() => (items ?? []).filter((b) => b.location), [items]);
 
@@ -86,7 +119,7 @@ export function NearClient() {
     <div className="fixed inset-0 z-0">
       {/* Content layer: the map itself. Every control floats above it as glass. */}
       <div className="absolute inset-0 isolate z-0" role="region" aria-label={t('near.mapLabel')}>
-        <NearMap center={center} me={me} items={located} selected={selected} onSelect={setSelected} />
+        <NearMap center={center} me={me} items={located} selected={selected} onSelect={pickFromMap} />
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-[5.25rem] z-10 flex justify-center px-3">
@@ -156,8 +189,8 @@ export function NearClient() {
                         <li key={b.slug} data-slug={b.slug} className="snap-center">
                           <Link
                             href={`/b/${b.slug}`}
-                            onMouseEnter={() => setSelected(b.slug)}
-                            onFocus={() => setSelected(b.slug)}
+                            onMouseEnter={(e) => hover(b.slug, e.currentTarget)}
+                            onFocus={(e) => hover(b.slug, e.currentTarget)}
                             className={cn(
                               'press flex w-[280px] shrink-0 items-center gap-3 rounded-2xl border bg-[var(--surface-1)] p-3 transition-colors',
                               selected === b.slug ? 'border-primary' : 'border-[var(--hairline)]',

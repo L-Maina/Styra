@@ -52,18 +52,21 @@ class _NearScreenState extends State<NearScreen> with TickerProviderStateMixin {
       phase = _Phase.locating;
       denied = false;
     });
+    // Never leave the person waiting: the last known position answers at once, a fresh fix gets
+    // eight seconds, and anything slower falls back to central Nairobi with a note.
     try {
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
-      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever || !await Geolocator.isLocationServiceEnabled()) {
+      var perm = await Geolocator.checkPermission().timeout(const Duration(seconds: 5));
+      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission().timeout(const Duration(seconds: 30));
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
         denied = true;
       } else {
-        final p = await Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 12)));
+        final last = await Geolocator.getLastKnownPosition().timeout(const Duration(seconds: 3), onTimeout: () => null);
+        final p = last ?? await Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium)).timeout(const Duration(seconds: 8));
         me = LatLng(p.latitude, p.longitude);
         follow();
       }
     } catch (_) {
-      denied = true;
+      denied = me == null;
     }
     if (!mounted) return;
     setState(() => phase = _Phase.ready);
@@ -218,7 +221,7 @@ class _NearScreenState extends State<NearScreen> with TickerProviderStateMixin {
               Align(
                 alignment: Alignment.bottomLeft,
                 child: Padding(
-                  padding: EdgeInsets.only(left: 12, bottom: MediaQuery.viewPaddingOf(context).bottom + 180),
+                  padding: EdgeInsets.only(left: 12, bottom: MediaQuery.viewPaddingOf(context).bottom + (phase == _Phase.ready ? 172 : 86)),
                   child: Text('Esri, HERE, Garmin, © OpenStreetMap contributors', style: TextStyle(fontSize: 10, color: c.foreground.withValues(alpha: 0.6))),
                 ),
               ),
@@ -282,7 +285,8 @@ class _NearScreenState extends State<NearScreen> with TickerProviderStateMixin {
         Positioned(
           left: 0,
           right: 0,
-          bottom: bottom + 96,
+          // Clear of the tab bar (66 high) with a 20pt gap.
+          bottom: bottom + 86,
           height: 76,
           child: items == null
               ? const Padding(padding: EdgeInsets.symmetric(horizontal: 28), child: Skeleton(height: 76, radius: 22))
@@ -305,6 +309,7 @@ class _NearScreenState extends State<NearScreen> with TickerProviderStateMixin {
                 padding: const EdgeInsets.all(20),
                 child: Glass(
                   radius: 32,
+                  clear: true,
                   padding: const EdgeInsets.all(22),
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Container(
@@ -323,8 +328,11 @@ class _NearScreenState extends State<NearScreen> with TickerProviderStateMixin {
                       await locate();
                       return false;
                     }),
-                    const SizedBox(height: 6),
-                    TextButton(onPressed: phase == _Phase.locating ? null : skip, child: Text(t('actions.notNow'), style: TextStyle(color: c.link, fontWeight: FontWeight.w700))),
+                    const SizedBox(height: 10),
+                    FeedbackButton(label: t('actions.notNow'), tone: ButtonTone.secondary, enabled: phase != _Phase.locating, onAction: () async {
+                      skip();
+                      return false;
+                    }),
                   ]),
                 ),
               ),

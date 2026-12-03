@@ -170,6 +170,8 @@ class _Shell extends StatelessWidget {
           child: Glass(
             radius: 99,
             clear: true,
+            // Light: a denser frost so the labels stay readable when dark covers scroll underneath.
+            tint: Theme.of(context).brightness == Brightness.light ? Colors.white.withValues(alpha: 0.74) : null,
             child: SizedBox(
               height: 66,
               child: LayoutBuilder(builder: (context, box) {

@@ -107,17 +107,19 @@ class _BusinessScreenState extends State<BusinessScreen> {
   Widget build(BuildContext context) {
     final c = context.c;
     final top = MediaQuery.viewPaddingOf(context).top;
+    // The top buttons sit on the cover until it scrolls away (and on the skeleton while loading).
+    final onCover = offset < 240;
     final bar = Positioned(
       top: top + 6,
       left: 12,
       right: 12,
       child: Row(children: [
-        const BackGlass(),
+        BackGlass(onMedia: onCover),
         const Spacer(),
         if (b != null && isCustomer) ...[
-          GlassIcon(icon: Icons.chat_bubble_outline_rounded, label: t('actions.messageBusiness'), onTap: message),
+          GlassIcon(icon: Icons.chat_bubble_outline_rounded, label: t('actions.messageBusiness'), onTap: message, onMedia: onCover),
           const SizedBox(width: 8),
-          GlassIcon(icon: saved ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: saved ? c.primary : null, label: saved ? t('saved.remove') : t('saved.add'), onTap: toggleSave),
+          GlassIcon(icon: saved ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: saved ? c.primary : null, label: saved ? t('saved.remove') : t('saved.add'), onTap: toggleSave, onMedia: onCover),
         ],
       ]),
     );
@@ -156,7 +158,10 @@ class _BusinessScreenState extends State<BusinessScreen> {
     final cover = b!['coverUrl'] != null
         ? Image.network('${b!['coverUrl']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => TonalCover(name: '${b!['name']}', category: '${b!['category']}', height: 300, radius: 0, letterSize: 180))
         : TonalCover(name: '${b!['name']}', category: '${b!['category']}', height: 300 + pull, radius: 0, letterSize: 180);
-    return Scaffold(
+    // The status bar turns white over the dark cover, then follows the theme once it scrolls away.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: onCover ? SystemUiOverlayStyle.light : (Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark),
+      child: Scaffold(
       body: Aurora(
         child: Stack(children: [
           ListView(
@@ -345,6 +350,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
           ),
         ]),
       ),
+    ),
     );
   }
 }
@@ -564,6 +570,8 @@ class _BookingSheetState extends State<BookingSheet> {
       ),
       child: Glass(
         radius: 32,
+        clear: true,
+        tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
         child: SafeArea(
           top: false,

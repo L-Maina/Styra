@@ -220,6 +220,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         padding: const EdgeInsets.all(12),
         child: Glass(
           radius: 32,
+          clear: true,
+          tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
           padding: const EdgeInsets.all(20),
           child: SafeArea(
             top: false,
@@ -256,10 +258,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   },
                 ),
                 const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(t('actions.keepBooking')),
-                ),
+                FeedbackButton(label: t('actions.keepBooking'), tone: ButtonTone.secondary, onAction: () async {
+                  Navigator.pop(ctx);
+                  return false;
+                }),
               ],
             ),
           ),
@@ -285,6 +287,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           ),
           child: Glass(
             radius: 32,
+            clear: true,
+            tint: Theme.of(context).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
             padding: const EdgeInsets.all(20),
             child: SafeArea(
               top: false,
@@ -348,10 +352,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       return ok;
                     },
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text(t('actions.notNow')),
-                  ),
+                  FeedbackButton(label: t('actions.notNow'), tone: ButtonTone.secondary, onAction: () async {
+                  Navigator.pop(ctx);
+                  return false;
+                }),
                 ],
               ),
             ),

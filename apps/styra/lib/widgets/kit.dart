@@ -54,53 +54,47 @@ class _PressableState extends State<Pressable> {
   );
 }
 
-/// A round clear-glass icon button (back, close, share, heart).
+/// A round clear-glass icon button (back, close, share, heart). Over photos or cover art ([onMedia])
+/// it turns to dark tinted glass with a white icon, as iOS does, so it stays visible in either theme.
 class GlassIcon extends StatelessWidget {
-  const GlassIcon({
-    super.key,
-    required this.icon,
-    required this.onTap,
-    required this.label,
-    this.color,
-  });
+  const GlassIcon({super.key, required this.icon, required this.onTap, required this.label, this.color, this.onMedia = false});
   final IconData icon;
   final VoidCallback onTap;
   final String label;
   final Color? color;
+  final bool onMedia;
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: label,
-    child: Pressable(
-      label: label,
-      onTap: onTap,
-      child: Glass(
-        radius: 99,
-        clear: true,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, size: 22, color: color ?? context.c.foreground),
+        message: label,
+        child: Pressable(
+          label: label,
+          onTap: onTap,
+          child: AnimatedSwitcher(
+            duration: Motion.base,
+            child: Glass(
+              key: ValueKey(onMedia),
+              radius: 99,
+              clear: true,
+              tint: onMedia ? Colors.black.withValues(alpha: 0.38) : null,
+              child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: color ?? (onMedia ? Colors.white : context.c.foreground))),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 /// Back for every inner page: pops if it can, otherwise goes home (deep links, cold starts).
 class BackGlass extends StatelessWidget {
-  const BackGlass({super.key, this.close = false});
-  final bool close;
+  const BackGlass({super.key, this.close = false, this.onMedia = false});
+  final bool close, onMedia;
   @override
   Widget build(BuildContext context) => GlassIcon(
-    // iOS shows a chevron, Android an arrow, as each platform expects.
-    icon: close
-        ? Icons.close_rounded
-        : Theme.of(context).platform == TargetPlatform.iOS
-        ? Icons.chevron_left_rounded
-        : Icons.arrow_back_rounded,
-    label: close ? t('actions.close') : t('actions.back'),
-    onTap: () => context.canPop() ? context.pop() : context.go('/'),
-  );
+        // iOS shows a chevron, Android an arrow, as each platform expects.
+        icon: close ? Icons.close_rounded : Theme.of(context).platform == TargetPlatform.iOS ? Icons.chevron_left_rounded : Icons.arrow_back_rounded,
+        label: close ? t('actions.close') : t('actions.back'),
+        onMedia: onMedia,
+        onTap: () => context.canPop() ? context.pop() : context.go('/'),
+      );
 }
 
 /// An inner page: the warm backdrop, a floating back button, a large title that the glass bar picks up
@@ -800,6 +794,8 @@ Future<T?> showGlassSheet<T>(
       ),
       child: Glass(
         radius: 36,
+        clear: true,
+        tint: Theme.of(ctx).brightness == Brightness.dark ? const Color(0xB31E1C1A) : const Color(0x9EFFFFFF),
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
