@@ -1,5 +1,8 @@
+import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -137,14 +140,20 @@ class _StyraAppState extends State<StyraApp> {
   }
 }
 
-/// The tab shell: content on the warm backdrop, a floating clear-glass tab bar. The current tab shows
-/// its filled icon in the accent with a bolder label.
+/// The tab shell: content on the warm backdrop and a floating clear-glass tab bar that adapts like
+/// iOS: a few times a second it samples how light the content under it is (a tiny capture of that
+/// strip) and crossfades its icons, labels and a faint tint to whatever reads best, so it stays clear
+/// glass in both themes. The current tab shows its filled icon in the accent with a bolder label.
 /// Android's back goes Home from any other tab before it leaves the app.
-class _Shell extends StatelessWidget {
+class _Shell extends StatefulWidget {
   const _Shell({required this.location, required this.child});
   final String location;
   final Widget child;
+  @override
+  State<_Shell> createState() => _ShellState();
+}
 
+class _ShellState extends State<_Shell> {
   static const _tabs = [
     ('/', Icons.home_outlined, Icons.home_rounded, 'nav.home'),
     ('/near', Icons.near_me_outlined, Icons.near_me_rounded, 'nav.near'),
@@ -153,9 +162,69 @@ class _Shell extends StatelessWidget {
     ('/profile', Icons.person_outline_rounded, Icons.person_rounded, 'nav.profile'),
   ];
 
+  final _content = GlobalKey();
+  final _bar = GlobalKey();
+  Timer? _timer;
+  bool _sampling = false;
+  /// Null until the first sample: then the theme decides.
+  bool? _darkUnder;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 350), (_) => _sample());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  /// Average luminance of the content behind the bar, from a capture at 8% scale.
+  Future<void> _sample() async {
+    if (_sampling || !mounted) return;
+    final boundary = _content.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    final bar = _bar.currentContext?.findRenderObject() as RenderBox?;
+    if (boundary == null || bar == null || !boundary.hasSize) return;
+    _sampling = true;
+    try {
+      const scale = 0.08;
+      final image = await boundary.toImage(pixelRatio: scale);
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      final w = image.width, h = image.height;
+      image.dispose();
+      if (data == null) return;
+      final origin = bar.localToGlobal(Offset.zero, ancestor: boundary);
+      final x0 = (origin.dx * scale).floor().clamp(0, w - 1), x1 = ((origin.dx + bar.size.width) * scale).ceil().clamp(0, w);
+      final y0 = (origin.dy * scale).floor().clamp(0, h - 1), y1 = ((origin.dy + bar.size.height) * scale).ceil().clamp(0, h);
+      var sum = 0.0, n = 0;
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
+          final o = (y * w + x) * 4;
+          sum += (0.2126 * data.getUint8(o) + 0.7152 * data.getUint8(o + 1) + 0.0722 * data.getUint8(o + 2)) / 255;
+          n++;
+        }
+      }
+      if (n == 0 || !mounted) return;
+      final l = sum / n;
+      // Hysteresis, so the bar doesn't flicker over mid-tones.
+      final next = l < 0.42 ? true : l > 0.58 ? false : _darkUnder;
+      if (next != _darkUnder) setState(() => _darkUnder = next);
+    } catch (_) {
+      // A frame that can't be captured just keeps the current look.
+    } finally {
+      _sampling = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c = context.c;
+    final themeDark = Theme.of(context).brightness == Brightness.dark;
+    final darkUnder = _darkUnder ?? themeDark;
+    final ink = darkUnder ? const Color(0xFFF5F3EF) : const Color(0xFF1A1918);
+    final accent = darkUnder ? StyraColors.dark.primary : StyraColors.light.link;
+    final location = widget.location;
     final index = _tabs.indexWhere((x) => x.$1 == location).clamp(0, _tabs.length - 1);
     return PopScope(
       canPop: location == '/',
@@ -165,22 +234,45 @@ class _Shell extends StatelessWidget {
       // Every tab sets the status bar for its theme, so a screen that changed it (the business cover)
       // never leaves it behind.
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        value: themeDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         child: Scaffold(
-        extendBody: true,
-        body: Aurora(child: child),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-          child: Glass(
-            radius: 99,
-            clear: true,
-            // Light: a denser frost so the labels stay readable when dark covers scroll underneath.
-            tint: Theme.of(context).brightness == Brightness.light ? Colors.white.withValues(alpha: 0.74) : null,
-            child: SizedBox(
-              height: 66,
-              child: LayoutBuilder(builder: (context, box) {
-                return Stack(children: [
-                  Row(children: [
+          extendBody: true,
+          body: Stack(children: [
+            RepaintBoundary(key: _content, child: Aurora(child: widget.child)),
+            // Scroll-edge fade under the status bar, so content never runs into the clock.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.viewPaddingOf(context).top + 10,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [context.c.background.withValues(alpha: 0.92), context.c.background.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+          bottomNavigationBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            child: TweenAnimationBuilder<Color?>(
+              // Clear glass, just a breath of tint toward what's underneath.
+              tween: ColorTween(end: darkUnder ? Colors.black.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.30)),
+              duration: Motion.slow,
+              curve: Motion.standard,
+              builder: (context, tint, _) => Glass(
+                key: _bar,
+                radius: 99,
+                clear: true,
+                tint: tint,
+                child: SizedBox(
+                  height: 66,
+                  child: Row(children: [
                     for (final (i, (path, icon, iconOn, key)) in _tabs.indexed)
                       Expanded(
                         child: Semantics(
@@ -199,22 +291,30 @@ class _Shell extends StatelessWidget {
                                 AnimatedSwitcher(
                                   duration: Motion.fast,
                                   transitionBuilder: (w, a) => ScaleTransition(scale: Tween(begin: 0.7, end: 1.0).animate(CurvedAnimation(parent: a, curve: Motion.spring)), child: FadeTransition(opacity: a, child: w)),
-                                  child: Icon(i == index ? iconOn : icon, key: ValueKey(i == index), size: 24, color: i == index ? c.link : c.foreground.withValues(alpha: 0.75)),
+                                  child: TweenAnimationBuilder<Color?>(
+                                    key: ValueKey(i == index),
+                                    tween: ColorTween(end: i == index ? accent : ink.withValues(alpha: 0.78)),
+                                    duration: Motion.base,
+                                    builder: (_, col, _) => Icon(i == index ? iconOn : icon, size: 24, color: col),
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(t(key), maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: i == index ? FontWeight.w800 : FontWeight.w600, color: i == index ? c.foreground : c.foreground.withValues(alpha: 0.75))),
+                                AnimatedDefaultTextStyle(
+                                  duration: Motion.base,
+                                  style: TextStyle(fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily, fontSize: 10.5, fontWeight: i == index ? FontWeight.w800 : FontWeight.w600, color: i == index ? accent : ink.withValues(alpha: 0.78)),
+                                  child: Text(t(key), maxLines: 1),
+                                ),
                               ]),
                             ),
                           ),
                         ),
                       ),
                   ]),
-                ]);
-              }),
+                ),
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
