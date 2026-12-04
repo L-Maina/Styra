@@ -9,6 +9,7 @@ bookings, messages and saved businesses are shared between the two.
 lib/main.dart      app shell: five tabs, theme, consent gate, alerts
 lib/core/          API client, session, preferences, saved businesses, alerts
 lib/screens/       Home, Near you, Bookings, Messages, Profile, business page, sign-in, legal
+lib/theme/tokens.dart  colours, type and motion tokens (same as the web)
 lib/widgets/kit.dart   the shared Liquid Glass kit (bars, sheets, buttons, badges, toasts)
 assets/copy/       the words, synced from /copy/en.json
 ```

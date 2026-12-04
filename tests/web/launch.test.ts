@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { LAUNCH_MS, LAUNCH_SEEN_KEY, launchGuardScript } from '@/lib/launch';
 import { duration } from '@/lib/motion';
 
-const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../src/app/globals.css', import.meta.url), 'utf8');
 
 // Runs the guard script the way the browser would, with a fake storage and document.
 function runGuard(stored: string | null, storageThrows = false): Record<string, string> {
@@ -47,7 +47,7 @@ describe('launch splash', () => {
   });
 
   test('sits above the navbar so it covers the whole screen', () => {
-    const navbar = readFileSync(new URL('../src/components/layout/Navbar.tsx', import.meta.url), 'utf8');
+    const navbar = readFileSync(new URL('../../src/components/layout/Navbar.tsx', import.meta.url), 'utf8');
     const navbarZ = Math.max(...[...navbar.matchAll(/z-\[(\d+)\]/g)].map((match) => Number(match[1])));
     const rule = css.match(/\.launch-splash \{[^}]*\}/)?.[0] ?? '';
     const splashZ = Number(rule.match(/z-index:\s*(\d+)/)?.[1]);

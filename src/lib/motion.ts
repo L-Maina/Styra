@@ -1,6 +1,6 @@
 // Motion tokens, shared with the Figma file, the Flutter app and globals.css.
 // The values are the spec in claude/figma-design-status.md (Project "Styra App").
-// If you change one here, change it in src/app/globals.css too (tests/motion.test.ts
+// If you change one here, change it in src/app/globals.css too (tests/web/motion.test.ts
 // checks that they agree) and in apps/mobile/lib/core/motion.dart.
 import type { Transition, Variants } from 'framer-motion';
 

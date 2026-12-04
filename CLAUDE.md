@@ -15,7 +15,7 @@ the blueprint's "Decision log".
 - `src/contracts`: zod schemas, the `/api/v2` contract shared by web and mobile.
 - `src/app`: Next.js routes (RSC first) and `/api/v2` handlers.
 - `supabase/migrations`: plain, idempotent SQL for schema `styra`. Additive only until cutover.
-- `tests/core` (pure) and `tests/db` (real Postgres; skipped when no database is reachable).
+- `tests/core` (pure), `tests/db` (real Postgres; skipped when no database is reachable), `tests/api`, `tests/web` (design tokens, copy) and `tests/v1` (the live v1 code).
 - `apps/styra`: the Flutter app (iOS and Android) on `/api/v2`.
 - `docs/`: all documentation (index in `docs/README.md`). `legacy/`: v1 SQL and template leftovers, kept until cutover.
 - v1 code (`src/lib/escrow.ts`, `verification.ts`, `booking-status.ts`, `api-utils.ts`, Prisma, the
@@ -51,7 +51,7 @@ the blueprint's "Decision log".
 ## Motion and themes (web)
 
 - Motion tokens exist twice: `src/lib/motion.ts` (framer-motion) and CSS variables in `src/app/globals.css`.
-  `tests/motion.test.ts` keeps them equal. Use them, not literal durations or easings. They are the same
+  `tests/web/motion.test.ts` keeps them equal. Use them, not literal durations or easings. They are the same
   tokens as the Figma file and the Flutter app (`claude/figma-design-status.md` in the Project).
 - Reduced motion is applied globally by `MotionSettings` (framer-motion, plus `<html data-motion>`) and the
   rules at the end of `globals.css`. Don't add per-component checks. Use `.press` for press feedback and
@@ -64,7 +64,7 @@ the blueprint's "Decision log".
 ## Brand (web)
 
 - Colours, fonts and logos come from the identity kit (`brand/`, owned by the brand/mobile chat). The web
-  copies are in `globals.css`; `tests/brand.test.ts` checks them against the kit and checks WCAG contrast.
+  copies are in `globals.css`; `tests/web/brand.test.ts` checks them against the kit and checks WCAG contrast.
   Change a colour in the kit first, then here.
 - Fonts: Syne 700 for `h1`, `h2` and `.text-display` (the uppercase hero line), Manrope for everything else,
   loaded with `next/font` in `layout.tsx`. In CSS use `var(--font-syne)` and `var(--font-manrope)`: `@theme inline`

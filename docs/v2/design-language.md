@@ -69,7 +69,7 @@ Contrast, measured by compositing each fill over worst-case backdrops (black, wh
 | Clear glass, white icon, 35% scrim | 2.44 over pure white. Fail. |
 | Clear glass, white icon, 45% scrim | 3.35 over pure white, 9.4 over grey. Pass (3:1 for icons and large text). |
 
-Add this as a test beside `tests/brand.test.ts` so a token change can't break contrast.
+Add this as a test beside `tests/web/brand.test.ts` so a token change can't break contrast.
 
 ## 6. Where glass goes, and the one signature
 
@@ -113,7 +113,7 @@ Defining moments (only these get special treatment): launch (motto, once per ses
 
 ## 9. Motion and haptics
 
-Use the shared tokens only: durations 150 / 250 / 400 / 1200 ms, easings standard / spring / exit, press scale 0.97, rise 12 px, slide 16 px, stagger 60 ms (first six). Glass morph = slow + spring (sheet, tab indicator); hover and press = fast. Nothing loops except skeleton shimmer; nothing autoplays except the launch splash. A new token goes into `src/lib/motion.ts`, `globals.css`, `apps/mobile/lib/core/motion.dart` and `tests/motion.test.ts` in one change.
+Use the shared tokens only: durations 150 / 250 / 400 / 1200 ms, easings standard / spring / exit, press scale 0.97, rise 12 px, slide 16 px, stagger 60 ms (first six). Glass morph = slow + spring (sheet, tab indicator); hover and press = fast. Nothing loops except skeleton shimmer; nothing autoplays except the launch splash. A new token goes into `src/lib/motion.ts`, `globals.css`, `apps/styra/lib/theme/tokens.dart` and `tests/web/motion.test.ts` in one change.
 Haptics (mobile): selection click on picking a slot or tab, light impact on the primary action, success on payment captured and on "Confirm service". None on scroll.
 
 ## 10. Flutter implementation

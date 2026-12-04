@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../src/app/globals.css', import.meta.url), 'utf8');
 
 function tokens(selector: string): Record<string, string> {
   const start = css.indexOf(`\n${selector} {`);

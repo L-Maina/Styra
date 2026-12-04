@@ -125,14 +125,14 @@ db.$transaction = async (fn: (tx: Row) => Promise<any>) => {
   }
 };
 
-mock.module('../src/lib/db', () => ({ db }));
-mock.module('../src/lib/transaction-log', () => ({
+mock.module('../../src/lib/db', () => ({ db }));
+mock.module('../../src/lib/transaction-log', () => ({
   logTransaction: async (data: Row) => { logs.push(data); },
 }));
 
-const escrow = await import('../src/lib/escrow');
-const verification = await import('../src/lib/verification');
-const statuses = await import('../src/lib/booking-status');
+const escrow = await import('../../src/lib/escrow');
+const verification = await import('../../src/lib/verification');
+const statuses = await import('../../src/lib/booking-status');
 
 // ── Fixtures ───────────────────────────────────────────────────────────────
 

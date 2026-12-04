@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { LOGO_ASPECT, LOGO_FILES, logoSrc, type LogoTheme, type LogoVariant } from '@/lib/brand';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
 const css = read('src/app/globals.css');
 

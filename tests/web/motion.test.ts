@@ -5,7 +5,7 @@ import { distance, duration, ease, press, stagger, staggerDelay } from '@/lib/mo
 // The motion tokens exist twice: as numbers in src/lib/motion.ts (framer-motion) and as CSS
 // variables in globals.css. They are also the spec for the Flutter app and the Figma file.
 // These tests keep the two copies in step.
-const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../src/app/globals.css', import.meta.url), 'utf8');
 
 function cssVar(name: string): string {
   const match = css.match(new RegExp(`--${name}:\\s*([^;]+);`));
