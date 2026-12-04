@@ -137,7 +137,9 @@ export function BookingFlow({
     if (!(open && step === 'time')) return;
     // Load after the effect has run (not inside it), and skip it if the sheet closed meanwhile.
     let live = true;
-    void Promise.resolve().then(() => live && loadSlots());
+    void Promise.resolve().then(() => {
+      if (live) void loadSlots();
+    });
     return () => {
       live = false;
     };

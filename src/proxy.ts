@@ -9,7 +9,7 @@ import { checkPayloadSize, validateContentType } from '@/lib/input-sanitizer';
 //             CSRF protection, CORS
 // ---------------------------------------------------------------------------
 
-export async function middleware(request: NextRequest): Promise<NextResponse> {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith('/api/')) {

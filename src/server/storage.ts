@@ -20,7 +20,7 @@ const supabase = () => {
   return url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
 };
 
-const devDir = () => process.env.STYRA_DEV_UPLOAD_DIR ?? join(process.cwd(), 'public', 'dev-uploads');
+const devDir = () => process.env.STYRA_DEV_UPLOAD_DIR ?? join(/* turbopackIgnore: true */ process.cwd(), 'public', 'dev-uploads');
 
 /** Stores a photo and returns its public URL. Supabase Storage in production; a local folder in development only. */
 export async function putPhoto(path: string, bytes: Uint8Array, type: string): Promise<string> {
@@ -31,7 +31,7 @@ export async function putPhoto(path: string, bytes: Uint8Array, type: string): P
     return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
   if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV) throw new AppError('STORAGE_UNAVAILABLE', 'photo storage is not set up', 503);
-  const file = join(devDir(), path);
+  const file = join(/* turbopackIgnore: true */ devDir(), path);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, bytes);
   return `/dev-uploads/${path}`;
@@ -43,12 +43,12 @@ export async function removePhoto(path: string): Promise<void> {
     await sb.storage.from(BUCKET).remove([path]);
     return;
   }
-  await unlink(join(devDir(), path)).catch(() => {});
+  await unlink(join(/* turbopackIgnore: true */ devDir(), path)).catch(() => {});
 }
 
 // ---------------------------------------------------------------- private documents (verification)
 const PRIVATE_BUCKET = 'business-documents';
-const privateDir = () => process.env.STYRA_DEV_PRIVATE_DIR ?? join(process.cwd(), '.dev-private');
+const privateDir = () => process.env.STYRA_DEV_PRIVATE_DIR ?? join(/* turbopackIgnore: true */ process.cwd(), '.dev-private');
 
 /** Real document types only: images (sniffed) or a PDF. */
 export function sniffDocument(bytes: Uint8Array): { ext: string; type: string } | null {
@@ -67,7 +67,7 @@ export async function putPrivate(path: string, bytes: Uint8Array, type: string):
     return;
   }
   if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV) throw new AppError('STORAGE_UNAVAILABLE', 'document storage is not set up', 503);
-  const file = join(privateDir(), path);
+  const file = join(/* turbopackIgnore: true */ privateDir(), path);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, bytes);
 }
@@ -80,7 +80,7 @@ export async function readPrivate(path: string): Promise<Uint8Array> {
     return new Uint8Array(await data.arrayBuffer());
   }
   const { readFile } = await import('node:fs/promises');
-  return new Uint8Array(await readFile(join(privateDir(), path)).catch(() => {
+  return new Uint8Array(await readFile(join(/* turbopackIgnore: true */ privateDir(), path)).catch(() => {
     throw new AppError('NOT_FOUND', 'document not found', 404);
   }));
 }
