@@ -6,6 +6,7 @@ import { mpesaPhone, startStkPush } from '../payments/mpesa';
 import { initializePaystack } from '../payments/paystack';
 import { assertMethodAvailable, type PayMethod } from '../payments/provider';
 import { getBooking } from './bookings';
+import { appUrl } from '../app-url';
 
 export type PayNext = { kind: 'DONE' } | { kind: 'WAIT_FOR_PHONE'; paymentId: string } | { kind: 'REDIRECT'; url: string };
 
@@ -34,9 +35,9 @@ export async function payForBooking(db: Db, user: SessionUser, code: string, inp
     }
   } else {
     if (!user.email) throw new AppError('VALIDATION', 'card payments need an email on the account', 422);
-    const appUrl = process.env.APP_URL ?? '';
+    const siteUrl = appUrl();
     try {
-      const { authorizationUrl } = await initializePaystack({ paymentId: payment.id, amountMinor: BigInt(booking.priceMinor), email: user.email, currency: booking.currency, callbackUrl: `${appUrl}/bookings/${booking.code}` });
+      const { authorizationUrl } = await initializePaystack({ paymentId: payment.id, amountMinor: BigInt(booking.priceMinor), email: user.email, currency: booking.currency, callbackUrl: `${siteUrl}/bookings/${booking.code}` });
       await db.query('update styra.payments set provider_ref = $2 where id = $1', [payment.id, payment.id]);
       next = { kind: 'REDIRECT', url: authorizationUrl };
     } catch (e) {

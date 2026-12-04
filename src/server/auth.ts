@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { AppError } from '../core/errors';
 import type { UserDto } from '../contracts/auth';
 import type { Db } from './db';
+import { appUrl } from './app-url';
 
 export const SESSION_COOKIE = 'styra_session';
 const SESSION_DAYS = 30;
@@ -98,7 +99,7 @@ function assertSameOrigin(req: Request) {
   if (req.headers.get('sec-fetch-site') === 'cross-site') throw new AppError('FORBIDDEN_ORIGIN', 'request came from another site', 403);
   const origin = req.headers.get('origin');
   if (!origin) return;
-  const allowed = new Set([new URL(req.url).origin, process.env.APP_URL].filter(Boolean) as string[]);
+  const allowed = new Set([new URL(req.url).origin, appUrl(req)]);
   if (!allowed.has(origin)) throw new AppError('FORBIDDEN_ORIGIN', 'request came from another site', 403);
 }
 

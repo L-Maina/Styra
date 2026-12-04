@@ -37,8 +37,15 @@ targeted searches for risky patterns, the dependency audit, and tests for each f
 
 1. **Remaining dependency advisories (13 high, 0 critical):** mostly the legacy v1 stack (Prisma, Socket.IO / engine.io, the MDX editor, js-cookie) and transitive packages (`ws`, `form-data`, `source-map-js`). Removing v1 at cutover clears most of them; otherwise update in a separate change.
 2. **Strict CSP with nonces:** scripts still need `'unsafe-inline'` for Next.js's bootstrap. A nonce-based CSP is a larger change.
-3. **Live database:** the `styra.consents` migration is applied locally but the Supabase connection timed out; apply `20261203090000_styra_consents.sql` before deploying v2.
-4. **Settings to confirm on Vercel (user):** `CRON_SECRET` and `MPESA_CALLBACK_SECRET` set to long random values; `STYRA_FAKE_PAYMENTS` unset in Production; `APP_URL` set to the live domain.
-5. **Legal text:** written to match how Styra works and Kenya's Data Protection Act 2019, but it is not legal advice. Have a Kenyan lawyer review it, add the company's legal name and address, and consider registering with the ODPC as a data controller.
-6. **Two-factor sign-in and phone verification** (needs an SMS provider).
-7. **Account lockout notifications:** email the person after repeated failed sign-ins (needs the email sender to be live).
+3. **Live database:** done 4 Dec. The Supabase project had been paused for inactivity (which also cut the live site off from its data); it was restored and `20261203090000_styra_consents.sql` applied (table, RLS on, append-only trigger checked).
+4. **Vercel settings (user, checked by name only on 4 Dec):** `CRON_SECRET` is set and `STYRA_FAKE_PAYMENTS` is unset in Production (good). **Missing: `MPESA_CALLBACK_SECRET`** (v2 rejects every M-Pesa confirmation until it is set to a long random value) and **`MPESA_PASSKEY`** (needed to start M-Pesa payments). `APP_URL` is now optional: v2 falls back to `NEXT_PUBLIC_APP_URL` (src/server/app-url.ts), which also fixed a callback address that would have read `undefined/...`.
+5. **Supabase free tier pauses inactive projects.** Upgrade the plan or keep the project active before relying on it for production.
+6. **Legal text:** written to match how Styra works and Kenya's Data Protection Act 2019, but it is not legal advice. Have a Kenyan lawyer review it, add the company's legal name and address, and consider registering with the ODPC as a data controller.
+7. **Two-factor sign-in and phone verification** (needs an SMS provider).
+8. **Account lockout notifications:** email the person after repeated failed sign-ins (needs the email sender to be live).
+
+## After the audit (4 Dec)
+
+- `next build` passes (one type error in the booking sheet fixed; dev-only storage paths excluded from bundle tracing). `src/middleware.ts` is now `src/proxy.ts` (Next.js 16 name, same rules).
+- Links we send out and the M-Pesa callback use one configured site address (`appUrl`), never the request's Host header in production, so a forged Host can't poison reset links.
+- Alerts checked live on web and iOS: a business message raises the glass badge and pop-up on both; a declined booking raises the Bookings badge and pop-up in the app.

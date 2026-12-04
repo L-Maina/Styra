@@ -6,6 +6,7 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { toE164 } from '../../core/format';
+import { appUrl } from '../app-url';
 
 export const mpesaConfigured = () =>
   ['MPESA_CONSUMER_KEY', 'MPESA_CONSUMER_SECRET', 'MPESA_SHORTCODE', 'MPESA_PASSKEY', 'MPESA_CALLBACK_SECRET'].every((k) => Boolean(process.env[k]));
@@ -65,7 +66,7 @@ async function accessToken(): Promise<string> {
 export async function startStkPush(a: { paymentId: string; amountMinor: bigint; phone: string; reference: string; now: Date }): Promise<{ checkoutRequestId: string }> {
   const shortcode = process.env.MPESA_SHORTCODE!;
   const timestamp = mpesaTimestamp(a.now);
-  const callback = `${process.env.APP_URL}/api/v2/webhooks/mpesa?payment=${a.paymentId}&token=${callbackToken(a.paymentId, process.env.MPESA_CALLBACK_SECRET!)}`;
+  const callback = `${appUrl()}/api/v2/webhooks/mpesa?payment=${a.paymentId}&token=${callbackToken(a.paymentId, process.env.MPESA_CALLBACK_SECRET!)}`;
   const res = await fetch(`${base()}/mpesa/stkpush/v1/processrequest`, {
     method: 'POST',
     headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json' },
