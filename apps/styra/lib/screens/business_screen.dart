@@ -16,6 +16,7 @@ import '../widgets/common.dart';
 import '../widgets/kit.dart';
 import '../widgets/feedback_button.dart';
 import '../widgets/orbit_loader.dart';
+import '../widgets/professionals.dart';
 
 /// A business: cover (photo or tonal art) that stretches when you pull, name with the verified mark,
 /// services to pick from, the team, photos, reviews (three, then "Show all"), hours. Picking a
@@ -357,29 +358,11 @@ class _BusinessScreenState extends State<BusinessScreen> {
                                   width: 72,
                                   child: Column(
                                     children: [
-                                      Container(
-                                        width: 60,
-                                        height: 60,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: c.primary.withValues(
-                                            alpha: 0.16,
-                                          ),
-                                          border: Border.all(
-                                            color: c.primary.withValues(
-                                              alpha: 0.35,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          n.isEmpty ? '?' : n[0].toUpperCase(),
-                                          style: TextStyle(
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.w800,
-                                            color: c.link,
-                                          ),
-                                        ),
+                                      StaffAvatar(
+                                        name: n,
+                                        photoUrl:
+                                            staff[i]['photoUrl'] as String?,
+                                        size: 60,
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
@@ -416,10 +399,19 @@ class _BusinessScreenState extends State<BusinessScreen> {
                                   fit: BoxFit.cover,
                                   semanticLabel:
                                       gallery[i]['caption'] as String?,
-                                  errorBuilder: (_, _, _) => const Skeleton(
-                                    height: 150,
+                                  // A photo that can't load is a quiet tile, not a skeleton
+                                  // (skeletons mean "still loading").
+                                  errorBuilder: (_, _, _) => Container(
                                     width: 150,
-                                    radius: 20,
+                                    height: 150,
+                                    color: c.foreground.withValues(alpha: 0.06),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      LucideIcons.imageOff,
+                                      color: c.foreground.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -789,6 +781,27 @@ class _BookingSheetState extends State<BookingSheet> {
   void initState() {
     super.initState();
     loadSlots();
+    // With a team, start by choosing who (or anyone available), then the time.
+    if (_staff.length > 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => choosePro());
+    }
+  }
+
+  List<Map<String, dynamic>> get _staff =>
+      ((widget.business['staff'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>();
+
+  Future<void> choosePro() async {
+    final pick = await pickProfessional(
+      context,
+      slug: '${widget.business['slug']}',
+      staff: _staff,
+      current: staffId,
+    );
+    if (pick == null || !mounted) return;
+    HapticFeedback.selectionClick();
+    setState(() => staffId = pick.id);
+    loadSlots();
   }
 
   Future<void> loadSlots() async {
@@ -1020,33 +1033,74 @@ class _BookingSheetState extends State<BookingSheet> {
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 8),
-                          SizedBox(
-                            height: 44,
-                            child: ListView(
-                              scrollDirection: Axis.horizontal,
-                              children: [
-                                for (final m in [
-                                  <String, dynamic>{
-                                    'id': null,
-                                    'name': t('booking.sheet.anyone'),
-                                  },
-                                  ...staff,
-                                ])
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: pill(
-                                      '${m['name']}',
-                                      staffId == m['id'],
-                                      () {
-                                        setState(
-                                          () => staffId = m['id'] as String?,
-                                        );
-                                        loadSlots();
-                                      },
-                                    ),
+                          Builder(
+                            builder: (_) {
+                              final chosen = staff
+                                  .where((m) => m['id'] == staffId)
+                                  .firstOrNull;
+                              return Pressable(
+                                label: t('booking.sheet.change'),
+                                onTap: choosePro,
+                                child: Container(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    8,
+                                    8,
+                                    14,
+                                    8,
                                   ),
-                              ],
-                            ),
+                                  decoration: BoxDecoration(
+                                    color: c.foreground.withValues(alpha: 0.07),
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      chosen == null
+                                          ? Container(
+                                              width: 40,
+                                              height: 40,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: c.primary.withValues(
+                                                  alpha: 0.16,
+                                                ),
+                                              ),
+                                              child: Icon(
+                                                LucideIcons.shuffle,
+                                                size: 18,
+                                                color: c.link,
+                                              ),
+                                            )
+                                          : StaffAvatar(
+                                              name: '${chosen['name']}',
+                                              photoUrl:
+                                                  chosen['photoUrl'] as String?,
+                                              size: 40,
+                                            ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          chosen == null
+                                              ? t('booking.sheet.anyoneTitle')
+                                              : '${chosen['name']}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        t('booking.sheet.change'),
+                                        style: TextStyle(
+                                          color: c.link,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ],
                         const SizedBox(height: 14),

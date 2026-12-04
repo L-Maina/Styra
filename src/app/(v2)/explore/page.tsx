@@ -31,7 +31,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((b, i) => (
             <Reveal as="li" key={b.slug} index={i}>
-              <BusinessCard b={b as never} save={{ saved: saved.has(b.slug), signedIn: Boolean(user) }} />
+              <BusinessCard b={b as never} save={{ saved: saved.has(b.slug), signedIn: Boolean(user) }} priority={i < 3} />
             </Reveal>
           ))}
         </ul>

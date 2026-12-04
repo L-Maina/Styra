@@ -41,6 +41,8 @@ source of truth; this page is the readable summary.
 | `POST /bookings/:code/review` | customer | `rating 1–5, comment?` | `{ booking }` |
 | `GET /pro/business`, `POST /pro/business` | provider (any user may create one) | `name, category, city, address?, phone?, description?, lat?, lng?` | `{ business }` |
 | `POST /pro/services` | provider | `name, category, durationMin, priceMinor, description?` | `{ service }` 201 |
+| `POST /pro/staff/:id/photo` | provider | multipart `file` (JPEG, PNG or WebP, up to 5 MB) | `{ staff: { id, photoUrl } }` 201; replaces the old photo |
+| `DELETE /pro/staff/:id/photo` | provider | | `{}` |
 | `PUT /pro/availability` | provider | `staffId?, rules[{ weekday 0–6, start "HH:MM", end }]` | `{ staffId, rules }` |
 | `GET /pro/bookings` | provider | | `{ items[] }` |
 | `POST /pro/bookings/:id/{complete,no-show,decline,cancel}` | provider | `reason?` | `{ booking }` |
@@ -66,7 +68,7 @@ Coming in M4: payment webhooks, refunds and payouts queues, disputes for admins,
   "priceMinor": 150000, "currency": "KES", "expiresAt": null, "autoConfirmAt": null, "notes": null,
   "business": { "id": "uuid", "name": "Kinyozi Pro", "slug": "kinyozi-pro", "phone": "0712345678", "address": "Westlands" },
   "service": { "id": "uuid", "name": "Classic cut", "durationMin": 30 },
-  "staff": { "id": "uuid", "name": "Main chair" },
+  "staff": { "id": "uuid", "name": "Main chair", "photoUrl": "https://… or null" },
   "customer": { "id": "uuid", "name": "Amina Wanjiru" },
   "refund": null, "hasReview": false, "actions": ["cancel"]
 }

@@ -151,7 +151,10 @@ class ProfileScreen extends StatelessWidget {
                     NavRow(
                       icon: LucideIcons.store,
                       label: t('welcome.forBusinesses'),
-                      onTap: () => launchUrl(Uri.parse('${Api.web}/pro'), mode: LaunchMode.externalApplication),
+                      onTap: () => launchUrl(
+                        Uri.parse('${Api.web}/pro'),
+                        mode: LaunchMode.externalApplication,
+                      ),
                     ),
                 ],
               ),

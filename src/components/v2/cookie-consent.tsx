@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { LegalLink } from './legal-sheet';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Cookie } from 'lucide-react';
@@ -100,7 +101,7 @@ export function CookieConsent() {
                 <h2 id="cookie-title" className="font-sans text-[17px] font-semibold normal-case">{t('cookies.title')}</h2>
                 <p className="mt-1 text-[15px] leading-snug text-muted-foreground">
                   {t('cookies.body')}{' '}
-                  <Link href="/legal/cookies" className="font-semibold text-link underline-offset-4 hover:underline">{t('cookies.policy')}</Link>
+                  <LegalLink doc="cookies" className="font-semibold text-link underline-offset-4 hover:underline">{t('cookies.policy')}</LegalLink>
                 </p>
               </div>
             </div>

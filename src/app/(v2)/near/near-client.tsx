@@ -16,7 +16,10 @@ import { duration, ease } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { NearBusiness } from './near-map';
 
-const NearMap = dynamic(() => import('./near-map').then((m) => m.NearMap), { ssr: false, loading: () => <div className="skeleton h-full w-full rounded-none" /> });
+// Start fetching the map code as soon as this module loads, not when the map first renders.
+const loadMap = () => import('./near-map');
+if (typeof window !== 'undefined') void loadMap();
+const NearMap = dynamic(() => loadMap().then((m) => m.NearMap), { ssr: false, loading: () => <div className="skeleton h-full w-full rounded-none" /> });
 
 const CATS = ['', 'BARBER', 'BRAIDS', 'HAIR', 'NAILS', 'SPA', 'MASSAGE', 'MAKEUP'] as const;
 const NAIROBI = { lat: -1.2864, lng: 36.8172 };
@@ -32,9 +35,11 @@ export function NearClient() {
   const listRef = useRef<HTMLUListElement>(null);
   const center = me ?? NAIROBI;
 
-  // Fetch whenever the place or the filter changes. Resetting to the skeleton happens in the handlers.
+  // Fetch whenever the place or the filter changes, from the first paint (pins show around Nairobi
+  // behind the location prompt, then move to the person once they share it). Resetting to the
+  // skeleton happens in the handlers.
   useEffect(() => {
-    if (phase !== 'ready') return;
+    if (phase === 'locating') return;
     let cancelled = false;
     const qs = new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), radiusKm: '25', limit: '50', ...(category ? { category } : {}) });
     api<{ items: NearBusiness[] }>(`/businesses?${qs}`)
@@ -70,9 +75,25 @@ export function NearClient() {
         setNotice(t('near.denied'));
         setPhase('ready');
       },
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+      // Distances in km don't need GPS precision: a network fix answers in well under a second, and a
+      // fix from the last five minutes is reused.
+      { enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 },
     );
   }
+
+  // Someone who already allowed location skips the prompt: locate straight away.
+  useEffect(() => {
+    let live = true;
+    navigator.permissions
+      ?.query({ name: 'geolocation' as PermissionName })
+      .then((p) => {
+        if (live && p.state === 'granted') locate();
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Centring a card is one deliberate move. While the list glides, hover is ignored, so the card that
   // slides under a resting pointer can't select itself and start the next scroll (which used to run

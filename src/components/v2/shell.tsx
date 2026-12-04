@@ -155,27 +155,14 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
           <Link href={nav.home} aria-label={t('brand.name')} data-brand-anchor className="flex min-h-11 shrink-0 items-center">
             <BrandLogo variant="full" size={26} />
           </Link>
-          <div className="hidden min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] lg:flex">
-            {nav.top.map((item) => {
-              const active = isActive(path, item);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn('relative flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[15px] font-semibold xl:px-3.5', active ? 'bg-foreground/10' : 'hover:bg-foreground/[0.06]')}
-                >
-                  {item.label}
-                  <UnreadBadge count={item.href === '/messages' ? counts.messages : badgeFor(item.href)} className="-right-0.5 top-0.5" />
-                </Link>
-              );
-            })}
+          <div className="hidden min-w-0 items-center gap-0.5 lg:flex">
+            {tabs.filter((tab) => tab.href !== account.href).map((tab) => (
+              <TabLink key={tab.href + tab.label} item={tab} active={isActive(path, tab)} badge={tab.href === '/messages' ? counts.messages : badgeFor(tab.href)} wide />
+            ))}
+            {nav.more && <MoreButton open={moreOpen} active={moreActive} onToggle={() => setMoreOpen((o) => !o)} wide />}
           </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <Link href={account.href} className="relative flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold hover:bg-foreground/[0.06]">
-              <UserRound aria-hidden className="size-5" />
-              <span>{account.label}</span>
-            </Link>
+          <div className="flex shrink-0 items-center">
+            <TabLink item={{ href: account.href, label: account.label, icon: UserRound }} active={isActive(path, { href: account.href, label: '', icon: UserRound })} badge={0} wide />
           </div>
         </Glass>
       </header>
@@ -186,13 +173,13 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
       <AnimatePresence>
         {moreOpen && nav.more && (
           <>
-            <motion.div key="dim" aria-hidden className="fixed inset-0 z-40 bg-black/30 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} onClick={() => setMoreOpen(false)} />
+            <motion.div key="dim" aria-hidden className="fixed inset-0 z-30 bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} onClick={() => setMoreOpen(false)} />
             <motion.div
               key="more"
               id="more-sheet"
               role="dialog"
               aria-label={t('nav.more')}
-              className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:hidden"
+              className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:bottom-auto lg:top-[4.75rem] lg:justify-end lg:px-[max(0.75rem,calc((100vw-72rem)/2))]"
               initial={{ opacity: 0, y: 16, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.97, transition: { duration: 0.16 } }}
@@ -216,26 +203,65 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
       </AnimatePresence>
       <div className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-4 lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <Glass as="nav" aria-label={t('nav.tabs')} className="glass-bar grid h-16 w-full max-w-md rounded-full px-2" style={{ gridTemplateColumns: `repeat(${tabs.length + (nav.more ? 1 : 0)}, minmax(0, 1fr))` }}>
-          {tabs.map((tab) => {
-            const active = isActive(path, tab);
-            return (
-              <Link key={tab.href + tab.label} href={tab.href} aria-current={active ? 'page' : undefined} className="relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold">
-                <UnreadBadge count={tab.href === '/messages' ? counts.messages : badgeFor(tab.href)} className="right-2 top-1" />
-                <tab.icon aria-hidden className={cn('size-6', active ? 'text-primary' : 'text-foreground')} strokeWidth={active ? 2.4 : 1.8} />
-                <span className="max-w-full truncate px-0.5">{tab.label}</span>
-              </Link>
-            );
-          })}
-          {nav.more && (
-            <button type="button" aria-expanded={moreOpen} aria-controls="more-sheet" onClick={() => setMoreOpen((o) => !o)} className="flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold">
-              <motion.span animate={{ rotate: moreOpen ? 90 : 0 }} transition={{ duration: 0.2 }} className="grid place-items-center">
-                <LayoutGrid aria-hidden className={cn('size-6', moreActive || moreOpen ? 'text-primary' : 'text-foreground')} strokeWidth={moreActive || moreOpen ? 2.4 : 1.8} />
-              </motion.span>
-              <span>{t('nav.more')}</span>
-            </button>
-          )}
+          {tabs.map((tab) => (
+            <TabLink key={tab.href + tab.label} item={tab} active={isActive(path, tab)} badge={tab.href === '/messages' ? counts.messages : badgeFor(tab.href)} />
+          ))}
+          {nav.more && <MoreButton open={moreOpen} active={moreActive} onToggle={() => setMoreOpen((o) => !o)} />}
         </Glass>
       </div>
     </>
+  );
+}
+
+/**
+ * One place in the navigation. Tab bar (phones and tablets): icon above its name. Top bar (desktop):
+ * a small icon beside the name, the current page in a soft pill; quieter than stacked icons at that size.
+ */
+function TabLink({ item, active, badge, wide = false }: { item: NavItem; active: boolean; badge: number; wide?: boolean }) {
+  if (wide) {
+    return (
+      <Link
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        className={cn('press relative flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15px] font-semibold transition-colors', active ? 'bg-foreground/10' : 'text-foreground/80 hover:bg-foreground/[0.06] hover:text-foreground')}
+      >
+        <item.icon aria-hidden className={cn('size-[18px]', active && 'text-primary')} strokeWidth={active ? 2.3 : 1.9} />
+        {item.label}
+        <UnreadBadge count={badge} className="-right-0.5 -top-0.5" />
+      </Link>
+    );
+  }
+  return (
+    <Link href={item.href} aria-current={active ? 'page' : undefined} className="press relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold">
+      <UnreadBadge count={badge} className="right-2 top-1" />
+      <item.icon aria-hidden className={cn('size-6', active ? 'text-primary' : 'text-foreground')} strokeWidth={active ? 2.4 : 1.8} />
+      <span className="max-w-full truncate px-0.5">{item.label}</span>
+    </Link>
+  );
+}
+
+function MoreButton({ open, active, onToggle, wide = false }: { open: boolean; active: boolean; onToggle: () => void; wide?: boolean }) {
+  const on = open || active;
+  const icon = (
+    <motion.span animate={{ rotate: open ? 90 : 0 }} transition={{ duration: 0.2 }} className="grid place-items-center">
+      <LayoutGrid aria-hidden className={cn(wide ? 'size-[18px]' : 'size-6', on ? 'text-primary' : 'text-foreground')} strokeWidth={on ? 2.4 : 1.8} />
+    </motion.span>
+  );
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls="more-sheet"
+      onClick={onToggle}
+      className={cn(
+        'press flex items-center rounded-full font-semibold',
+        wide
+          ? cn('h-10 gap-2 px-3.5 text-[15px] transition-colors', on ? 'bg-foreground/10' : 'text-foreground/80 hover:bg-foreground/[0.06] hover:text-foreground')
+          : 'flex-col justify-center gap-0.5 text-[11px]',
+      )}
+    >
+      {icon}
+      <span>{t('nav.more')}</span>
+    </button>
   );
 }

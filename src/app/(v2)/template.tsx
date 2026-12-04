@@ -1,12 +1,8 @@
-'use client';
-import { motion } from 'framer-motion';
-import { distance, duration, ease } from '@/lib/motion';
-
-/** Route transition: each screen fades and rises in. Becomes a plain fade under reduced motion. */
+/**
+ * Route transition: each screen fades and rises in (`.page-enter` in globals.css). Pure CSS, so the
+ * server-rendered page shows on first paint instead of waiting for JavaScript. A template remounts on
+ * every navigation, so the animation replays per screen. Reduced motion turns it into a plain cut.
+ */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: distance.rise }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.base, ease: ease.spring }}>
-      {children}
-    </motion.div>
-  );
+  return <div className="page-enter">{children}</div>;
 }

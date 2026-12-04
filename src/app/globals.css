@@ -866,6 +866,35 @@ html[data-launched] .launch-splash {
   100% { opacity: 0; visibility: hidden; }
 }
 
+/* Route loading screens (loading.tsx): stay invisible for 300 ms, so a page that arrives quickly
+   never flashes a skeleton; a slow one fades its skeleton in. */
+.loading-defer {
+  animation: page-enter var(--duration-base) var(--ease-standard) 300ms backwards;
+}
+
+/* Route transition (template.tsx): each screen fades and rises in. */
+.page-enter {
+  /* backwards, not both: no transform is left behind once it ends (a transform would trap fixed children like the Near map). */
+  animation: page-enter var(--duration-base) var(--ease-standard) backwards;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-rise));
+  }
+}
+
+/* Reveal: content rises in on first paint (no scroll trigger, no JavaScript needed). */
+.reveal {
+  animation: reveal var(--duration-slow) var(--ease-spring) backwards;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--distance-rise) * 2));
+  }
+}
+
 /* ============================================
    REDUCED MOTION
    Movement becomes a short fade and loops stop. Follows the system setting, or the
@@ -892,6 +921,11 @@ html[data-launched] .launch-splash {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+
+  /* Not motion: the wait before a loading screen shows stays, so quick pages still don't flash. */
+  :root:not([data-motion='full']) .loading-defer {
+    animation-delay: 300ms !important;
+  }
 }
 
 :root[data-motion='reduce'] {
@@ -912,6 +946,10 @@ html[data-launched] .launch-splash {
   transition-duration: var(--duration-fast) !important;
   transition-delay: 0s !important;
   scroll-behavior: auto !important;
+}
+
+:root[data-motion='reduce'] .loading-defer {
+  animation-delay: 300ms !important;
 }
 
 /* ------------------------------------------------------------------ v2 Liquid Glass

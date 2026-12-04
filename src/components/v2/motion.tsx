@@ -3,19 +3,17 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, type ReactNode } from 'react';
 import { distance, duration, ease, stagger } from '@/lib/motion';
 
-/** Rises into view once, when scrolled to. The first six siblings stagger (cards 60 ms, list rows 30 ms). */
+/**
+ * Rises in on first paint. Pure CSS (`.reveal` in globals.css), so server-rendered content is visible
+ * without waiting for JavaScript or for the reader to scroll to it. The first six siblings stagger
+ * (cards 60 ms, list rows 30 ms); the rest arrive with the sixth.
+ */
 export const ROW_STEP = 0.03;
 
 export function Reveal({ children, index = 0, step = stagger.step, className, as = 'div' }: { children: ReactNode; index?: number; step?: number; className?: string; as?: 'div' | 'li' | 'section' }) {
-  const Tag = motion[as];
+  const Tag = as;
   return (
-    <Tag
-      className={className}
-      initial={{ opacity: 0, y: distance.rise * 2 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-      transition={{ duration: duration.slow, ease: ease.spring, delay: Math.min(index, stagger.max) * step }}
-    >
+    <Tag className={className ? `reveal ${className}` : 'reveal'} style={{ animationDelay: `${Math.round(Math.min(index, stagger.max) * step * 1000)}ms` }}>
       {children}
     </Tag>
   );

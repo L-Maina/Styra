@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { Check, Users, X } from 'lucide-react';
 import { t } from '@/core/copy';
 import { DISPLAY_TIME_ZONE, formatDuration, formatTime } from '@/core/format';
 import { formatMoney } from '@/core/money';
 import { Glass } from '@/components/v2/glass';
+import { StaffAvatar } from '@/components/v2/business-media';
+import { ProfessionalList, ProfessionalProfile, type Professional } from './professional-picker';
 import { Button, ButtonLink, Money, Section } from '@/components/v2/ui';
 import { ProgressSteps, type StepState } from '@/components/v2/snip-loader';
 import { api, ApiFailure } from '@/lib/v2/api';
@@ -100,7 +102,7 @@ export function BookingFlow({
   /** Business and admin accounts see the menu but can't book (roles are kept apart). */
   readOnly?: boolean;
   /** Team members customers can choose from (more than one shows the "With" picker). */
-  staff?: { id: string; name: string }[];
+  staff?: Professional[];
   methods: ('MPESA' | 'PAYSTACK' | 'FAKE')[];
 }) {
   // Customers who arrive through the business's own link (?via=own) are remembered for its lower fee.
@@ -119,6 +121,18 @@ export function BookingFlow({
   const [slots, setSlots] = useState<{ startAt: string; staffId: string; taken?: boolean }[] | null>(null);
   const [slot, setSlot] = useState<{ startAt: string; staffId: string } | null>(null);
   const [staffChoice, setStaffChoice] = useState<string | null>(null);
+  // Who does it: with more than one professional, the sheet opens on the list first ('list'), a
+  // profile is an id, null shows the times.
+  const [who, setWho] = useState<'list' | string | null>(null);
+  const whoPicked = useRef(false);
+  const choosePro = (id: string | null) => {
+    setStaffChoice(id);
+    setSlot(null);
+    whoPicked.current = true;
+    setWho(null);
+    haptic(5);
+  };
+  const chosen = staff.find((m) => m.id === staffChoice) ?? null;
   const [booking, setBooking] = useState<BookingDto | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -354,7 +368,7 @@ export function BookingFlow({
                     {formatDuration(service.durationMin)} · <Money minor={service.priceMinor} />
                   </span>
                 </span>
-                <Button ref={openerRef} onClick={() => (setOpen(true), haptic(10))} className="shrink-0">
+                <Button ref={openerRef} onClick={() => (setOpen(true), staff.length > 1 && !whoPicked.current && setWho('list'), haptic(10))} className="shrink-0">
                   {t('actions.chooseTime')}
                 </Button>
               </Glass>
@@ -422,25 +436,36 @@ export function BookingFlow({
                     </p>
                   )}
 
-                  {step === 'time' && (
+                  {step === 'time' && who === 'list' && (
+                    <div className="mt-5">
+                      <h3 className="mb-3 text-[17px] font-semibold">{t('booking.sheet.whoTitle')}</h3>
+                      <ProfessionalList staff={staff} value={staffChoice} onChoose={choosePro} onView={(id) => setWho(id)} />
+                    </div>
+                  )}
+                  {step === 'time' && who !== null && who !== 'list' && (
+                    <div className="mt-4">
+                      <ProfessionalProfile slug={business.slug} id={who} onBack={() => setWho('list')} onChoose={choosePro} />
+                    </div>
+                  )}
+                  {step === 'time' && who === null && (
                     <div className="mt-5 space-y-5">
                       {staff.length > 1 && (
-                        <fieldset>
-                          <legend className="mb-2 text-[15px] font-semibold">{t('booking.sheet.withWho')}</legend>
-                          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-                            {[{ id: null as string | null, name: t('booking.sheet.anyone') }, ...staff].map((m) => (
-                              <button
-                                key={m.id ?? 'any'}
-                                type="button"
-                                aria-pressed={staffChoice === m.id}
-                                onClick={() => (setStaffChoice(m.id), haptic(5))}
-                                className={cn('press min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors', staffChoice === m.id ? 'bg-primary text-primary-foreground' : 'bg-[var(--surface-1)] hover:bg-foreground/[0.08]')}
-                              >
-                                {m.name}
-                              </button>
-                            ))}
-                          </div>
-                        </fieldset>
+                        <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-1)] p-2 pr-3">
+                          {chosen ? (
+                            <StaffAvatar name={chosen.name} photoUrl={chosen.photoUrl} className="size-10" />
+                          ) : (
+                            <span aria-hidden className="grid size-10 place-items-center rounded-full bg-primary/14 text-link">
+                              <Users className="size-5" />
+                            </span>
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[13px] text-muted-foreground">{t('booking.sheet.withWho')}</span>
+                            <span className="block truncate text-[15px] font-semibold">{chosen ? chosen.name : t('booking.sheet.anyoneTitle')}</span>
+                          </span>
+                          <button type="button" onClick={() => setWho('list')} className="press min-h-11 rounded-full px-3 text-[15px] font-semibold text-link">
+                            {t('booking.sheet.change')}
+                          </button>
+                        </div>
                       )}
                       <fieldset>
                         <legend className="mb-2 text-[15px] font-semibold">{t('booking.sheet.pickDay')}</legend>

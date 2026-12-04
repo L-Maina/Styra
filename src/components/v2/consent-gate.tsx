@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { LegalLink } from './legal-sheet';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ScrollText } from 'lucide-react';
@@ -44,9 +45,9 @@ export function ConsentGate({ needed }: { needed: boolean }) {
             <h2 id="consent-title" className="font-sans text-[22px] font-semibold normal-case">{t('consent.updatedTitle')}</h2>
             <p id="consent-body" className="mt-2 text-[15px] text-muted-foreground">{t('consent.updatedBody')}</p>
             <div className="mt-4 flex justify-center gap-2 text-[15px] font-semibold">
-              <Link href="/legal/terms" target="_blank" className="text-link underline underline-offset-4">{t('consent.terms')}</Link>
+              <LegalLink doc="terms" className="text-link underline underline-offset-4">{t('consent.terms')}</LegalLink>
               <span aria-hidden className="text-muted-foreground">·</span>
-              <Link href="/legal/privacy" target="_blank" className="text-link underline underline-offset-4">{t('consent.privacy')}</Link>
+              <LegalLink doc="privacy" className="text-link underline underline-offset-4">{t('consent.privacy')}</LegalLink>
             </div>
             <FeedbackButton onAction={agree} className="mt-5 min-h-[52px] w-full rounded-2xl text-[17px]">
               {t('consent.agree')}

@@ -16,6 +16,7 @@ import { getDb } from '@/server/db-pool';
 import { availableMethods } from '@/server/payments/provider';
 import { getBusinessPage } from '@/server/services/discovery';
 import { BookingFlow } from './booking-flow';
+import { StaffAvatar } from '@/components/v2/business-media';
 import { Gallery } from './gallery';
 import { MessageBusinessButton } from '@/components/v2/message-button';
 
@@ -151,7 +152,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <Section title={t('business.staff')}>
             <ul className="flex flex-wrap gap-2">
               {b.staff.map((s) => (
-                <li key={s.id} className="rounded-full glass glass-bar px-4 py-2 text-[15px]">
+                <li key={s.id} className="flex items-center gap-2 rounded-full glass glass-bar py-1 pl-1 pr-4 text-[15px] font-semibold">
+                  <StaffAvatar name={s.name} photoUrl={s.photoUrl} className="size-9" />
                   {s.name}
                 </li>
               ))}

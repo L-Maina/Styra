@@ -56,3 +56,31 @@ export async function deletePhoto(db: Db, user: SessionUser, id: string) {
   if (!row) throw new AppError('NOT_FOUND', 'photo not found', 404);
   await removePhoto(row.storage_path);
 }
+
+/** A team member's profile photo; replaces the previous one (row and stored file). */
+export async function setStaffPhoto(db: Db, user: SessionUser, staffId: string, file: File) {
+  const biz = await ownedBusiness(db, user);
+  if (file.size > MAX_PHOTO_BYTES) throw new AppError('FILE_TOO_LARGE', 'photos can be up to 5 MB', 413);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const img = sniffImage(bytes);
+  if (!img) throw new AppError('FILE_TYPE', 'only JPEG, PNG or WebP photos', 422);
+  const [member] = await db.query<{ photo_path: string | null }>('select photo_path from styra.staff where id = $1 and business_id = $2', [staffId, biz.id]);
+  if (!member) throw new AppError('NOT_FOUND', 'staff member not found', 404);
+  const path = `${biz.id}/staff-${staffId}-${crypto.randomUUID()}.${img.ext}`;
+  const url = await putPhoto(path, bytes, img.type);
+  await db.query('update styra.staff set photo_url = $3, photo_path = $4, updated_at = now() where id = $1 and business_id = $2', [staffId, biz.id, url, path]);
+  if (member.photo_path) await removePhoto(member.photo_path);
+  return { id: staffId, photoUrl: url };
+}
+
+export async function removeStaffPhoto(db: Db, user: SessionUser, staffId: string) {
+  const biz = await ownedBusiness(db, user);
+  const [member] = await db.query<{ photo_path: string | null }>(
+    `update styra.staff s set photo_url = null, photo_path = null, updated_at = now()
+       from (select photo_path from styra.staff where id = $1 and business_id = $2) old
+      where s.id = $1 and s.business_id = $2 returning old.photo_path`,
+    [staffId, biz.id],
+  );
+  if (!member) throw new AppError('NOT_FOUND', 'staff member not found', 404);
+  if (member.photo_path) await removePhoto(member.photo_path);
+}

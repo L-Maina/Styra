@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { LegalLink } from './legal-sheet';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { t } from '@/core/copy';
@@ -171,7 +172,7 @@ export function AuthCard({ mode, next }: { mode: Mode; next: string }) {
   );
 }
 
-/** "I agree to the Terms of use and Privacy policy", with both names as links that open in a new tab. */
+/** "I agree to the Terms of use and Privacy policy"; each name opens the document in a sheet over the form. */
 function AgreeLabel() {
   const [before, rest] = t('consent.agreeLabel').split('{terms}');
   const [middle, after] = (rest ?? '').split('{privacy}');
@@ -179,9 +180,9 @@ function AgreeLabel() {
   return (
     <>
       {before}
-      <a href="/legal/terms" target="_blank" rel="noopener" className={link}>{t('consent.terms')}</a>
+      <LegalLink doc="terms" className={link}>{t('consent.terms')}</LegalLink>
       {middle}
-      <a href="/legal/privacy" target="_blank" rel="noopener" className={link}>{t('consent.privacy')}</a>
+      <LegalLink doc="privacy" className={link}>{t('consent.privacy')}</LegalLink>
       {after}
     </>
   );

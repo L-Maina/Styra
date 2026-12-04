@@ -594,10 +594,22 @@ class CountBadge extends StatelessWidget {
     final fill = solid
         ? c.primary
         : dark
-            ? c.primary.withValues(alpha: 0.26)
-            : Color.alphaBlend(c.primary.withValues(alpha: 0.18), Colors.white.withValues(alpha: 0.35));
+        ? c.primary.withValues(alpha: 0.26)
+        : Color.alphaBlend(
+            c.primary.withValues(alpha: 0.18),
+            Colors.white.withValues(alpha: 0.35),
+          );
     return Container(
-      decoration: BoxDecoration(borderRadius: shape, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.22 : 0.12), blurRadius: 6, offset: const Offset(0, 2))]),
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.22 : 0.12),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: ClipRRect(
         borderRadius: shape,
         child: BackdropFilter(
@@ -609,7 +621,10 @@ class CountBadge extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: shape,
               color: fill,
-              border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.45 : 0.85), width: 1),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: dark ? 0.45 : 0.85),
+                width: 1,
+              ),
             ),
             child: Text(
               count > 99 ? '99+' : '$count',
@@ -618,8 +633,20 @@ class CountBadge extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 height: 1.2,
-                color: solid ? c.onPrimary : dark ? Colors.white : c.link,
-                shadows: dark && !solid ? [Shadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 1, offset: const Offset(0, 1))] : null,
+                color: solid
+                    ? c.onPrimary
+                    : dark
+                    ? Colors.white
+                    : c.link,
+                shadows: dark && !solid
+                    ? [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          blurRadius: 1,
+                          offset: const Offset(0, 1),
+                        ),
+                      ]
+                    : null,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -631,6 +658,112 @@ class CountBadge extends StatelessWidget {
 }
 
 /// A selectable pill (filters, days, staff).
+/// A team member's round avatar: their photo, or their initial on a tint.
+class StaffAvatar extends StatelessWidget {
+  const StaffAvatar({
+    super.key,
+    required this.name,
+    this.photoUrl,
+    this.size = 36,
+  });
+  final String name;
+  final String? photoUrl;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final initial = Text(
+      name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+      style: TextStyle(
+        fontWeight: FontWeight.w700,
+        fontSize: size * 0.42,
+        color: c.foreground,
+      ),
+    );
+    return ClipOval(
+      child: Container(
+        width: size,
+        height: size,
+        color: c.foreground.withValues(alpha: 0.1),
+        alignment: Alignment.center,
+        child: photoUrl == null || photoUrl!.isEmpty
+            ? initial
+            : Image.network(
+                photoUrl!,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => initial,
+              ),
+      ),
+    );
+  }
+}
+
+/// Who does the service: a pill with the person's avatar (or a group icon for "Anyone") and name.
+class PersonPill extends StatelessWidget {
+  const PersonPill({
+    super.key,
+    required this.name,
+    required this.on,
+    required this.onTap,
+    this.photoUrl,
+    this.anyone = false,
+  });
+  final String name;
+  final String? photoUrl;
+  final bool on;
+  final bool anyone;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Pressable(
+      label: name,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: Motion.fast,
+        curve: Motion.standard,
+        padding: const EdgeInsets.fromLTRB(4, 4, 16, 4),
+        decoration: BoxDecoration(
+          color: on ? c.primary : c.foreground.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            anyone
+                ? Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (on ? c.onPrimary : c.foreground).withValues(
+                        alpha: 0.12,
+                      ),
+                    ),
+                    child: Icon(
+                      LucideIcons.users,
+                      size: 18,
+                      color: on ? c.onPrimary : c.foreground,
+                    ),
+                  )
+                : StaffAvatar(name: name, photoUrl: photoUrl),
+            const SizedBox(width: 8),
+            Text(
+              name,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: on ? c.onPrimary : c.foreground,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ChoicePill extends StatelessWidget {
   const ChoicePill({
     super.key,

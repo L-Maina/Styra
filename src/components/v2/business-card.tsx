@@ -21,7 +21,8 @@ export interface BusinessCardData {
 }
 
 /** Content layer: opaque, no glass. The whole card is one link with a clear accessible name. */
-export function BusinessCard({ b, save }: { b: BusinessCardData; save?: { saved: boolean; signedIn: boolean } }) {
+/** `priority` loads the cover straight away (the first row on screen); the rest load just before they're reached. */
+export function BusinessCard({ b, save, priority = false }: { b: BusinessCardData; save?: { saved: boolean; signedIn: boolean }; priority?: boolean }) {
   return (
     <div className="relative">
     <Link
@@ -29,7 +30,7 @@ export function BusinessCard({ b, save }: { b: BusinessCardData; save?: { saved:
       className="lift press group block overflow-hidden rounded-3xl glass glass-bar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative overflow-hidden">
-        <BusinessCover name={b.name} category={b.category} coverUrl={b.coverUrl} className="lift-art aspect-[16/10] w-full" />
+        <BusinessCover name={b.name} category={b.category} coverUrl={b.coverUrl} priority={priority} className="lift-art aspect-[16/10] w-full" />
         {b.logoUrl && <BusinessAvatar name={b.name} category={b.category} logoUrl={b.logoUrl} className="absolute bottom-3 left-3 size-11 ring-2 ring-[var(--surface-1)]" />}
       </div>
       <div className="space-y-1 p-4">

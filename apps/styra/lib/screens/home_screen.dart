@@ -49,9 +49,17 @@ class _HomeScreenState extends State<HomeScreen> {
     if (sort != 'rating') return const {};
     try {
       final p = await Geolocator.checkPermission();
-      if (p != LocationPermission.whileInUse && p != LocationPermission.always) return const {};
-      final pos = await Geolocator.getLastKnownPosition().timeout(const Duration(seconds: 2), onTimeout: () => null);
-      return pos == null ? const {} : {'lat': '${pos.latitude}', 'lng': '${pos.longitude}'};
+      if (p != LocationPermission.whileInUse &&
+          p != LocationPermission.always) {
+        return const {};
+      }
+      final pos = await Geolocator.getLastKnownPosition().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => null,
+      );
+      return pos == null
+          ? const {}
+          : {'lat': '${pos.latitude}', 'lng': '${pos.longitude}'};
     } catch (_) {
       return const {};
     }

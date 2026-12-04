@@ -22,3 +22,13 @@ export function BusinessAvatar({ name, category, logoUrl, className = 'size-12' 
     </span>
   );
 }
+
+/** A team member: their photo, or a round tile with their initial. Decorative next to their name. */
+export function StaffAvatar({ name, photoUrl, className = 'size-8' }: { name: string; photoUrl?: string | null; className?: string }) {
+  if (!photoUrl) return <CoverAvatar name={name} category="OTHER" className={cn('rounded-full', className)} />;
+  return (
+    <span className={cn('relative block shrink-0 overflow-hidden rounded-full bg-[var(--surface-2)]', className)}>
+      <Image src={photoUrl} alt="" fill sizes="96px" className="object-cover" />
+    </span>
+  );
+}

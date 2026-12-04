@@ -6,7 +6,7 @@
 import { Pool } from 'pg';
 import { pgDb } from '../../src/server/db';
 import { createSession, registerUser } from '../../src/server/auth';
-import { addService, createBusiness, setAvailability } from '../../src/server/services/pro';
+import { addService, addStaff, createBusiness, listStaff, setAvailability, updateStaff } from '../../src/server/services/pro';
 
 if (process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production') throw new Error('seed refuses to run in production');
 const url = process.env.DATABASE_URL;
@@ -29,6 +29,14 @@ for (const b of BUSINESSES) {
   const provider = { ...user, role: 'PROVIDER' as const };
   for (const [name, durationMin, price] of b.services) await addService(db, provider, { name, category: b.business.category, durationMin, priceMinor: kes(price) });
   await setAvailability(db, provider, { rules: [...b.hours] });
+  // The owner's chair carries their name once there's a team (a list of people, not "Main chair").
+  const [first] = await listStaff(db, provider);
+  await updateStaff(db, provider, first.id, { title: b.role, ...(b.team?.length ? { name: b.owner[0] } : {}) });
+  // More than one person shows the professional picker (choose someone, or anyone available).
+  for (const [name, title] of b.team ?? []) {
+    const m = await addStaff(db, provider, name);
+    await updateStaff(db, provider, m.id, { title });
+  }
   await db.query(`update styra.businesses set status = 'ACTIVE' where id = $1`, [biz.id]);
 }
 

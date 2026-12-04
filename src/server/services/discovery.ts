@@ -84,7 +84,16 @@ export async function getBusinessPage(db: Db, slug: string) {
       `select id, name, category, description, duration_min, price_minor, currency from styra.services where business_id = $1 and active order by position, name`,
       [b.id],
     ),
-    db.query<Record<string, unknown>>(`select id, name from styra.staff where business_id = $1 and active order by created_at`, [b.id]),
+    db.query<Record<string, unknown>>(
+      `select s.id, s.name, s.title, s.photo_url,
+              round(avg(rv.rating), 1) as rating_avg, count(rv.id) as rating_count
+         from styra.staff s
+         left join styra.bookings bk on bk.staff_id = s.id
+         left join styra.reviews rv on rv.booking_id = bk.id
+        where s.business_id = $1 and s.active
+        group by s.id order by s.created_at`,
+      [b.id],
+    ),
     db.query<Record<string, unknown>>(
       `select distinct r.weekday, to_char(r.start_time, 'HH24:MI') as start, to_char(r.end_time, 'HH24:MI') as end
          from styra.availability_rules r join styra.staff s on s.id = r.staff_id
@@ -122,7 +131,7 @@ export async function getBusinessPage(db: Db, slug: string) {
       priceMinor: n(s.price_minor),
       currency: String(s.currency).trim(),
     })),
-    staff: staff.map((s) => ({ id: String(s.id), name: String(s.name) })),
+    staff: staff.map((s) => ({ id: String(s.id), name: String(s.name), title: str(s.title), photoUrl: str(s.photo_url), rating: { avg: n(s.rating_avg ?? 0), count: n(s.rating_count) } })),
     hours: rules.map((r) => ({ weekday: n(r.weekday), start: String(r.start), end: String(r.end) })),
     reviews: reviews.map((r) => ({ rating: n(r.rating), comment: str(r.comment), author: String(r.first_name), createdAt: iso(r.created_at) })),
     logoUrl: str(photos.find((p) => p.kind === 'LOGO')?.url),
@@ -189,4 +198,39 @@ export async function getSlots(db: Db, slug: string, q: { serviceId: string; dat
   const taken = [...anyWorking].filter((t) => !byStart.has(t)).sort((a, b) => a - b).map((t) => new Date(t).toISOString());
   const slots = [...byStart.entries()].sort((a, b) => a[0] - b[0]).map(([t, staffId]) => ({ startAt: new Date(t).toISOString(), staffId }));
   return { date: q.date, timeZone: tz, durationMin: n(svc.duration_min), slots, taken };
+}
+
+/**
+ * One professional's public profile: photo, role, the work done through Styra (appointments completed
+ * and customers served count confirmed services only) and the reviews of their bookings.
+ */
+export async function getStaffProfile(db: Db, slug: string, staffId: string) {
+  const [p] = await db.query<Record<string, unknown>>(
+    `select s.id, s.name, s.title, s.photo_url, b.name as business_name, b.address, b.city,
+            (select count(*) from styra.bookings x where x.staff_id = s.id and x.status = 'VERIFIED') as completed,
+            (select count(distinct x.customer_id) from styra.bookings x where x.staff_id = s.id and x.status = 'VERIFIED') as clients
+       from styra.staff s join styra.businesses b on b.id = s.business_id
+      where b.slug = $1 and b.status = 'ACTIVE' and s.id = $2 and s.active`,
+    [slug, staffId],
+  );
+  if (!p) throw new AppError('NOT_FOUND', 'professional not found', 404);
+  const reviews = await db.query<Record<string, unknown>>(
+    `select rv.rating, rv.comment, rv.created_at, split_part(u.name, ' ', 1) as first_name
+       from styra.reviews rv join styra.bookings bk on bk.id = rv.booking_id join styra.users u on u.id = rv.customer_id
+      where bk.staff_id = $1 order by rv.created_at desc limit 30`,
+    [staffId],
+  );
+  const str = (v: unknown) => (v == null ? null : String(v));
+  const count = reviews.length;
+  return {
+    id: String(p.id),
+    name: String(p.name),
+    title: str(p.title),
+    photoUrl: str(p.photo_url),
+    business: { name: String(p.business_name), area: [str(p.address)?.split(',').at(-1)?.trim(), str(p.city)].filter(Boolean).join(', ') },
+    completed: n(p.completed),
+    clients: n(p.clients),
+    rating: { avg: count ? Math.round((reviews.reduce((a, r) => a + n(r.rating), 0) / count) * 10) / 10 : 0, count },
+    reviews: reviews.map((r) => ({ rating: n(r.rating), comment: str(r.comment), author: String(r.first_name), createdAt: iso(r.created_at) })),
+  };
 }

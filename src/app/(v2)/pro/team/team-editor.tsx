@@ -1,29 +1,86 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarOff, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { CalendarOff, Camera, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
-import { t } from '@/core/copy';
+import { errorText, t } from '@/core/copy';
 import { formatDateTime } from '@/core/format';
 import { api, ApiFailure } from '@/lib/v2/api';
 import { duration, ease } from '@/lib/motion';
-import { CoverAvatar } from '@/components/v2/cover';
+import { StaffAvatar } from '@/components/v2/business-media';
+import { SnipLoader } from '@/components/v2/snip-loader';
 import { FeedbackButton } from '@/components/v2/feedback-button';
 import { Button, Section } from '@/components/v2/ui';
 
-interface Member { id: string; name: string; active: boolean; rules: { weekday: number; start: string; end: string }[] }
+interface Member { id: string; name: string; active: boolean; title?: string | null; photoUrl?: string | null; rules: { weekday: number; start: string; end: string }[] }
 interface Off { id: string; staffId: string; staffName: string; startAt: string; endAt: string; reason: string | null }
 
 const field = 'field font-normal';
 // Smart default for time off: tomorrow, the whole day (Nairobi wall time, as datetime-local wants it).
 const tomorrow = () => new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' });
 
+/** The member's avatar is the button: tap to add or change their photo (customers see it when choosing). */
+function MemberPhoto({ member, onDone }: { member: Member; onDone: () => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  async function upload(file: File) {
+    const form = new FormData();
+    form.set('file', file);
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v2/pro/staff/${member.id}/photo`, { method: 'POST', body: form, credentials: 'same-origin' });
+      const json = (await res.json()) as { ok: boolean; error?: { code: string; ref?: string } };
+      if (json.ok) {
+        toast(t('pro.memberPhotoSaved'));
+        onDone();
+      } else toast(errorText(json.error!.code, json.error!.ref ? { ref: json.error!.ref } : undefined));
+    } catch {
+      toast(errorText('NETWORK'));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <span className="relative shrink-0">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => input.current?.click()}
+        aria-label={t(member.photoUrl ? 'pro.memberPhotoChange' : 'pro.memberPhotoAdd', { name: member.name })}
+        className="press relative block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <StaffAvatar name={member.name} photoUrl={member.photoUrl} className="size-14" />
+        <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full border-2 border-[var(--surface-1)] bg-primary text-primary-foreground">
+          <Camera className="size-3" />
+        </span>
+        {busy && (
+          <span className="absolute inset-0 grid place-items-center rounded-full bg-background/60">
+            <SnipLoader size={22} label={t('system.loading')} />
+          </span>
+        )}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void upload(file);
+        }}
+      />
+    </span>
+  );
+}
+
 export function TeamEditor({ staff, timeOff }: { staff: Member[]; timeOff: Off[] }) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [draftTitle, setDraftTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
   const refresh = () => setTimeout(() => router.refresh(), 500);
 
@@ -50,25 +107,28 @@ export function TeamEditor({ staff, timeOff }: { staff: Member[]; timeOff: Off[]
           <AnimatePresence initial={false}>
             {active.map((m) => (
               <motion.li key={m.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -16, transition: { duration: duration.fast * 0.8 } }} transition={{ duration: duration.base, ease: ease.standard }} className="flex flex-wrap items-center gap-3 p-4">
-                <CoverAvatar name={m.name} category="OTHER" className="size-11 rounded-full" />
+                <MemberPhoto member={m} onDone={refresh} />
                 {editing === m.id ? (
                   <form
                     className="flex flex-1 flex-wrap items-center gap-2"
                     onSubmit={async (e) => {
                       e.preventDefault();
-                      if (await call(`/pro/staff/${m.id}`, 'PATCH', { name: draft.trim() })) setEditing(null);
+                      if (await call(`/pro/staff/${m.id}`, 'PATCH', { name: draft.trim(), title: draftTitle.trim() })) setEditing(null);
                     }}
                   >
                     <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={t('pro.memberName')} className={`${field} mt-0 h-11 min-w-0 flex-1`} />
+                    <input value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} maxLength={40} aria-label={t('pro.memberTitle')} placeholder={t('pro.memberTitlePlaceholder')} className={`${field} mt-0 h-11 min-w-0 flex-1`} />
                     <Button type="submit">{t('pro.save')}</Button>
                   </form>
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[17px] font-semibold">{m.name}</p>
-                      <p className="text-[13px] text-muted-foreground">{m.rules.length ? t('pro.daysWeek', { count: m.rules.length }) : t('pro.noHoursYet')}</p>
+                      <p className="text-[13px] text-muted-foreground">
+                        {[m.title, m.rules.length ? t('pro.daysWeek', { count: m.rules.length }) : t('pro.noHoursYet')].filter(Boolean).join(' · ')}
+                      </p>
                     </div>
-                    <button type="button" aria-label={`${t('pro.rename')} ${m.name}`} onClick={() => (setEditing(m.id), setDraft(m.name))} className="glass press grid size-11 place-items-center rounded-full">
+                    <button type="button" aria-label={`${t('pro.rename')} ${m.name}`} onClick={() => (setEditing(m.id), setDraft(m.name), setDraftTitle(m.title ?? ''))} className="glass press grid size-11 place-items-center rounded-full">
                       <Pencil aria-hidden className="size-4" />
                     </button>
                     {active.length > 1 && (

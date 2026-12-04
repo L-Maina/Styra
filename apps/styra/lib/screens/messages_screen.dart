@@ -273,11 +273,14 @@ class _ThreadScreenState extends State<ThreadScreen> {
       // The thread endpoint returns only the messages; the business's name comes from the list.
       if (convo == null) {
         try {
-          final list = ((await Api.instance.get('/conversations'))['items'] as List).cast<Map<String, dynamic>>();
+          final list =
+              ((await Api.instance.get('/conversations'))['items'] as List)
+                  .cast<Map<String, dynamic>>();
           convo = list.where((c) => c['id'] == widget.id).firstOrNull;
         } catch (_) {}
       }
-      final incoming = ((d['messages'] as List?) ?? const []).cast<Map<String, dynamic>>();
+      final incoming = ((d['messages'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>();
       if (!mounted) return;
       setState(() {
         for (final m in incoming) {

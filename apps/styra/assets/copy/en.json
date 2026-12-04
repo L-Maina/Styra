@@ -152,7 +152,23 @@
       "summary": "{service} · {duration}",
       "taken": "already booked",
       "withWho": "With",
-      "anyone": "Anyone"
+      "anyone": "Anyone",
+      "whoTitle": "Who would you like?",
+      "anyoneTitle": "Anyone available",
+      "anyoneBody": "The most open times",
+      "viewProfile": "View profile",
+      "choose": "Choose",
+      "chosen": "Chosen",
+      "change": "Change"
+    },
+    "professional": {
+      "completed": "Appointments completed",
+      "clients": "Customers served",
+      "reviews": "Reviews",
+      "noReviews": "No reviews for {name} yet.",
+      "bookWith": "Book with {name}",
+      "back": "All professionals",
+      "rating": "Rated {value} out of 5"
     },
     "slotTaken": "That time was just booked. Pick another time.",
     "holdTimer": "Your slot is held for {time}.",
@@ -307,6 +323,15 @@
     "newLink": "Get a new link"
   },
   "pro": {
+    "memberTitle": "Role",
+    "memberTitlePlaceholder": "Barber, braider, nail technician…",
+    "memberTitleSaved": "Role saved",
+    "memberPhotoAdd": "Add a photo of {name}",
+    "memberPhotoChange": "Change the photo of {name}",
+    "memberPhotoRemove": "Remove photo",
+    "memberPhotoSaved": "Photo saved",
+    "ownLinkTitle": "Your booking link",
+    "ownLinkLead": "Share it on WhatsApp, Instagram or at your shop. Customers whose first booking with you comes through it are yours: they pay your usual price, and Styra's fee on all their bookings is {own}% instead of {normal}%. Customers who first found you on Styra stay at {normal}%.",
     "setupTitle": "List your business",
     "setupLead": "Get found by people near you and get paid securely after each confirmed booking.",
     "pendingReview": "Thanks. We're reviewing your business. You can add services and hours while you wait.",
@@ -502,6 +527,7 @@
     "settingsTitle": "Platform settings",
     "settingsLead": "The rules every booking follows. Changes go through a reviewed update.",
     "setCommission": "Styra fee",
+    "setOwnLinkFee": "Styra fee on a business's own-link bookings",
     "setHold": "Slot hold while paying",
     "setVerify": "Time for the customer to confirm",
     "setCancel": "Cancellation",
@@ -554,7 +580,8 @@
     "ADMIN_ONLY": "That's for Styra admins.",
     "DOCUMENT_TYPE": "That file isn't a photo or PDF. Use JPEG, PNG, WebP or PDF.",
     "VERIFICATION_INCOMPLETE": "Add both sides of your ID and pin your location first.",
-    "VERIFICATION_REQUIRED": "Verify your business before requesting a payout."
+    "VERIFICATION_REQUIRED": "Verify your business before requesting a payout.",
+    "TOO_MANY_HOLDS": "You have a few bookings waiting for payment. Pay for one or let it expire, then book again."
   },
   "notify": {
     "smsConfirmed": "Booking confirmed: {business}, {time}. See you there.",
@@ -792,6 +819,9 @@
     "updated": "Last updated 3 December 2026",
     "contact": "privacy@styra.app",
     "nav": "Legal",
+    "eyebrow": "Legal",
+    "contents": "On this page",
+    "openPage": "Open as a page",
     "termsTitle": "Terms of use",
     "privacyTitle": "Privacy policy",
     "cookiesTitle": "Cookie policy",

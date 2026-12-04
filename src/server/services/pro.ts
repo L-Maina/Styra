@@ -144,13 +144,13 @@ export async function removeService(db: Db, user: SessionUser, id: string) {
 
 export async function listStaff(db: Db, user: SessionUser) {
   const biz = await ownedBusiness(db, user);
-  const staff = await db.query<{ id: string; name: string; active: boolean }>('select id, name, active from styra.staff where business_id = $1 order by created_at', [biz.id]);
+  const staff = await db.query<{ id: string; name: string; active: boolean; photo_url: string | null; title: string | null }>('select id, name, active, photo_url, title from styra.staff where business_id = $1 order by created_at', [biz.id]);
   const rules = await db.query<{ staff_id: string; weekday: number; start: string; end: string }>(
     `select staff_id, weekday, to_char(start_time, 'HH24:MI') as start, to_char(end_time, 'HH24:MI') as end
        from styra.availability_rules where staff_id = any($1::uuid[]) order by weekday, start_time`,
     [staff.map((s) => s.id)],
   );
-  return staff.map((s) => ({ id: s.id, name: s.name, active: s.active, rules: rules.filter((r) => r.staff_id === s.id).map((r) => ({ weekday: n(r.weekday), start: r.start, end: r.end })) }));
+  return staff.map((s) => ({ id: s.id, name: s.name, active: s.active, title: s.title, photoUrl: s.photo_url, rules: rules.filter((r) => r.staff_id === s.id).map((r) => ({ weekday: n(r.weekday), start: r.start, end: r.end })) }));
 }
 
 export async function addStaff(db: Db, user: SessionUser, name: string) {
@@ -172,12 +172,13 @@ export async function addStaff(db: Db, user: SessionUser, name: string) {
   });
 }
 
-export async function updateStaff(db: Db, user: SessionUser, id: string, input: { name?: string; active?: boolean }) {
+export async function updateStaff(db: Db, user: SessionUser, id: string, input: { name?: string; active?: boolean; title?: string }) {
   const biz = await ownedBusiness(db, user);
-  const [s] = await db.query<{ id: string; name: string; active: boolean }>(
-    `update styra.staff set name = coalesce($3, name), active = coalesce($4, active), updated_at = now()
-      where id = $1 and business_id = $2 returning id, name, active`,
-    [id, biz.id, input.name ?? null, input.active ?? null],
+  const [s] = await db.query<{ id: string; name: string; active: boolean; title: string | null }>(
+    `update styra.staff set name = coalesce($3, name), active = coalesce($4, active),
+            title = case when $5::boolean then nullif($6, '') else title end, updated_at = now()
+      where id = $1 and business_id = $2 returning id, name, active, title`,
+    [id, biz.id, input.name ?? null, input.active ?? null, input.title !== undefined, input.title ?? null],
   );
   if (!s) throw new AppError('NOT_FOUND', 'staff member not found', 404);
   return s;

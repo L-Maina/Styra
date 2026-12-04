@@ -45,6 +45,10 @@ describe.skipIf(!reachable)('business photos (real Postgres, local storage)', ()
       approve: await load('admin/businesses/[id]/approve'),
       business: await load('businesses/[slug]'),
       list: await load('businesses'),
+      staff: await load('pro/staff'),
+      staffPhoto: await load('pro/staff/[id]/photo'),
+      staffOne: await load('pro/staff/[id]'),
+      profile: await load('businesses/[slug]/staff/[id]'),
     });
     for (const who of ['owner', 'other', 'admin']) tk[who] = (await call(r.register.POST, { body: { email: `${who}@p.test`, password: 'correct horse 42', acceptTerms: true, name: who } })).data.token;
     await db.sql`update styra.users set role = 'ADMIN' where email = 'admin@p.test'`;
@@ -113,5 +117,45 @@ describe.skipIf(!reachable)('business photos (real Postgres, local storage)', ()
     expect(del.status).toBe(200);
     const after = (await call(r.photos.GET, { token: tk.owner })).data.items.filter((x: any) => x.kind === 'GALLERY').length;
     expect(after).toBe(before - 1);
+  });
+  async function staffPhoto(token: string, id: string, bytes: Uint8Array, method = 'POST') {
+    const form = new FormData();
+    form.set('file', new File([bytes], 'me.png', { type: 'image/png' }));
+    const req = new Request(`http://localhost:3000/api/v2/pro/staff/${id}/photo`, {
+      method,
+      headers: { origin: 'http://localhost:3000', authorization: `Bearer ${token}` },
+      body: method === 'POST' ? form : undefined,
+    });
+    const res = await r.staffPhoto[method](req, { params: Promise.resolve({ id }) });
+    return { status: res.status, json: (await res.json()) as any };
+  }
+
+  test('team member photos: the owner adds and replaces one; customers see it; others cannot; removing clears it', async () => {
+    const member = (await call(r.staff.POST, { token: tk.owner, body: { name: 'Achieng' } })).data.staff;
+    const first = await staffPhoto(tk.owner, member.id, PNG);
+    expect(first.status).toBe(201);
+    const firstUrl = first.json.data.staff.photoUrl as string;
+    expect(firstUrl).toBeTruthy();
+    const second = await staffPhoto(tk.owner, member.id, JPEG);
+    expect(second.json.data.staff.photoUrl).not.toBe(firstUrl);
+    const page = (await call(r.business.GET, { params: { slug: 'glow-nails' } })).data.business;
+    expect(page.staff.find((s: { id: string }) => s.id === member.id).photoUrl).toBe(second.json.data.staff.photoUrl);
+    expect((await staffPhoto(tk.other, member.id, PNG)).status).toBe(403);
+    expect((await staffPhoto(tk.owner, member.id, new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]))).status).toBe(422);
+    expect((await staffPhoto(tk.owner, member.id, PNG, 'DELETE')).status).toBe(200);
+    const after = (await call(r.business.GET, { params: { slug: 'glow-nails' } })).data.business;
+    expect(after.staff.find((s: { id: string }) => s.id === member.id).photoUrl).toBeNull();
+  });
+  test("a professional's role and public profile", async () => {
+    const member = (await call(r.staff.POST, { token: tk.owner, body: { name: 'Wanjiru Kamau' } })).data.staff;
+    const set = await call(r.staffOne.PATCH, { method: 'PATCH', token: tk.owner, body: { title: 'Nail technician' }, params: { id: member.id } });
+    expect(set.data.staff.title).toBe('Nail technician');
+    const page = (await call(r.business.GET, { params: { slug: 'glow-nails' } })).data.business;
+    expect(page.staff.find((s: { id: string }) => s.id === member.id)).toMatchObject({ title: 'Nail technician', rating: { avg: 0, count: 0 } });
+    const prof = await call(r.profile.GET, { params: { slug: 'glow-nails', id: member.id } });
+    expect(prof.data.professional).toMatchObject({ name: 'Wanjiru Kamau', title: 'Nail technician', completed: 0, clients: 0, reviews: [] });
+    // Clearing the role, and a professional from another business is not found here.
+    expect((await call(r.staffOne.PATCH, { method: 'PATCH', token: tk.owner, body: { title: '' }, params: { id: member.id } })).data.staff.title).toBeNull();
+    expect((await call(r.profile.GET, { params: { slug: 'glow-nails', id: '00000000-0000-0000-0000-000000000000' } })).status).toBe(404);
   });
 });
