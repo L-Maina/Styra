@@ -60,6 +60,7 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
         dashboard,
         customers,
         team,
+        { href: '/messages', label: t('nav.messages'), icon: MessageCircle },
         { href: '/pro/services', label: t('pro.servicesTitle'), icon: Scissors },
         { href: '/pro/hours', label: t('nav.hours'), icon: CalendarDays },
         { href: '/pro/photos', label: t('nav.photos'), icon: Images },
@@ -108,6 +109,7 @@ function navFor(role: Role | null): { home: string; top: NavItem[]; tabs: NavIte
     top: [
       { href: '/near', label: t('nav.near'), icon: MapPin },
       { href: '/bookings', label: t('nav.bookings'), icon: CalendarDays },
+      { href: '/messages', label: t('nav.messages'), icon: MessageCircle },
     ],
     tabs: [
       { href: '/', label: t('nav.home'), icon: Home, exact: true },
@@ -164,22 +166,12 @@ export function Shell({ user, children }: { user: ShellUser | null; children: Re
                   className={cn('relative flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[15px] font-semibold xl:px-3.5', active ? 'bg-foreground/10' : 'hover:bg-foreground/[0.06]')}
                 >
                   {item.label}
-                  <UnreadBadge count={badgeFor(item.href)} className="-right-0.5 top-0.5" />
+                  <UnreadBadge count={item.href === '/messages' ? counts.messages : badgeFor(item.href)} className="-right-0.5 top-0.5" />
                 </Link>
               );
             })}
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            {user && nav.messages && (
-              <Link
-                href="/messages"
-                aria-label={counts.messages ? `${t('nav.messages')}, ${t('messages.unread', { count: counts.messages })}` : t('nav.messages')}
-                className="relative grid size-11 place-items-center rounded-full hover:bg-foreground/[0.06]"
-              >
-                <MessageCircle aria-hidden className="size-5" />
-                <UnreadBadge count={counts.messages} />
-              </Link>
-            )}
             <Link href={account.href} className="relative flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold hover:bg-foreground/[0.06]">
               <UserRound aria-hidden className="size-5" />
               <span>{account.label}</span>
