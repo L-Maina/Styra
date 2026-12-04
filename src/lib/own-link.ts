@@ -1,6 +1,8 @@
 // A business's own Styra link is its page with ?via=own. Customers who arrive that way were brought by the
-// business, so their bookings carry the lower own-link fee (blueprint decision log, 2026-12-04).
-// The arrival is remembered in this browser for 30 days, so it survives signing in or coming back later.
+// business. The browser only reports the arrival; the server applies the first-booking rule: a customer's
+// first paid booking with a business decides, for good, whether they are the business's own client (lower
+// fee) or one Styra found (blueprint decision log, 2026-12-04). The arrival is remembered in this browser
+// for 30 days so a first booking made after signing in, or a few days later, still counts.
 
 export const OWN_LINK_PARAM = 'via';
 export const OWN_LINK_VALUE = 'own';

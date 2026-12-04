@@ -308,7 +308,7 @@
   },
   "pro": {
     "ownLinkTitle": "Your booking link",
-    "ownLinkLead": "Share it on WhatsApp, Instagram or at your shop. Customers who book through it pay your usual price, and Styra's fee on those bookings is {own}% instead of {normal}%.",
+    "ownLinkLead": "Share it on WhatsApp, Instagram or at your shop. Customers whose first booking with you comes through it are yours: they pay your usual price, and Styra's fee on all their bookings is {own}% instead of {normal}%. Customers who first found you on Styra stay at {normal}%.",
     "setupTitle": "List your business",
     "setupLead": "Get found by people near you and get paid securely after each confirmed booking.",
     "pendingReview": "Thanks. We're reviewing your business. You can add services and hours while you wait.",

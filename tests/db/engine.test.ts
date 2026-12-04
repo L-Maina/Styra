@@ -287,10 +287,14 @@ describe.skipIf(!reachable)('booking engine (real Postgres)', () => {
     await bookBalanced();
   });
 
+  const bookAs = (customerId: string, source?: 'MARKETPLACE' | 'OWN_LINK') =>
+    engine.createBooking({ customerId, serviceId: ctx.service, staffId: ctx.biz.staffId, startAt: futureStart(), source }, now);
+  const rate = async (id: string) => (await sql`select source, commission_bps from styra.bookings where id = ${id}`)[0];
+
   test('own-link bookings pay the lower own-link rate; marketplace bookings the normal rate', async () => {
-    const own = await engine.createBooking({ customerId: ctx.customer, serviceId: ctx.service, staffId: ctx.biz.staffId, startAt: futureStart(), source: 'OWN_LINK' }, now);
-    const [r] = await sql`select source, commission_bps from styra.bookings where id = ${own.id}`;
-    expect(r).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
+    const newcomer = await f.user();
+    const own = await bookAs(newcomer, 'OWN_LINK');
+    expect(await rate(own.id)).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
     const before = await balance('PROVIDER_BALANCE', ctx.biz.id);
     const revBefore = await balance('PLATFORM_REVENUE');
     await pay(own.id);
@@ -298,9 +302,40 @@ describe.skipIf(!reachable)('booking engine (real Postgres)', () => {
     await engine.act(own.id, { type: 'CUSTOMER_CONFIRMED' }, now);
     expect((await balance('PLATFORM_REVENUE')) - revBefore).toBe(7500n); // 5 %
     expect((await balance('PROVIDER_BALANCE', ctx.biz.id)) - before).toBe(142500n);
-    const [m] = await sql`select source, commission_bps from styra.bookings where id = ${(await book()).id}`;
-    expect(m).toEqual({ source: 'MARKETPLACE', commission_bps: 1000 });
+    expect(await rate((await bookAs(await f.user())).id)).toEqual({ source: 'MARKETPLACE', commission_bps: 1000 });
     await bookBalanced();
+  });
+
+  test('first-booking rule: a customer Styra brought stays Styra-found, even through the own link', async () => {
+    const found = await f.user();
+    await pay((await bookAs(found, 'MARKETPLACE')).id);
+    expect(await rate((await bookAs(found, 'OWN_LINK')).id)).toEqual({ source: 'MARKETPLACE', commission_bps: 1000 });
+  });
+
+  test("first-booking rule: a customer the business brought stays the business's, even when they book from Styra", async () => {
+    const brought = await f.user();
+    await pay((await bookAs(brought, 'OWN_LINK')).id);
+    expect(await rate((await bookAs(brought, 'MARKETPLACE')).id)).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
+    expect(await rate((await bookAs(brought)).id)).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
+  });
+
+  test('first-booking rule: an unpaid hold does not decide anything; the first paid booking does', async () => {
+    const c = await f.user();
+    await bookAs(c, 'MARKETPLACE'); // held, never paid
+    const viaLink = await bookAs(c, 'OWN_LINK');
+    expect(await rate(viaLink.id)).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
+    await pay(viaLink.id);
+    expect(await rate((await bookAs(c, 'MARKETPLACE')).id)).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
+  });
+
+  test('first-booking rule is per business', async () => {
+    const c = await f.user();
+    await pay((await bookAs(c, 'MARKETPLACE')).id);
+    const owner2 = await f.user('PROVIDER');
+    const biz2 = await f.business(owner2);
+    const svc2 = await f.service(biz2.id, 150000n);
+    const other = await engine.createBooking({ customerId: c, serviceId: svc2, staffId: biz2.staffId, startAt: futureStart(), source: 'OWN_LINK' }, now);
+    expect(await rate(other.id)).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
   });
 
   test('the fee rate and source cannot change once payment is held', async () => {

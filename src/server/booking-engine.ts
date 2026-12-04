@@ -234,7 +234,16 @@ export function createEngine(db: Db) {
         );
 
         const settings = await loadSettings(tx);
-        const source: BookingSource = input.source ?? 'MARKETPLACE';
+        // First-booking rule: whoever brought the customer to this business first keeps them. Once a customer
+        // has paid for a booking here, that first booking's source decides every later one, whatever the
+        // client says, so a business can't move customers Styra found onto its own-link fee.
+        const [first] = await tx.query<{ source: BookingSource }>(
+          `select source from styra.bookings
+            where customer_id = $1 and business_id = $2 and escrow_state <> 'NONE'
+            order by created_at, id limit 1`,
+          [input.customerId, svc.business_id],
+        );
+        const source: BookingSource = first?.source ?? input.source ?? 'MARKETPLACE';
         const endAt = new Date(input.startAt.getTime() + svc.duration_min * 60_000);
         const expiresAt = holdExpiresAt(now, settings.holdMinutes);
         try {
