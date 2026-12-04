@@ -1,17 +1,24 @@
-# styra
+# Styra for iOS and Android
 
-Styra: Your Style, On Demand.
+The native Styra app, built with Flutter. It uses the same `/api/v2` as the web app, so accounts,
+bookings, messages and saved businesses are shared between the two.
 
-## Getting Started
+## Structure
 
-This project is a starting point for a Flutter application.
+```
+lib/main.dart      app shell: five tabs, theme, consent gate, alerts
+lib/core/          API client, session, preferences, saved businesses, alerts
+lib/screens/       Home, Near you, Bookings, Messages, Profile, business page, sign-in, legal
+lib/widgets/kit.dart   the shared Liquid Glass kit (bars, sheets, buttons, badges, toasts)
+assets/copy/       the words, synced from /copy/en.json
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Run it
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter run                                              # debug, against the local API
+flutter run --dart-define=STYRA_API=https://your-site/api/v2  # against a deployed API
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Copy is synced from the web with `scripts/v2/sync-mobile-copy.sh`.

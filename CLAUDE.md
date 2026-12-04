@@ -16,7 +16,8 @@ the blueprint's "Decision log".
 - `src/app`: Next.js routes (RSC first) and `/api/v2` handlers.
 - `supabase/migrations`: plain, idempotent SQL for schema `styra`. Additive only until cutover.
 - `tests/core` (pure) and `tests/db` (real Postgres; skipped when no database is reachable).
-- `apps/mobile`: the Flutter app on `/api/v2`.
+- `apps/styra`: the Flutter app (iOS and Android) on `/api/v2`.
+- `docs/`: all documentation (index in `docs/README.md`). `legacy/`: v1 SQL and template leftovers, kept until cutover.
 - v1 code (`src/lib/escrow.ts`, `verification.ts`, `booking-status.ts`, `api-utils.ts`, Prisma, the
   `prisma/*.sql` files) is legacy. Don't extend it and never run the v1 SQL files.
 
