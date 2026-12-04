@@ -51,6 +51,23 @@ class _NearScreenState extends State<NearScreen> with TickerProviderStateMixin {
   List<Map<String, dynamic>> get located =>
       (items ?? const []).where((b) => b['location'] != null).toList();
 
+  @override
+  void initState() {
+    super.initState();
+    // Pins show straight away (around Nairobi, behind the prompt); someone who already allowed
+    // location skips the prompt and is located at once.
+    load();
+    Geolocator.checkPermission()
+        .then((p) {
+          if (mounted &&
+              (p == LocationPermission.whileInUse ||
+                  p == LocationPermission.always)) {
+            locate();
+          }
+        })
+        .catchError((_) {});
+  }
+
   Future<void> locate() async {
     setState(() {
       phase = _Phase.locating;
