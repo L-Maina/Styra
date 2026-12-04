@@ -29,7 +29,7 @@ source of truth; this page is the readable summary.
 | `GET /businesses` | anyone | `q?, category?, city?, limit?, cursor?` | `{ items[], nextCursor }` |
 | `GET /businesses/:slug` | anyone | | `{ business }` with services, staff, hours, reviews |
 | `GET /businesses/:slug/slots` | anyone | `serviceId, date (YYYY-MM-DD), staffId?` | `{ date, timeZone, durationMin, slots[{ startAt, staffId }] }` |
-| `POST /bookings` | signed in | `serviceId, startAt, staffId?, notes?` | `{ booking }` 201 (PENDING, held 15 min) |
+| `POST /bookings` | signed in | `serviceId, startAt, staffId?, notes?, source? (MARKETPLACE default, OWN_LINK when the customer came through the business's own link)` | `{ booking }` 201 (PENDING, held 15 min) |
 | `GET /bookings` | signed in | | `{ items[] }` (mine as customer) |
 | `GET /bookings/:code` | customer, business, admin | | `{ booking }` |
 | `POST /bookings/:code/pay` | customer | `method (MPESA, PAYSTACK, FAKE), phone? (M-Pesa)` | `{ booking, next }`: `next.kind` is `DONE`, `WAIT_FOR_PHONE` (poll the booking until CONFIRMED) or `REDIRECT` (open `next.url`) |

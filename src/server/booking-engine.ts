@@ -16,8 +16,8 @@ import {
 } from '../core/ledger';
 import { settlementShares, type SettlementShape } from '../core/money';
 import { notifyBookingChange } from './notify';
-import { customerRefundBps, DEFAULT_SETTINGS, holdExpiresAt, type Settings } from '../core/policy';
-import { escrowStateFor, type BookingStatus } from '../core/statuses';
+import { bookingCommissionBps, customerRefundBps, DEFAULT_SETTINGS, holdExpiresAt, type Settings } from '../core/policy';
+import { escrowStateFor, type BookingSource, type BookingStatus } from '../core/statuses';
 import { param, sqlState, toBig, type Db, type Tx } from './db';
 
 interface BookingRow {
@@ -78,6 +78,7 @@ export function createEngine(db: Db) {
     const num = (k: string, d: number) => (m.has(k) ? Number(m.get(k)) : d);
     return {
       commissionBps: num('commission_bps', DEFAULT_SETTINGS.commissionBps),
+      directCommissionBps: num('direct_commission_bps', DEFAULT_SETTINGS.directCommissionBps),
       verificationWindowHours: num('verification_window_hours', DEFAULT_SETTINGS.verificationWindowHours),
       holdMinutes: num('hold_minutes', DEFAULT_SETTINGS.holdMinutes),
       cancellationPolicy: (m.get('cancellation_policy') as Settings['cancellationPolicy']) ?? DEFAULT_SETTINGS.cancellationPolicy,
@@ -88,7 +89,7 @@ export function createEngine(db: Db) {
   async function lockBooking(tx: Tx, id: string): Promise<BookingRow> {
     const [b] = await tx.query<BookingRow>(
       `select b.id, b.code, b.status, b.escrow_state, b.price_minor, b.currency, b.business_id, b.customer_id, b.start_at, b.expires_at,
-              biz.commission_bps
+              coalesce(b.commission_bps, biz.commission_bps) as commission_bps
          from styra.bookings b join styra.businesses biz on biz.id = b.business_id
         where b.id = $1 for update of b`,
       [id],
@@ -206,12 +207,12 @@ export function createEngine(db: Db) {
 
   return {
     async createBooking(
-      input: { customerId: string; serviceId: string; staffId?: string; startAt: Date; notes?: string },
+      input: { customerId: string; serviceId: string; staffId?: string; startAt: Date; notes?: string; source?: BookingSource },
       now: Date,
     ): Promise<CreatedBooking> {
       return db.transaction(async (tx) => {
-        const [svc] = await tx.query<{ id: string; business_id: string; duration_min: number; price_minor: unknown; currency: string }>(
-          `select s.id, s.business_id, s.duration_min, s.price_minor, s.currency
+        const [svc] = await tx.query<{ id: string; business_id: string; duration_min: number; price_minor: unknown; currency: string; commission_bps: number | null }>(
+          `select s.id, s.business_id, s.duration_min, s.price_minor, s.currency, b.commission_bps
              from styra.services s join styra.businesses b on b.id = s.business_id
             where s.id = $1 and s.active and b.status = 'ACTIVE'`,
           [input.serviceId],
@@ -233,13 +234,15 @@ export function createEngine(db: Db) {
         );
 
         const settings = await loadSettings(tx);
+        const source: BookingSource = input.source ?? 'MARKETPLACE';
         const endAt = new Date(input.startAt.getTime() + svc.duration_min * 60_000);
         const expiresAt = holdExpiresAt(now, settings.holdMinutes);
         try {
           const [row] = await tx.query<{ id: string; code: string }>(
-            `insert into styra.bookings (code, customer_id, business_id, staff_id, service_id, start_at, end_at, price_minor, currency, expires_at, notes)
-             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id, code`,
-            [bookingCode(), input.customerId, svc.business_id, staff.id, svc.id, input.startAt, endAt, param(svc.price_minor), svc.currency, expiresAt, input.notes ?? null],
+            `insert into styra.bookings (code, customer_id, business_id, staff_id, service_id, start_at, end_at, price_minor, currency, expires_at, notes, source, commission_bps)
+             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) returning id, code`,
+            [bookingCode(), input.customerId, svc.business_id, staff.id, svc.id, input.startAt, endAt, param(svc.price_minor), svc.currency, expiresAt, input.notes ?? null,
+             source, bookingCommissionBps(source, svc.commission_bps, settings)],
           );
           return {
             id: row.id,

@@ -1,6 +1,7 @@
 import type { SessionUser } from '../auth';
 import type { Db } from '../db';
 import { n, ownedBusiness } from './common';
+import { bookingCommissionBps, DEFAULT_SETTINGS } from '../../core/policy';
 
 const LIVE = `('CONFIRMED', 'COMPLETED', 'VERIFIED', 'DISPUTED', 'NO_SHOW')`;
 
@@ -84,4 +85,22 @@ export async function listOwnReviews(db: Db, user: SessionUser) {
   );
   const counts = [5, 4, 3, 2, 1].map((star) => ({ star, count: rows.filter((r) => n(r.rating) === star).length }));
   return { items: rows.map((r) => ({ id: r.id, rating: n(r.rating), comment: r.comment, author: r.author, service: r.service, createdAt: new Date(r.created_at).toISOString() })), counts };
+}
+
+/** The owner's Styra fee rates: on customers Styra finds, and on customers who come through their own link. */
+export async function feeRates(db: Db, user: SessionUser) {
+  const biz = await ownedBusiness(db, user);
+  const [r] = await db.query<{ biz: number | null; normal: unknown; own: unknown }>(
+    `select b.commission_bps as biz,
+            (select value from styra.settings where key = 'commission_bps') as normal,
+            (select value from styra.settings where key = 'direct_commission_bps') as own
+       from styra.businesses b where b.id = $1`,
+    [biz.id],
+  );
+  const s = {
+    ...DEFAULT_SETTINGS,
+    commissionBps: r?.normal != null ? Number(r.normal) : DEFAULT_SETTINGS.commissionBps,
+    directCommissionBps: r?.own != null ? Number(r.own) : DEFAULT_SETTINGS.directCommissionBps,
+  };
+  return { normalBps: bookingCommissionBps('MARKETPLACE', r?.biz ?? null, s), ownLinkBps: bookingCommissionBps('OWN_LINK', r?.biz ?? null, s) };
 }

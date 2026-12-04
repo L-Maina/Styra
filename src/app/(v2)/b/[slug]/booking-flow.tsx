@@ -11,6 +11,7 @@ import { Glass } from '@/components/v2/glass';
 import { Button, ButtonLink, Money, Section } from '@/components/v2/ui';
 import { ProgressSteps, type StepState } from '@/components/v2/snip-loader';
 import { api, ApiFailure } from '@/lib/v2/api';
+import { cameViaOwnLink, rememberOwnLink } from '@/lib/own-link';
 import { duration, ease } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { BookingDto } from '@/contracts/booking';
@@ -76,6 +77,15 @@ const haptic = (ms: number) => {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(ms);
 };
 
+/** localStorage, or null where the browser blocks it. */
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function BookingFlow({
   business,
   services,
@@ -93,6 +103,11 @@ export function BookingFlow({
   staff?: { id: string; name: string }[];
   methods: ('MPESA' | 'PAYSTACK' | 'FAKE')[];
 }) {
+  // Customers who arrive through the business's own link (?via=own) are remembered for its lower fee.
+  useEffect(() => {
+    rememberOwnLink(business.slug, window.location.search, safeStorage());
+  }, [business.slug]);
+
   // Nothing is preselected: the "Choose a time" bar appears once a service is picked.
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -185,7 +200,14 @@ export function BookingFlow({
     haptic(10);
     try {
       const { booking: b } = await stepped([t('progress.checkingTime'), t('progress.holdingSlot')], setProgress, () =>
-        api<{ booking: BookingDto }>('/bookings', { body: { serviceId: service.id, startAt: slot.startAt, staffId: slot.staffId } }),
+        api<{ booking: BookingDto }>('/bookings', {
+          body: {
+            serviceId: service.id,
+            startAt: slot.startAt,
+            staffId: slot.staffId,
+            source: cameViaOwnLink(business.slug, window.location.search, safeStorage()) ? 'OWN_LINK' : 'MARKETPLACE',
+          },
+        }),
       );
       setBooking(b);
       setStep('pay');

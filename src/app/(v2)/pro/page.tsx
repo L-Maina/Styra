@@ -11,12 +11,13 @@ import { currentUser } from '@/lib/v2/session';
 import { getDb } from '@/server/db-pool';
 import { listProviderBookings } from '@/server/services/bookings';
 import { getOwnBusiness } from '@/server/services/pro';
-import { proStats } from '@/server/services/pro-insights';
+import { feeRates, proStats } from '@/server/services/pro-insights';
 import { formatMoney } from '@/core/money';
 import { formatRating } from '@/core/format';
 import { AppError } from '@/core/errors';
 import { BookingRowActions } from './booking-row-actions';
 import { CopyLink } from './copy-link';
+import { OWN_LINK_PARAM, OWN_LINK_VALUE } from '@/lib/own-link';
 import { SetupForm } from './setup-form';
 import type { BookingDto } from '@/contracts/booking';
 
@@ -61,7 +62,8 @@ export default async function ProHome() {
       </div>
     );
   }
-  const [items, stats] = await Promise.all([listProviderBookings(db, user), proStats(db, user)]);
+  const [items, stats, fees] = await Promise.all([listProviderBookings(db, user), proStats(db, user), feeRates(db, user)]);
+  const ownLink = `/b/${String(business.slug)}?${OWN_LINK_PARAM}=${OWN_LINK_VALUE}`;
   const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: DISPLAY_TIME_ZONE });
   const isToday = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: DISPLAY_TIME_ZONE }) === todayKey;
   const open = items.filter((b) => ['PENDING', 'CONFIRMED', 'COMPLETED', 'NO_SHOW', 'DISPUTED'].includes(b.status));
@@ -113,7 +115,7 @@ export default async function ProHome() {
         {today.filter((b) => !doneIds.has(b.id)).length ? (
           <ul className="space-y-3">{today.filter((b) => !doneIds.has(b.id)).map((b) => <Row key={b.id} b={b} timeOnly />)}</ul>
         ) : (
-          <EmptyState title={t('empty.providerDayTitle')} body={t('empty.providerDayBody')} action={<CopyLink path={`/b/${String(business.slug)}`} />} />
+          <EmptyState title={t('empty.providerDayTitle')} body={t('empty.providerDayBody')} action={<CopyLink path={ownLink} />} />
         )}
       </Section>
       {upcoming.length > 0 && (
@@ -121,6 +123,16 @@ export default async function ProHome() {
           <ul className="space-y-3">{upcoming.map((b) => <Row key={b.id} b={b} />)}</ul>
         </Section>
       )}
+      <Section title={t('pro.ownLinkTitle')}>
+        <div className="rounded-3xl border border-border bg-card p-4">
+          <p className="text-[15px] text-muted-foreground">
+            {t('pro.ownLinkLead', { own: fees.ownLinkBps / 100, normal: fees.normalBps / 100 })}
+          </p>
+          <div className="mt-3">
+            <CopyLink path={ownLink} showUrl />
+          </div>
+        </div>
+      </Section>
     </div>
   );
 }

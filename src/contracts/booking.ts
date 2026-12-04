@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BOOKING_SOURCES } from '@/core/statuses';
 
 export const createBusinessInput = z.object({
   name: z.string().trim().min(2).max(80),
@@ -53,6 +54,8 @@ export const createBookingInput = z.object({
   staffId: z.string().uuid().optional(),
   startAt: z.string().datetime({ offset: true }),
   notes: z.string().trim().max(500).optional(),
+  /** OWN_LINK when the customer arrived through the business's own Styra link. */
+  source: z.enum(BOOKING_SOURCES).optional(),
 });
 
 export const payInput = z.object({

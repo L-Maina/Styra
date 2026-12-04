@@ -61,7 +61,7 @@ Accounts: `PSP_CLEARING` (asset: money at payment providers), `ESCROW` (per book
 
 Settlement of a booking is one journal: escrow debited by the price; the provider's balance, the platform's commission and any refund owed to the customer are credited. Refunds are a visible queue (`REFUND_PENDING` plus a `refunds` row); nothing claims money was sent back until an admin or a provider API confirms it.
 
-**Decision (editable in `settings`)**: commission 10 %, verification window 24 h, hold 15 min, customer cancellation refund 100 % at 24 h or more before start, 50 % from 4 h, 0 % later; provider cancel or decline is always 100 %.
+**Decision (editable in `settings`)**: commission 10 % (5 % on bookings through the business's own link, `direct_commission_bps`; the rate is frozen on each booking), verification window 24 h, hold 15 min, customer cancellation refund 100 % at 24 h or more before start, 50 % from 4 h, 0 % later; provider cancel or decline is always 100 %.
 
 ## 6. Architecture
 
@@ -147,7 +147,7 @@ Conventions: `id uuid primary key default gen_random_uuid()`; `created_at`/`upda
 | disputes | booking_id (unique), opened_by, reason, details, status (OPEN/RESOLVED), outcome (RELEASE/REFUND/SPLIT), refund_bps, resolved_by, resolution_note | outcome present when RESOLVED |
 | reviews | booking_id (unique), customer_id, business_id, rating 1..5, comment | trigger keeps businesses.rating_avg and rating_count |
 | favorites | (user_id, business_id) primary key | |
-| settings | key primary key, value jsonb | seed: commission_bps 1000, verification_window_hours 24, hold_minutes 15, cancellation_policy [{hoursBefore:24,refundBps:10000},{hoursBefore:4,refundBps:5000},{hoursBefore:0,refundBps:0}], payout_min_minor 10000 |
+| settings | key primary key, value jsonb | seed: commission_bps 1000, direct_commission_bps 500, verification_window_hours 24, hold_minutes 15, cancellation_policy [{hoursBefore:24,refundBps:10000},{hoursBefore:4,refundBps:5000},{hoursBefore:0,refundBps:0}], payout_min_minor 10000 |
 | outbox | bigint identity id, topic, payload jsonb, run_after, processed_at, attempts, last_error | partial index (run_after) where processed_at is null |
 | audit_log | bigint identity id, actor_id, action, entity, entity_id, data jsonb | append-only |
 
@@ -233,3 +233,4 @@ Provider interface: `initiate({paymentId, amountMinor, currency, payer, referenc
 - 2026-12-04, Code: "best" on Home is a confidence-weighted rating, `(avg·n + 4.0·5) / (n + 5)`, verified wins ties. With a location and no explicit sort, closest first.
 - 2026-12-04, user (via Code): web and app share one tab set (Home, Near me, Bookings, Messages, Profile) and one icon set (Lucide); Explore is the search results page, not a tab.
 - 2026-12-04, Code (security audit): a customer may hold at most three unpaid bookings at once (`MAX_OPEN_HOLDS`); writes are rate limited per account; test payments are refused on `VERCEL_ENV=production` regardless of `STYRA_FAKE_PAYMENTS`. See docs/v2/security-audit.md.
+- 2026-12-04, Code (pricing, user's choice): each booking now stores `source` (MARKETPLACE or OWN_LINK) and the `commission_bps` it was made at; both are frozen with the price once money is held (trigger R9 extended), and settlement uses the booking's own rate (older bookings fall back to the business's rate, then the default). Before this, the rate was read at settlement, so a rate change would have hit bookings already paid. Customers who arrive through the business's own link (`/b/<slug>?via=own`, remembered in that browser for 30 days) pay the business's usual price and the booking carries the lower own-link fee, `direct_commission_bps` 500, never more than the business's normal rate. The source is set by the client, so a business could steer Styra-found customers to its link; that is the behaviour we want to reward, and the fee difference is small. Businesses see their link and both rates on the dashboard. The user decided: build now, keep the live default at 10 % until 10–20 Nairobi barbers and salons have been asked about 15 %; switching is one row: `update styra.settings set value = '1500' where key = 'commission_bps'` (only new bookings change). No customer booking fee.

@@ -12,6 +12,7 @@ export default async function AdminSettings() {
   const s = await platformSettings(getDb());
   const rows = [
     { label: t('admin.setCommission'), value: t('admin.percent', { value: Number(s.commission_bps) / 100 }) },
+    { label: t('admin.setOwnLinkFee'), value: t('admin.percent', { value: Number(s.direct_commission_bps ?? 500) / 100 }) },
     { label: t('admin.setHold'), value: t('admin.minutes', { count: Number(s.hold_minutes) }) },
     { label: t('admin.setVerify'), value: t('admin.hours', { count: Number(s.verification_window_hours) }) },
     { label: t('admin.setCancel'), value: t('booking.policy') },

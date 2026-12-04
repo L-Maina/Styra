@@ -265,4 +265,49 @@ describe.skipIf(!reachable)('booking engine (real Postgres)', () => {
     expect(before - (await balance('REFUND_PENDING'))).toBe(BigInt(r.a));
     await bookBalanced();
   });
+  test('the fee rate is frozen on the booking: a later rate change does not touch bookings already made', async () => {
+    const b = await book();
+    await sql`update styra.settings set value = '1500' where key = 'commission_bps'`;
+    try {
+      const revBefore = await balance('PLATFORM_REVENUE');
+      await pay(b.id);
+      await engine.act(b.id, { type: 'PROVIDER_COMPLETED' }, b.startAt);
+      await engine.act(b.id, { type: 'CUSTOMER_CONFIRMED' }, now);
+      expect((await balance('PLATFORM_REVENUE')) - revBefore).toBe(15000n); // 10 % of 1,500.00, the rate it was booked at
+      // A booking made after the change pays the new rate.
+      const n = await book();
+      const revMid = await balance('PLATFORM_REVENUE');
+      await pay(n.id);
+      await engine.act(n.id, { type: 'PROVIDER_COMPLETED' }, n.startAt);
+      await engine.act(n.id, { type: 'CUSTOMER_CONFIRMED' }, now);
+      expect((await balance('PLATFORM_REVENUE')) - revMid).toBe(22500n); // 15 %
+    } finally {
+      await sql`update styra.settings set value = '1000' where key = 'commission_bps'`;
+    }
+    await bookBalanced();
+  });
+
+  test('own-link bookings pay the lower own-link rate; marketplace bookings the normal rate', async () => {
+    const own = await engine.createBooking({ customerId: ctx.customer, serviceId: ctx.service, staffId: ctx.biz.staffId, startAt: futureStart(), source: 'OWN_LINK' }, now);
+    const [r] = await sql`select source, commission_bps from styra.bookings where id = ${own.id}`;
+    expect(r).toEqual({ source: 'OWN_LINK', commission_bps: 500 });
+    const before = await balance('PROVIDER_BALANCE', ctx.biz.id);
+    const revBefore = await balance('PLATFORM_REVENUE');
+    await pay(own.id);
+    await engine.act(own.id, { type: 'PROVIDER_COMPLETED' }, own.startAt);
+    await engine.act(own.id, { type: 'CUSTOMER_CONFIRMED' }, now);
+    expect((await balance('PLATFORM_REVENUE')) - revBefore).toBe(7500n); // 5 %
+    expect((await balance('PROVIDER_BALANCE', ctx.biz.id)) - before).toBe(142500n);
+    const [m] = await sql`select source, commission_bps from styra.bookings where id = ${(await book()).id}`;
+    expect(m).toEqual({ source: 'MARKETPLACE', commission_bps: 1000 });
+    await bookBalanced();
+  });
+
+  test('the fee rate and source cannot change once payment is held', async () => {
+    const b = await book();
+    await sql`update styra.bookings set commission_bps = 0 where id = ${b.id}`; // allowed while nothing is held
+    await pay(b.id);
+    await expect(sql`update styra.bookings set commission_bps = 2000 where id = ${b.id}`).rejects.toThrow(/frozen/);
+    await expect(sql`update styra.bookings set source = 'OWN_LINK' where id = ${b.id}`).rejects.toThrow(/frozen/);
+  });
 });

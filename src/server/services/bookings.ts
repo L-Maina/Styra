@@ -1,3 +1,4 @@
+import type { BookingSource } from '@/core/statuses';
 import { AppError } from '../../core/errors';
 import type { BookingAction, BookingDto } from '../../contracts/booking';
 import type { SessionUser } from '../auth';
@@ -95,7 +96,7 @@ export async function listProviderBookings(db: Db, user: SessionUser) {
 /** How many unpaid holds one customer may have at a time. */
 export const MAX_OPEN_HOLDS = 3;
 
-export async function createBooking(db: Db, user: SessionUser, input: { serviceId: string; staffId?: string; startAt: string; notes?: string }, now: Date) {
+export async function createBooking(db: Db, user: SessionUser, input: { serviceId: string; staffId?: string; startAt: string; notes?: string; source?: BookingSource }, now: Date) {
   // A held slot blocks it for everyone else until it's paid or the hold runs out, so one person can hold
   // only a few at once (stops anyone from emptying a business's calendar with unpaid holds).
   const [{ n }] = await db.query<{ n: unknown }>(
@@ -103,7 +104,7 @@ export async function createBooking(db: Db, user: SessionUser, input: { serviceI
     [user.id, now],
   );
   if (Number(n) >= MAX_OPEN_HOLDS) throw new AppError('TOO_MANY_HOLDS', 'too many unpaid bookings held at once', 429);
-  const b = await createEngine(db).createBooking({ customerId: user.id, serviceId: input.serviceId, staffId: input.staffId, startAt: new Date(input.startAt), notes: input.notes }, now);
+  const b = await createEngine(db).createBooking({ customerId: user.id, serviceId: input.serviceId, staffId: input.staffId, startAt: new Date(input.startAt), notes: input.notes, source: input.source }, now);
   return getBooking(db, user, b.code);
 }
 

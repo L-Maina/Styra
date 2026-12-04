@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { customerRefundBps, DEFAULT_SETTINGS, verificationDeadline, holdExpiresAt } from '../../src/core/policy';
+import { bookingCommissionBps, customerRefundBps, DEFAULT_SETTINGS, verificationDeadline, holdExpiresAt } from '../../src/core/policy';
 
 const policy = DEFAULT_SETTINGS.cancellationPolicy;
 const start = new Date('2026-12-01T10:00:00Z');
@@ -34,5 +34,17 @@ describe('windows', () => {
   });
   test('defaults match the blueprint', () => {
     expect(DEFAULT_SETTINGS).toMatchObject({ commissionBps: 1000, verificationWindowHours: 24, holdMinutes: 15, payoutMinMinor: 10000n });
+  });
+});
+
+describe('fee rate for a new booking', () => {
+  const s = { ...DEFAULT_SETTINGS, commissionBps: 1500, directCommissionBps: 500 };
+  test("marketplace: the business's own rate, else the default", () => {
+    expect(bookingCommissionBps('MARKETPLACE', null, s)).toBe(1500);
+    expect(bookingCommissionBps('MARKETPLACE', 1200, s)).toBe(1200);
+  });
+  test('own link: the own-link rate, never more than the normal rate', () => {
+    expect(bookingCommissionBps('OWN_LINK', null, s)).toBe(500);
+    expect(bookingCommissionBps('OWN_LINK', 300, s)).toBe(300);
   });
 });

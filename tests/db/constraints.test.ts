@@ -192,13 +192,13 @@ describe.skipIf(!reachable)('database money rules (real Postgres)', () => {
   test('settings are seeded with the blueprint values', async () => {
     const rows = await sql`select key, value from styra.settings order by key`;
     const m = Object.fromEntries(rows.map((r: { key: string; value: unknown }) => [r.key, r.value]));
-    expect(m).toMatchObject({ commission_bps: 1000, verification_window_hours: 24, hold_minutes: 15, payout_min_minor: 10000 });
+    expect(m).toMatchObject({ commission_bps: 1000, direct_commission_bps: 500, verification_window_hours: 24, hold_minutes: 15, payout_min_minor: 10000 });
     expect(m.cancellation_policy).toEqual([{ hoursBefore: 24, refundBps: 10000 }, { hoursBefore: 0, refundBps: 5000 }]);
   });
 
   test('TypeScript status lists equal the CHECK lists in the database', async () => {
     const checks: [string, readonly string[]][] = [
-      ['bookings_status_check', S.BOOKING_STATUSES], ['bookings_escrow_state_check', S.ESCROW_STATES],
+      ['bookings_status_check', S.BOOKING_STATUSES], ['bookings_source_check', S.BOOKING_SOURCES], ['bookings_escrow_state_check', S.ESCROW_STATES],
       ['users_role_check', S.USER_ROLES], ['users_status_check', S.USER_STATUSES], ['businesses_status_check', S.BUSINESS_STATUSES],
       ['payments_provider_check', S.PAYMENT_PROVIDERS], ['payments_status_check', S.PAYMENT_STATUSES],
       ['ledger_accounts_kind_check', S.ACCOUNT_KINDS], ['journals_kind_check', S.JOURNAL_KINDS],

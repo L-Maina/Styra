@@ -5,6 +5,10 @@
 export const BOOKING_STATUSES = ['PENDING', 'CONFIRMED', 'COMPLETED', 'NO_SHOW', 'DISPUTED', 'VERIFIED', 'CANCELLED', 'EXPIRED'] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
+/** Where a booking came from: Styra's listings, or the business's own Styra link (lower fee). */
+export const BOOKING_SOURCES = ['MARKETPLACE', 'OWN_LINK'] as const;
+export type BookingSource = (typeof BOOKING_SOURCES)[number];
+
 export const ESCROW_STATES = ['NONE', 'HELD', 'SETTLED'] as const;
 export type EscrowState = (typeof ESCROW_STATES)[number];
 
