@@ -632,7 +632,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
                               ),
                             ),
                             FeedbackButton(
-                              label: t('actions.chooseTime'),
+                              label: t('actions.book'),
                               expand: false,
                               onAction: () async {
                                 if (!Session.instance.signedIn) {

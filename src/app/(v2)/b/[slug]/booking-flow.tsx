@@ -369,7 +369,7 @@ export function BookingFlow({
                   </span>
                 </span>
                 <Button ref={openerRef} onClick={() => (setOpen(true), staff.length > 1 && !whoPicked.current && setWho('list'), haptic(10))} className="shrink-0">
-                  {t('actions.chooseTime')}
+                  {t('actions.book')}
                 </Button>
               </Glass>
             </motion.div>
