@@ -19,34 +19,29 @@ export function Reveal({ children, index = 0, step = stagger.step, className, as
   );
 }
 
-/** The motto, set in display type, rises word by word on first paint. */
+/** The motto, set in display type, rises word by word on first paint (CSS `.rise-word`, no JavaScript). */
 export function RisingWords({ text, className }: { text: string; className?: string }) {
   const words = text.split(' ');
   return (
     <span className={className} aria-label={text} role="text">
       {words.map((w, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-          <motion.span
-            className="inline-block"
-            initial={{ y: '110%' }}
-            animate={{ y: '0%' }}
-            transition={{ duration: duration.slow * 1.4, ease: ease.spring, delay: 0.08 + i * stagger.step * 1.4 }}
-          >
+          <span className="rise-word inline-block" style={{ animationDelay: `${Math.round((0.08 + i * stagger.step * 1.4) * 1000)}ms` }}>
             {w}
-            {i < words.length - 1 ? ' ' : ''}
-          </motion.span>
+            {i < words.length - 1 ? ' ' : ''}
+          </span>
         </span>
       ))}
     </span>
   );
 }
 
-/** Fades and rises after the hero words land. */
+/** Fades and rises after the hero words land (CSS `.fade-up`, so it shows without waiting for JavaScript). */
 export function FadeUp({ children, delay = 0.35, className }: { children: ReactNode; delay?: number; className?: string }) {
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: distance.rise }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.slow, ease: ease.spring, delay }}>
+    <div className={className ? `fade-up ${className}` : 'fade-up'} style={{ animationDelay: `${Math.round(delay * 1000)}ms` }}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 

@@ -884,6 +884,19 @@ html[data-launched] .launch-splash {
   }
 }
 
+/* Hero: the motto rises word by word, then the lead and search fade up (FadeUp, RisingWords). */
+.rise-word {
+  animation: rise-word calc(var(--duration-slow) * 1.4) var(--ease-spring) backwards;
+}
+@keyframes rise-word {
+  from {
+    transform: translateY(110%);
+  }
+}
+.fade-up {
+  animation: page-enter var(--duration-slow) var(--ease-spring) backwards;
+}
+
 /* Reveal: content rises in on first paint (no scroll trigger, no JavaScript needed). */
 .reveal {
   animation: reveal var(--duration-slow) var(--ease-spring) backwards;
@@ -1038,6 +1051,12 @@ html[data-launched] .launch-splash {
 /* ------------------------------------------------------------------ v2 atmosphere and motion
    A living backdrop behind the content layer: three slow aurora fields and fine film grain. It drifts by
    transform only (GPU), never animates blur, and freezes under reduced motion (rules above). */
+/* Safety net: no page scrolls sideways on a phone. clip (not hidden) keeps sticky elements working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 .aurora {
   position: fixed;
   inset: -20vmax;
@@ -1220,6 +1239,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 .auth-stage {
   position: relative;
   isolation: isolate;
+  /* The turning glow is wider than a tablet; clip it sideways so the page never scrolls left-right. */
+  overflow-x: clip;
   min-height: calc(100dvh - 8rem);
   display: grid;
   place-items: center;

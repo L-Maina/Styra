@@ -20,6 +20,7 @@ import { CopyLink } from './copy-link';
 import { OWN_LINK_PARAM, OWN_LINK_VALUE } from '@/lib/own-link';
 import { SetupForm } from './setup-form';
 import type { BookingDto } from '@/contracts/booking';
+import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,7 +97,7 @@ export default async function ProHome() {
         {tiles.map((tile) => (
           <li key={tile.label} className="glass glass-bar rounded-3xl p-4">
             <p className="text-[13px] font-semibold text-muted-foreground">{tile.label}</p>
-            <p className="mt-1 truncate text-[24px] font-bold tabular-nums tracking-[-0.01em]">{tile.value}</p>
+            <p className={cn('mt-1 font-bold tabular-nums tracking-[-0.01em]', /\d/.test(tile.value) ? 'truncate text-[24px]' : 'text-[17px] leading-snug')}>{tile.value}</p>
           </li>
         ))}
       </ul>
