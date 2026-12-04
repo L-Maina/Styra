@@ -181,6 +181,7 @@
     "policyShort": "Free cancellation until {time}"
   },
   "checkout": {
+    "noMethods": "Paying isn't switched on here yet, so this booking can't be paid. Your time is kept for a few minutes, then released. Nothing has been charged.",
     "title": "Pay for your booking",
     "payNow": "Pay {amount} now. We hold it until your service is done.",
     "phoneLabel": "M-Pesa number",

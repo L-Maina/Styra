@@ -1220,8 +1220,17 @@ class _BookingSheetState extends State<BookingSheet> {
                           ),
                         ],
                         if (!widget.methods.contains('MPESA') &&
-                            !widget.methods.contains('FAKE'))
-                          Text(t('errors.PROVIDER_UNAVAILABLE')),
+                            !widget.methods.contains('FAKE')) ...[
+                          Text(t('checkout.noMethods')),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(52),
+                            ),
+                            child: Text(t('actions.close')),
+                          ),
+                        ],
                       ],
                     ],
                   ),

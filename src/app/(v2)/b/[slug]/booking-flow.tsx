@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { Check, Users, X } from 'lucide-react';
@@ -78,6 +79,13 @@ async function stepped<T>(labels: string[], set: (s: { label: string; state: Ste
 const haptic = (ms: number) => {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(ms);
 };
+
+const noop = () => () => {};
+/** Renders children at the end of <body>, once the page is in the browser. */
+function OverlayPortal({ children }: { children: React.ReactNode }) {
+  const ready = useSyncExternalStore(noop, () => true, () => false);
+  return ready ? createPortal(children, document.body) : null;
+}
 
 /** localStorage, or null where the browser blocks it. */
 function safeStorage(): Storage | null {
@@ -356,6 +364,9 @@ export function BookingFlow({
         )}
       </Section>
 
+      {/* The Book bar, backdrop and sheet live at the top of the page (a portal): inside the page they
+          picked up its spacing (a 40 px gap under list items lifted the sheet off the bottom on phones). */}
+      <OverlayPortal>
       {/* Sticky Book bar: regular glass. It grows into the booking sheet (the one signature moment). */}
       <AnimatePresence>
         {service && !open && (
@@ -599,7 +610,14 @@ export function BookingFlow({
                               <p className="text-center text-[13px]">{t('checkout.testNotice')}</p>
                             </>
                           )}
-                          {methods.length === 0 && <p className="rounded-2xl bg-[var(--surface-1)] px-4 py-3 text-[15px]">{t('errors.PROVIDER_UNAVAILABLE')}</p>}
+                          {methods.length === 0 && (
+                            <>
+                              <p className="rounded-2xl bg-[var(--surface-1)] px-4 py-3 text-[15px]">{t('checkout.noMethods')}</p>
+                              <Button tone="secondary" onClick={close} className="w-full min-h-[52px] text-[17px]">
+                                {t('actions.close')}
+                              </Button>
+                            </>
+                          )}
                         </>
                       )}
                     </div>
@@ -629,6 +647,7 @@ export function BookingFlow({
           </>
         )}
       </AnimatePresence>
+      </OverlayPortal>
     </>
   );
 }
